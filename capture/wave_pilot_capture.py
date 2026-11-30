@@ -94,7 +94,7 @@ class FakeCamera:
         self.spot = np.exp(-2 * (r / 14.0) ** 2) + 0.02 * np.exp(-r / 40.0)
         self.table = 0.004 * (1 + 0.2 * np.sin(xx / 7.0) * np.cos(yy / 9.0))
         self.rng = np.random.default_rng(0)
-        self.e, self.relay = -8.0, None
+        self.e, self.relay, self.room_light = -8.0, None, False
 
     def set_exposure(self, e):
         self.e = -8.0 if e is None else float(e)
@@ -103,7 +103,7 @@ class FakeCamera:
 
     def grab(self):
         on = self.relay.on if self.relay else set()
-        lin = self.table.copy()[..., None].repeat(3, 2)
+        lin = (self.table * (30.0 if self.room_light else 1.0))[..., None].repeat(3, 2)
         for ch in on:
             col = {1: 2, 2: 2, 3: None, 4: 1}[ch]                      # BGR index of the laser's colour; 940 nm is unseen
             if col is not None:
@@ -254,6 +254,25 @@ def cmd_capture(args):
                     print(f"saved {fn:24s} max {s['max']:3d} ({s['channel']}), clipped pixels {s['clipped_px']}")
                 if who != "off":
                     rc.set_channel(who, False)
+        if args.lit:
+            # frames of the surface under room light, lasers off: the analysis divides the surface print out with them
+            rc.safe_all()
+            if args.simulate:
+                cam.room_light = True
+            else:
+                input("\nSwitch the ROOM LIGHT ON (lasers stay off), then press Enter ... ")
+            for e in exposures:
+                st = cam.set_exposure(e)
+                tag = "body" if e is None else f"{e:+.0f}"
+                for i in range(1, args.frames + 1):
+                    f = cam.grab()
+                    fn = f"lit_e{tag}_f{i}.png"
+                    save_png(os.path.join(out, fn), f, args.simulate)
+                    s = stats(f)
+                    meta["frames"].append(dict(s, file=fn, laser="lit", exposure=tag, frame=i))
+                    print(f"saved {fn:24s} max {s['max']:3d} ({s['channel']}), clipped pixels {s['clipped_px']}")
+            if not args.simulate:
+                print("Switch the room light OFF again before the next object.")
     finally:
         rc.safe_all()
         rc.disconnect()
@@ -296,6 +315,8 @@ if __name__ == "__main__":
     ap.add_argument("--exposures", default="-11,-8,-5", help="capture: comma list, shortest first; 'none' = set on the camera body")
     ap.add_argument("--channels", default="1,2,4", help="capture: lasers to use (3 is infrared, unseen by a colour camera)")
     ap.add_argument("--frames", type=int, default=2, help="capture: frames per setting")
+    ap.add_argument("--lit", action="store_true", help="capture: afterwards also take frames under room light (asks you "
+                    "to switch it on); needed for objects with print, grain or labels on the surface")
     ap.add_argument("--object", default="unnamed")
     ap.add_argument("--material", default="unknown")
     ap.add_argument("--pose", type=int, default=1)

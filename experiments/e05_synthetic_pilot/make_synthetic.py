@@ -55,6 +55,14 @@ CONDITIONS = {
     "JPEG quality 90": dict(STD, jpeg=90),
     "Kinect-like": dict(bin=16, grain=0.40, frames=1, exposures=(1,), jpeg=90, laser="multi", over=40.0),
 }
+# post hoc (lab notebook (x)): the Kinect-like setting at the spot sizes the scanner's frames really have, and the
+# grain size on its own
+EXTRA = {
+    "Kinect-like, radius 5 px": dict(bin=8, grain=0.20, frames=1, exposures=(1,), jpeg=90, laser="multi", over=40.0),
+    "Kinect-like, radius 10 px": dict(bin=4, grain=0.10, frames=1, exposures=(1,), jpeg=90, laser="multi", over=40.0),
+    "radius 5 px, grain 1 px": dict(STD, bin=8, grain=0.20),
+    "radius 10 px, grain 1 px": dict(STD, bin=4, grain=0.10),
+}
 S0, FULL_WELL, READ, GAMMA = 0.10, 10000.0, 3.0, 2.2
 
 
@@ -143,7 +151,9 @@ def main(args):
     rig = sy.Rig()
     dk, wts = th.multimode_spectrum(rig.lam)
     m0 = int(np.argmax(wts))
-    grains = sorted({c["grain"] for c in CONDITIONS.values()})
+    conds = EXTRA if args.conditions == "extra" else CONDITIONS
+    first = next(iter(conds))
+    grains = sorted({c["grain"] for c in conds.values()})
     pup = {g: pupil(rig, g) for g in grains}
     edges_mm = ap.EDGES_W * rig.w
     os.makedirs(args.out, exist_ok=True)
@@ -153,7 +163,7 @@ def main(args):
         want = {int(v) for v in args.jobs.split(",")}
         jobs = [j for k, j in enumerate([("scene", i, s) for i, s in enumerate(scenes())] + [("metal", i, None) for i in range(4)])
                 if k in want]
-    rows, feats = [], {c: {"k2": [], "profile": []} for c in CONDITIONS}
+    rows, feats = [], {c: {"k2": [], "profile": []} for c in conds}
     truth = {"k2": [], "profile": []}
     t0 = time.time()
     for kind, si, s in jobs:
@@ -192,12 +202,12 @@ def main(args):
                     P = (np.abs(U) ** 2).sum(1)                           # per laser line
                     imgs[(g, "multi")] = np.tensordot(wts, P, 1) / peak
                     imgs[(g, "single")] = P[m0] / peak
-                for cname, cond in CONDITIONS.items():
+                for cname, cond in conds.items():
                     on, off, lit = record(imgs[(cond["grain"], cond["laser"])], T, looks, cond, rng)
                     a = ap.analyze(on, off, lit, sorted(on), w_px=rig.w / (rig.dx * cond["bin"]))
                     feats[cname]["k2"].append(a["k2"])
                     feats[cname]["profile"].append(a["profile"])
-                    if cname == "standard":
+                    if cname == first:
                         std_an = a
                         if args.write_pilot and j < args.write_pilot:
                             write_capture(os.path.join(args.out, "pilot", cls.replace(" ", "-"), f"{oid.replace('|', '_')}__pose1__synthetic"),
@@ -214,8 +224,9 @@ def main(args):
                              "f_surf": f_surf, **looks, "gamma_est": std_an["gamma"], "texture_est": std_an["texture"],
                              "total_est": std_an["total"], "unresolved_est": std_an["unresolved"]})
             print(f"{kind}{si} {cls}: {len(rows)} objects, {time.time() - t0:.0f} s", flush=True)
-    np.savez_compressed(os.path.join(args.out, f"features_part{part}.npz"),
-                        rows=json.dumps(rows), edges_w=ap.EDGES_W, conditions=json.dumps(list(CONDITIONS)),
+    tag = "extra_" if args.conditions == "extra" else ""
+    np.savez_compressed(os.path.join(args.out, f"features_{tag}part{part}.npz"),
+                        rows=json.dumps(rows), edges_w=ap.EDGES_W, conditions=json.dumps(list(conds)),
                         truth_k2=np.array(truth["k2"]), truth_profile=np.array(truth["profile"]),
                         **{f"k2|{c}": np.array(v["k2"]) for c, v in feats.items()},
                         **{f"profile|{c}": np.array(v["profile"]) for c, v in feats.items()})
@@ -229,5 +240,6 @@ if __name__ == "__main__":
     p.add_argument("--part", default="0/1")
     p.add_argument("--write-pilot", type=int, default=0, help="objects per class and scene to also write as files")
     p.add_argument("--per-scene", type=int, default=PER_SCENE)
+    p.add_argument("--conditions", default="planned", choices=["planned", "extra"])
     p.add_argument("--jobs", default="", help="debug: comma list of job numbers (0-11 scenes, 12-15 metal)")
     main(p.parse_args())

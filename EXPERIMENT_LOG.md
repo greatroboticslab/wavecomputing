@@ -614,3 +614,59 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
        alone at least 0.15 below its standard value.
   - *Not covered.* One laser per object, one pose, a circular beam, the same rig for all objects, made-up materials,
     Rayleigh scatterers. The result is what the camera and the analysis must do, and an upper bound for real data.
+
+- **2026-11-30, 03:23 CST. (w) E05 results: the pilot analysis recovers the truth, the readout names the class of unseen scenes
+  regardless of looks, and 4 of 12 sub-predictions missed.** As planned in (v); 240 objects, 16 scenes, chance
+  0.167; `results/e05/summary.json`, figures in `results/e05/figs`.
+  1. **Analysis against the truth (held).** Standard setting, 48 objects with the truth: K^2 over the metal
+     reference (0.664) against F1, median absolute deviation 0.057, median bias
+     -0.004 (largest class: 0.083); brightness profile
+     0.033. The same code run on the 24 captures saved as files gives the same K^2 up to the beam
+     radius it measures itself (median difference 0.015).
+  2. **Standard setting.** Profile and speckle together, ridge: 0.796 [0.75, 0.84]; predicted at least 0.80, missed by
+     0.004. Controls (total brightness, measured print contrast): 0.271 (at most 0.30: held). The other
+     planned readout, boosted trees: 0.933 [0.90, 0.96]. Right per class with ridge: metal 40/40, strong 25/40, strong glossy 29/40, medium 22/40, medium glossy 35/40, weak 40/40; the errors are
+     between neighbouring scattering strengths and between glossy and not.
+  3. **Looks (held).** Trained only on the 56 bright objects without print, tested on the 184 dim or printed ones:
+     0.719 [0.66, 0.78]; the same objects with all others in training: 0.809. The gap mixes
+     the change of looks with a training set a quarter the size. Within a class the looks explain a median 0.089 of a
+     feature's variance (90th percentile 0.189); four random regressors would explain 0.103.
+  4. **Speckle and profile.** Speckle alone 0.542 (at least 0.50: held), profile alone 0.733, together
+     0.796 (adding speckle does not lower it: held; it adds 0.062). Single-frequency laser: speckle alone
+     0.704, together 0.742. Predicted: speckle alone at least 0.15 lower than with
+     the multimode laser. Missed, and reversed: it is 0.163 higher.
+  5. **Camera settings** (together / profile / speckle):
+       standard: 0.796 / 0.733 / 0.542
+       single-frequency laser: 0.742 / 0.700 / 0.704
+       spot radius 10 px: 0.838 / 0.692 / 0.525
+       spot radius 5 px: 0.775 / 0.575 / 0.567
+       spot radius 2.5 px: 0.467 / 0.267 / 0.367
+       one exposure, not clipped: 0.762 / 0.633 / 0.600
+       one exposure, 40x over: 0.742 / 0.600 / 0.579
+       one frame: 0.767 / 0.738 / 0.642
+       JPEG quality 90: 0.750 / 0.733 / 0.625
+       Kinect-like: 0.267 / 0.250 / 0.233
+     Kinect-like at most 0.40: held. One exposure 40 times over at least 0.15 below standard: missed (it is 0.054
+     below). Beam radius 2.5 pixels at least 0.20 below: held (0.329 below). One frame within 0.05: held. With JPEG,
+     speckle alone at least 0.15 below its standard value: missed, reversed (+0.083).
+  - *Reading.*
+    - The analysis meant for the real pilot works on frames with a known answer, files included.
+    - Under the pilot's settings the six classes are named well above the controls, and looks the readout never saw
+      cost little. The trees are far ahead of the linear readout (0.93 against 0.80), so the classes are not linearly
+      separable in these features; a strictly linear readout, as the reservoir framing asks, leaves accuracy unused.
+    - Spot size in pixels decides: the result holds down to a beam radius of 5 pixels and collapses at 2.5.
+    - A blown-out core costs little when the spot is large enough (0.05). I had named the clipped cores as the
+      reason the scanner's frames fail; in this simulation that alone is not enough of a reason.
+    - With a single-frequency laser the speckle alone names the classes better than with the multimode diode (0.70
+      against 0.54), and with the profile the multimode diode is ahead (0.80 against 0.74). My statement of
+      22 November that a multimode diode is the better choice for the speckle method is not supported as a general
+      rule; the two are within about 0.05 once the profile is used.
+    - Speckle alone scores higher with one frame or with JPEG than under the standard setting. A possible reason, not
+      tested: K^2 computed without the two-frame product, or after JPEG, also follows the ring's brightness, so it
+      acts as a second profile. The "speckle alone" column is therefore not a clean measure of speckle information
+      under the degraded settings.
+  - *A flaw of the plan, and the next step.* The Kinect-like setting used a beam radius of 2.5 pixels. The scanner's
+    real spots are larger: beam sigma 1.7 to 5.7 pixels in the previews ((m)), so a 1/e^2 radius of 3.4 to 11 pixels,
+    and about 1.27 times that in the camera's own pixels. The planned setting therefore says nothing about why the
+    scanner's frames fail. Post hoc, the Kinect-like setting is run at 5 and 10 pixels, and a one-pixel grain alone at
+    5 and 10 pixels (entry (x)).

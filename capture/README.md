@@ -32,7 +32,7 @@ scanner's laser driver in `C:\Users\Robotics_Lab\3DAI\3DAI`; pass `--repo` if th
 ```bat
 C:\KinectEnv\Scripts\python.exe wave_pilot_capture.py list
 C:\KinectEnv\Scripts\python.exe wave_pilot_capture.py check --cam 1 --channel 1 --out D:\wave_pilot\check
-C:\KinectEnv\Scripts\python.exe wave_pilot_capture.py capture --cam 1 --exposures=-11,-8,-5 --out D:\wave_pilot ^
+C:\KinectEnv\Scripts\python.exe wave_pilot_capture.py capture --cam 1 --exposures=-11,-8,-5 --lit --out D:\wave_pilot ^
     --object "white delrin 01" --material plastic --pose 1 --lens "zoom max, f/8, 30 cm"
 ```
 
@@ -40,6 +40,9 @@ C:\KinectEnv\Scripts\python.exe wave_pilot_capture.py capture --cam 1 --exposure
   clip at each; it ends with the bracket to use, for example `--exposures=-12,-9,-6`. Use that bracket for every object.
 - `capture` takes, for each of the three exposures, two frames with the lasers off and two frames under each laser
   (24 PNG files and a `capture.json`), then switches all lasers off. It warns if the shortest exposure still clips.
+- With `--lit` it then asks you to switch the room light on and takes six more frames of the surface without lasers.
+  The analysis divides the surface's print, grain or labels out with them. Use it for every object; switch the light
+  off again afterwards.
 - If the camera ignores exposure commands, set the exposure on the camera itself and run `capture` three times with
   `--exposures=none`, once per setting, shortest first.
 
@@ -52,9 +55,16 @@ C:\KinectEnv\Scripts\python.exe wave_pilot_capture.py capture --cam 1 --exposure
 
 ## Afterwards
 
-Copy `D:\wave_pilot` off the scanner PC (any way: USB stick, the lab share). The analysis script is not written yet
-(30 November); it will read the folders as they are, merge the three exposures, measure the speckle degrees of freedom
-ring by ring against the bare metal, fit surface and subsurface light, and run the checks (two red lasers agree, two
-poses agree, does not follow the look), with the estimators already tested on simulated frames in E04.
+Copy `D:\wave_pilot` off the scanner PC (any way: USB stick, the lab share). The analysis reads the folders as they
+are ([`experiments/e05_synthetic_pilot/analyze_pilot.py`](../experiments/e05_synthetic_pilot/analyze_pilot.py)): it
+finds the camera's tone curve from the exposure bracket, merges the three exposures, divides the print out, and gives
+the speckle contrast and the brightness ring by ring, as M against the bare-metal reference:
+
+```bash
+python -P experiments/e05_synthetic_pilot/analyze_pilot.py D:/wave_pilot --out results/pilot --reference "bare metal 01"
+```
+
+It has been run on simulated captures in this file layout (E05), not yet on real frames. The checks (two red lasers
+agree, two poses agree, does not follow the look) and the surface-plus-subsurface fit come on top of its ring table.
 Optional while there: the export of the old scans for their fringe stacks,
 `python -m scanner_system.export_bundle out.zip --include-arrays`.
