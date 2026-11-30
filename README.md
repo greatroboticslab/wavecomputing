@@ -67,3 +67,8 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   corrected: the beam-step test needs a diverging beam. Write-up with the formulas and figures:
   [docs/weekly_notes/2026-11-22](docs/weekly_notes/2026-11-22); code:
   [experiments/e04_wave_sim](experiments/e04_wave_sim).
+- 2026-11-30: the existing 3DAI files are exhausted (entries (t), (u)). The scanner's laser frames come from the
+  Kinect, whose exposure cannot be set, so the spot cores are blown out, and the full-resolution export cannot
+  change that. Ridge, boosted trees and a random forest leave the wave-method features at chance, like the
+  logistic readout of E03. A capture script for a manual-exposure camera is in [capture](capture) (tested in
+  simulation only).

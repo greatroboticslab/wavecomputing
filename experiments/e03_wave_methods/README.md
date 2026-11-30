@@ -10,6 +10,7 @@ Methods: [docs/WAVE_METHODS.md](../../docs/WAVE_METHODS.md). Plan: lab notebook 
 | [`m1_speckle.py`](m1_speckle.py) | method 1: speckle degrees of freedom M in a ring around the spot; `--simulate` checks the estimator on spots with known M, on raw frames and through a preview pipeline |
 | [`m4_reservoir.py`](m4_reservoir.py) | method 4, digital stand-in: random complex projection of the spot with intensity detection (reservoir states) and the correlations between lasers (reservoir kernel) |
 | [`run_e03.py`](run_e03.py) | leave-one-object-out scoring of every feature set, bootstrap and permutation tests, and the validity checks (two red lasers, two poses, material signal, appearance leakage); `--synthetic` checks the pipeline on made-up data |
+| [`posthoc_models.py`](posthoc_models.py) | post hoc (lab notebook (t), (u)): the same feature sets, objects and leave-one-object-out split scored with a ridge classifier, boosted trees and a random forest |
 
 Run from this folder (frames from `fetch_3dai_laser.py` of E02):
 

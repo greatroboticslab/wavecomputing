@@ -545,3 +545,24 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     object-level balanced accuracy (chance 0.20) or passes Holm at 0.05; E02 and L may again beat shuffled labels
     without correction, as they did in (n) with features that follow the object's look. A sequence model is not run:
     31 objects cannot train one, which that chat's own table says as well.
+
+- **2026-11-30, 02:26 CST. (u) Other readouts on the existing 3DAI files: none passes the correction.**
+  As planned in (t): 31 objects, 5 materials (chance 0.20), leave one object out,
+  object-level balanced accuracy, labels shuffled among objects (100 times; 20 for the forest), Holm over the 12 tests
+  (`results/e03/posthoc_models.json`).
+    - S: ridge 0.183 (shuffled 0.186, P = 0.48, Holm 1.00); boosted trees 0.163 (shuffled 0.187, P = 0.63, Holm 1.00); random forest 0.237 (shuffled 0.183, P = 0.14, Holm 1.00).
+    - SPK: ridge 0.200 (shuffled 0.228, P = 0.57, Holm 1.00); boosted trees 0.087 (shuffled 0.174, P = 0.97, Holm 1.00); random forest 0.125 (shuffled 0.166, P = 0.90, Holm 1.00).
+    - E02: ridge 0.362 (shuffled 0.165, P = 0.02, Holm 0.24); boosted trees 0.113 (shuffled 0.181, P = 0.95, Holm 1.00); random forest 0.188 (shuffled 0.198, P = 0.71, Holm 1.00).
+    - L: ridge 0.267 (shuffled 0.173, P = 0.12, Holm 1.00); boosted trees 0.254 (shuffled 0.175, P = 0.11, Holm 1.00); random forest 0.263 (shuffled 0.188, P = 0.10, Holm 1.00).
+  - Best: E02 with ridge, 0.362
+    [0.16, 0.51], P = 0.020, Holm 0.24.
+    1 of 12 tests are below 0.05 before the correction and 0 after. 0 exceed 0.45
+    (expectation held).
+  - *Deviation.* The boosted trees are 60 trees of depth 2 with the classes weighted equally, not the histogram
+    variant the script first used: that one needed 2 s per fit, and its run was stopped after the first line (S
+    with ridge, the same value as above) and before any tree result was seen.
+  - *Reading.* A different readout does not change (n): on these files the wave-method features (S, SPK) stay at
+    chance with every model, and the older feature sets (E02, L) stay where they were, modestly above shuffled labels
+    at best and following the object's look. The limit is the frames (blown-out cores from a camera whose exposure
+    cannot be set, grains smaller than a pixel), not the classifier. A sequence model was not run: 31 objects cannot
+    train one. Next is the pilot capture of (t).

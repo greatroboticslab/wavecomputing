@@ -20,7 +20,9 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from joblib import Parallel, delayed
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.utils.class_weight import compute_sample_weight
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import RidgeClassifier
 from sklearn.metrics import balanced_accuracy_score
@@ -35,18 +37,33 @@ from common import PRIMARY  # noqa: E402
 warnings.filterwarnings("ignore")
 SETS = ["S", "SPK", "E02", "L"]            # scattering fit, speckle M, spot shape (E02), the lab's own laser features
 MODELS = ["ridge", "boosted_trees", "random_forest"]
+JOBS = 6                                   # folds in parallel
 
 
 def make_model(kind):
     if kind == "ridge":
         return make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), RidgeClassifier(alpha=1.0, class_weight="balanced"))
     if kind == "boosted_trees":
-        return HistGradientBoostingClassifier(max_iter=100, learning_rate=0.1, max_leaf_nodes=8, min_samples_leaf=3,
-                                              class_weight="balanced", random_state=0)
+        return BalancedBoostedTrees()
     if kind == "random_forest":
         return make_pipeline(SimpleImputer(strategy="median"),
-                             RandomForestClassifier(n_estimators=200, class_weight="balanced_subsample", random_state=0, n_jobs=-1))
+                             RandomForestClassifier(n_estimators=200, class_weight="balanced_subsample", random_state=0, n_jobs=1))
     raise ValueError(kind)
+
+
+class BalancedBoostedTrees:
+    """60 boosted trees of depth 2 on median-imputed features, classes weighted equally. (The histogram variant first
+    tried took 2 s per fit on 75 scans, too slow to permute; this one was chosen before any of its results were seen.)"""
+
+    def fit(self, X, y):
+        self.imp = SimpleImputer(strategy="median").fit(X)
+        self.m = GradientBoostingClassifier(n_estimators=60, max_depth=2, random_state=0)
+        self.m.fit(self.imp.transform(X), y, sample_weight=compute_sample_weight("balanced", y))
+        self.classes_ = self.m.classes_
+        return self
+
+    def predict_proba(self, X):
+        return self.m.predict_proba(self.imp.transform(X))
 
 
 def scores(m, X, classes):
@@ -59,11 +76,17 @@ def scores(m, X, classes):
     return S
 
 
+def _fold(kind, Xtr, ytr, Xte, classes):
+    return scores(make_model(kind).fit(Xtr, ytr), Xte, classes)
+
+
 def object_ba(X, y, groups, kind, classes):
     """leave one object out; an object's label is the class with the highest mean score over its scans"""
     P = np.zeros((len(y), len(classes)))
-    for tr, te in LeaveOneGroupOut().split(X, y, groups):
-        P[te] = scores(make_model(kind).fit(X[tr], y[tr]), X[te], classes)
+    folds = list(LeaveOneGroupOut().split(X, y, groups))
+    out = Parallel(n_jobs=JOBS)(delayed(_fold)(kind, X[tr], y[tr], X[te], classes) for tr, te in folds)
+    for (tr, te), s in zip(folds, out):
+        P[te] = s
     P[~np.isfinite(P)] = P[np.isfinite(P)].min() - 1.0
     d = pd.DataFrame(P, columns=classes)
     d["g"], d["y"] = groups, y
