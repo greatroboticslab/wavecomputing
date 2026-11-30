@@ -1120,3 +1120,60 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     `figs/fig4_corrected_radii_against_as_measured`. Code: `make_synthetic.py --conditions measured`, `run_e05.py
     --measured`, `run_e06.py extract --beam "ch1=3.3,ch2=5.0" --name _corrected_radii` and `score --measured
     --primary-only`.
+
+- **2026-11-30, 15:51 CST. (ad) Plan for E07: a camera for the simulation, fitted to the real frames.** Written before any fit
+  (`experiments/e07_sim_to_real`).
+  - *Why.* Dr. Zhang, 30 November: "Lets use the real images to guide the simulation", "the simulation results are
+    far from our results", and to generate "the scattering almost identical to the real photos is one of our
+    interest". (z) to (ac) measured where the simulated frames differ from the real ones: the beam is 3.3 and 5
+    pixels in radius, the room light is on, and around every real spot there is a glow that falls off about 4-fold
+    where the simulated one falls 23-fold and 87-fold. E07 gives the simulated camera what the frames call for and
+    fits it to them.
+  - *The simulated objects.* E05's 240 objects, with the same looks and speckle fields, kept as noise-free images at
+    beam radii of 3.3, 5 and 10 pixels (`cache_objects.py`), so that only the camera changes.
+  - *The camera, per object.* (1) An exposure, drawn log-uniformly between two bounds (one pair of bounds per red
+    laser). (2) Room light, as in (aa): 0.05 to 0.85 of the clip level, in the laser frame and the lasers-off frame.
+    (3) A glow: a share g of the laser light is spread by a kernel h(r) ~ (1 + r^2 / r0^2)^(-p/2), r in pixels,
+    normalized inside the frame. This stands for stray light inside the lens, for the wings of the beam, or for light
+    travelling far inside the object; these frames cannot tell the three apart. (4) Shot noise for a full well that
+    is fitted, read noise, 8 bits with the tone curve, JPEG at quality 90. Eight parameters: g, r0, p, full well, and
+    two exposure bounds for each red laser; g, r0, p and the full well are shared by the two lasers (one camera).
+  - *What it is fitted to* (`sim2real.py targets`; no labels). Real spots of red 1 and red 2 at the corrected radii
+    ((aa), step A's extraction). Per ring: the share of spots with a value, and the quartiles of the log brightness in
+    units of the clip level and of the log K^2; and the quartiles of the clipped radius. The loss is the mean squared
+    difference of these numbers between simulated and real spots (log brightness 1, log K^2 0.25, share with a value
+    4, clipped radius 0.25), over the rings where at least 30% of the real spots have a value, summed over the two
+    lasers. The targets were computed and seen: red 1 has values from 1.75 beam radii on, at 0.18 of the clip level
+    there and 0.07 in the outermost ring (medians); red 2 from 1.0 on, at 0.48 and 0.21.
+  - *Fit.* On the simulated scenes with an even number (120 objects); the scenes with an odd number (120 objects) are
+    kept out. 300 random draws from a box (g 0.001 to 0.5, r0 0.5 to 8 pixels, p 1.2 to 4, full well 1,500 to
+    30,000, lower exposure bound 10 to 2,000 times over, upper bound 1 to 300 times the lower), then steps along one
+    parameter at a time, halved when none helps. The same search with the glow switched off, for comparison.
+  - *Checks.*
+    1. Can simulated and real spots still be told apart? A classifier (boosted trees, five folds) is given the ring
+       brightness, the ring K^2, the clipped radius and the room light of real spots and of simulated spots from the
+       kept-out scenes; its area under the curve is 1.0 if every spot gives itself away and 0.5 if none does. Run for
+       the as-measured camera of (aa), the best camera without a glow, and the fitted one; and for two halves of the
+       real spots against each other as the floor.
+    2. A picture: real spots next to simulated ones, same scale, chosen by rank of clipped radius, not by eye.
+    3. E05's readout on the fitted frames (240 objects, leave one scene out) and its twin of 31 objects, against
+       the real values of step A (0.075 and 0.233).
+    4. In the fitted simulation, one thing changed at a time: room light off; exposures bracketed so that nothing
+       clips; both; both with two frames and no JPEG; and the same without the glow.
+  - *Seen before this entry.* The targets above. A run of the camera code on a made-up Gaussian spot (not a simulated
+    object), to see that it runs: with a glow of 5% the outermost ring rises by a factor of 13 to 60. No fit and no
+    readout on the cached objects; the cache is not complete yet.
+  - *Predictions.*
+    1. A glow is needed: the best camera without one has at least twice the loss of the fitted camera on the
+       kept-out scenes.
+    2. Telling apart: at least 0.95 for the as-measured camera on both lasers; for the fitted camera at most 0.90
+       and at least 0.10 lower than as measured. It will not reach the floor: real spots are lopsided, sit on edges
+       and show two features, and the simulated ones are round.
+    3. Readout on the fitted frames: ridge at most 0.40 on both lasers (0.40 and 0.49 as measured), and the twin's
+       median at most 0.33 (0.354 and 0.379). Red 2's real value lies inside the twin's range, red 1's below it.
+    4. One thing changed: with the room light off and bracketed exposures the ridge readout is at least 0.55 on
+       both lasers, glow or no glow, because the core, which the glow does not hide, becomes measurable.
+  - *What this cannot show.* The fit is to statistics of the frames, with no labels: it makes simulated spots that
+    measure like real ones, not materials that are right. A glow fitted this way says nothing about where the glow
+    comes from. A bare-metal reference in the pilot capture measures the part that belongs to the camera and the
+    beam.
