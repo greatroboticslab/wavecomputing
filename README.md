@@ -72,3 +72,12 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   change that. Ridge, boosted trees and a random forest leave the wave-method features at chance, like the
   logistic readout of E03. A capture script for a manual-exposure camera is in [capture](capture) (tested in
   simulation only).
+- 2026-11-30: E05, a synthetic pilot (entries (v) to (y)); simulation only. The wave simulator makes 240 objects of
+  six made-up material classes with looks drawn independently of the class, and the analysis written for the real
+  pilot ([experiments/e05_synthetic_pilot](experiments/e05_synthetic_pilot)) is run on them. It recovers the known
+  speckle contrast within 6%; a linear readout names the class of objects with unseen material parameters at 0.80
+  (chance 0.17), boosted trees at 0.93; a beam radius of 5 pixels is enough and 2.5 is not. Frames made like the
+  scanner's (clipped core, one frame, JPEG, the scanner's spot sizes) still give 0.61 to 0.66, so the camera limits
+  in the simulation do not explain why the existing files are at chance: the statement above that the Kinect's
+  exposure is the reason is not supported as the whole reason. An error in the analysis (the centre of a heavily
+  clipped spot) was found and corrected in (x).

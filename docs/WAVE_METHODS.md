@@ -205,6 +205,33 @@ generated from it ([experiments/e04_wave_sim](../experiments/e04_wave_sim), lab 
   Four of seven predictions were missed in part, each narrowly; entry (s) lists them.
 - The materials there are made-up parameter sets. Nothing in E04 says how well real materials are told apart.
 
+## What the synthetic pilot shows (E05)
+
+E05 is simulation only as well. E04's simulator makes 240 objects of six made-up material classes, each with its own
+looks (brightness, stray light, a surface print), records them the way the pilot capture would and under worse camera
+settings, and runs every setting through the analysis written for the real pilot
+([experiments/e05_synthetic_pilot](../experiments/e05_synthetic_pilot), lab notebook (v), (w), (x), (y)). A test
+object's transport length and absorption were never in training.
+
+- The analysis recovers the known answer: the speckle contrast per ring within 6% in the median, the brightness
+  profile within 3%.
+- From the ring profile and the ring speckle a linear readout names the class of 80% of the objects (chance 17%) and
+  boosted trees 93%. Trained only on bright objects without print, the linear readout still names 72% of the dim or
+  printed ones. With 30 objects instead of 240 it drops to 57%, so a pilot of 10 to 12 objects can check the physics
+  but cannot train a readout.
+- What the camera needs: a beam radius of 5 pixels or more (47% at 2.5 pixels). One frame instead of two, JPEG, or a
+  single exposure cost 0.05 or less. A core clipped out to one beam radius costs about 0.01, and one clipped as far as
+  the scanner's (up to 2.5 beam radii) 0.05 for the linear readout and 0.19 for the trees.
+- Frames made like the scanner's (one frame, JPEG, a speckle grain of one pixel, the core clipped that far, the
+  scanner's spot sizes) still give 61 to 66%, and about 50% with 30 objects, while the existing files are at chance
+  ((n), (u)). So the camera limits in this simulation do not explain why the existing files fail. What the simulation
+  leaves out (objects of one material differing among themselves, tilt and curvature, the camera's own processing,
+  stray light in the lens) is for the pilot capture to answer.
+- A single-frequency laser and a multimode diode end within about 0.05 of each other once the profile is used. That a
+  multimode diode is the better choice for the speckle method is not supported as a general rule.
+- An error was found and corrected on the way: the analysis put the centre of a heavily clipped spot on its rim
+  ((x)). Captures with an exposure bracket were not affected.
+
 ## What to capture next
 
 - **No clipped spot.** Bracket three exposures per laser (for example 1, 1/8 and 1/64) and merge them. In the GitHub
@@ -213,7 +240,8 @@ generated from it ([experiments/e04_wave_sim](../experiments/e04_wave_sim), lab 
   (`python -m scanner_system.export_bundle out.zip --include-arrays`, see [DATA.md](DATA.md)).
 - **Two frames per laser** and the lasers-off frame (noise and texture removal, 1A).
 - **Zoom in:** the beam at least 40 pixels across, so that every ring around the spot holds a few hundred speckle
-  grains (E04). In the 800 px previews the spot is a few pixels wide.
+  grains (E04). In the 800 px previews the spot is a few pixels wide. In E05's simulation the readout holds down to a
+  beam 10 pixels across and fails at 5.
 - **Aperture for speckle:** close the lens until a speckle grain covers 2 or more pixels. On the sensor a grain is about
   2.4 × wavelength × f-number, so at 635 nm f/4 gives about 6 µm. Zoom sets how many grains the spot covers, the
   f-number how many pixels a grain covers.

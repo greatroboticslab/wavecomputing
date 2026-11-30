@@ -1,6 +1,7 @@
-"""E05 figures from results/e05/summary.json.
+"""E05 figures from a result folder's summary.json.
 
     python -P figures_e05.py --results ../../results/e05
+    python -P figures_e05.py --results ../../results/e05_corrected_centre --posthoc ../../results/e05/summary_posthoc.json
 
 Formulas are lines and measurements are markers, as in E04. Colours are the first slots of a palette checked for
 colour-blind separation; every series also has its own marker and a legend entry.
@@ -32,11 +33,17 @@ def save(fig, out, name):
     print("wrote", name)
 
 
-def fig_settings(r, out):
-    S = r["settings"]
+def fig_settings(r, out, posthoc=None):
+    S = dict(r["settings"])
+    n_planned = len(S)
+    if posthoc:                                   # the settings added after the plan (lab notebook (x)), below a rule
+        S.update({k: v for k, v in posthoc["settings"].items() if "corrected centre" not in k})
     names = list(S)
-    fig, ax = plt.subplots(figsize=(7.4, 4.2), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(7.4, 0.6 + 0.36 * len(names)), constrained_layout=True)
     y = np.arange(len(names))[::-1]
+    if len(names) > n_planned:
+        ax.axhline(len(names) - n_planned - 0.5, color=MUTED, lw=0.8)
+        ax.text(1.0, len(names) - n_planned - 0.62, "added after the plan", color=MUTED, fontsize=8, ha="right", va="top")
     for (key, lab), col, mk, dy in zip((("PM", "profile and speckle"), ("M", "speckle only"), ("P", "profile only")),
                                        SLOTS, MARK, (0.22, 0.0, -0.22)):
         v = np.array([S[n][key]["balanced_accuracy"] for n in names])
@@ -46,7 +53,7 @@ def fig_settings(r, out):
     ax.axvline(r["chance"], color=MUTED, lw=1.0, ls=":")
     ax.text(r["chance"] + 0.01, y.max() + 0.55, "chance", color=MUTED, fontsize=8, va="center")
     ax.set_yticks(y)
-    ax.set_yticklabels(names)
+    ax.set_yticklabels(["Kinect-like, radius 2.5 px" if n == "Kinect-like" else n for n in names])
     ax.set_xlim(0, 1.02)
     ax.set_ylim(-0.6, len(names) - 0.3)
     ax.grid(axis="y", visible=False)
@@ -93,9 +100,10 @@ def fig_truth(r, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", required=True)
+    ap.add_argument("--posthoc", default="", help="summary_posthoc.json: its settings are added to the first figure")
     a = ap.parse_args()
     r = json.load(open(os.path.join(a.results, "summary.json"), encoding="utf-8"))
     out = os.path.join(a.results, "figs")
     os.makedirs(out, exist_ok=True)
-    fig_settings(r, out)
+    fig_settings(r, out, json.load(open(a.posthoc, encoding="utf-8")) if a.posthoc else None)
     fig_truth(r, out)

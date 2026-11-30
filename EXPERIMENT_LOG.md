@@ -765,3 +765,31 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     `check_centre.py`. The capture for the real pilot brackets its exposures so that the shortest one does not clip;
     with the old centre finder a capture whose shortest exposure still clipped would have been analysed around the
     wrong point without any warning.
+
+- **2026-11-30, 04:26 CST. (y) Addendum to (x): the planned table of (w) recomputed with the corrected centre, on the same frames.**
+  Post hoc. (x) redid the two affected settings with new noise. Here all ten planned settings are generated again from
+  the same seeds, so the frames are those of (w), and analysed with the corrected `analyze_pilot.py`
+  (`results/e05_corrected_centre/summary.json`; scoring as in (v)).
+  - Features identical, value for value, in 8 of the 10 settings: standard, single-frequency laser, spot radius 10 px, spot radius 5 px, spot radius 2.5 px, one exposure, not clipped, one frame, JPEG quality 90.
+  - Ridge on profile and speckle together / profile / speckle, as in (w) -> with the corrected centre:
+    - standard: 0.796 / 0.733 / 0.542 -> 0.796 / 0.733 / 0.542; identical
+    - single-frequency laser: 0.742 / 0.700 / 0.704 -> 0.742 / 0.700 / 0.704; identical
+    - spot radius 10 px: 0.838 / 0.692 / 0.525 -> 0.838 / 0.692 / 0.525; identical
+    - spot radius 5 px: 0.775 / 0.575 / 0.567 -> 0.775 / 0.575 / 0.567; identical
+    - spot radius 2.5 px: 0.467 / 0.267 / 0.367 -> 0.467 / 0.267 / 0.367; identical
+    - one exposure, not clipped: 0.762 / 0.633 / 0.600 -> 0.762 / 0.633 / 0.600; identical
+    - one exposure, 40x over: 0.742 / 0.600 / 0.579 -> 0.783 / 0.679 / 0.508; features changed in 240 of 240 objects
+    - one frame: 0.767 / 0.738 / 0.642 -> 0.767 / 0.738 / 0.642; identical
+    - JPEG quality 90: 0.750 / 0.733 / 0.625 -> 0.750 / 0.733 / 0.625; identical
+    - Kinect-like: 0.267 / 0.250 / 0.233 -> 0.358 / 0.217 / 0.267; features changed in 181 of 240 objects
+  - Verdicts of (v) under the corrected analysis: none changes.
+  - Two more checks of the correction. The 24 captures analysed from files give the same ring table, value for value,
+    with both versions of the code (same reference object). Under the standard setting none of the 240 objects has a
+    pixel that is clipped in the shortest exposure.
+  - *Reading.* Eight of the ten rows of (w) stand exactly. The two rows with a clipped core change: one exposure 40
+    times over is 0.783, 0.013 below the standard (0.742 with the wrong centre), and Kinect-like at 2.5 pixels is
+    0.358 (0.267). No verdict changes, so (w)'s count of 4 of 12 missed stands. These same-frame numbers replace the
+    new-noise ones of (x) for the two settings (0.787 and 0.329); each pair agrees within 0.03.
+  - *For the write-up.* The planned table is taken from `results/e05_corrected_centre/summary.json`, the added
+    settings from `results/e05/summary_posthoc.json`; `results/e05/summary.json` stays as the record of the run as
+    planned. The figure of the camera settings is redrawn from the two (`results/e05_corrected_centre/figs`).
