@@ -95,9 +95,10 @@ def small_sample(X, y, scene, per_class=5, n_rep=200, seed=0):
             "p05": float(np.percentile(ba, 5)), "p95": float(np.percentile(ba, 95))}
 
 
-def extra(args):
-    """post hoc settings (lab notebook (x)): the same readouts, and the same test on 30 objects"""
-    rows, arr, edges, conds = load(args.data, "features_extra_part*.npz")
+def extra(args, pattern="features_extra_part*.npz", name="summary_posthoc.json"):
+    """post hoc settings (lab notebook (x); with --measured the as-measured settings of (aa)): the same readouts, and
+    the same test on 30 objects"""
+    rows, arr, edges, conds = load(args.data, pattern)
     y = np.array([r["class"] for r in rows])
     scene = np.array([r["scene"] for r in rows])
     res = {"objects": len(rows), "settings": {}}
@@ -114,7 +115,8 @@ def extra(args):
         print(f"{cond:28s} P+M {s['PM']['balanced_accuracy']:.3f} {np.round(s['PM']['ci95'], 2).tolist()}  P {s['P']['balanced_accuracy']:.3f}  "
               f"M {s['M']['balanced_accuracy']:.3f}  trees {s['PM_boosted_trees']['balanced_accuracy']:.3f}  "
               f"30 objects {s['PM_30_objects']['median']:.3f} ({s['PM_30_objects']['p05']:.2f} to {s['PM_30_objects']['p95']:.2f})", flush=True)
-    with open(os.path.join(args.out, "summary_posthoc.json"), "w", encoding="utf-8", newline="\n") as f:
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, name), "w", encoding="utf-8", newline="\n") as f:
         json.dump(res, f, indent=1)
 
 
@@ -227,5 +229,11 @@ if __name__ == "__main__":
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--extra", action="store_true", help="score the post hoc settings instead")
+    ap.add_argument("--measured", action="store_true", help="score the as-measured settings of lab notebook (aa) instead")
     a_ = ap.parse_args()
-    extra(a_) if a_.extra else main(a_)
+    if a_.measured:
+        extra(a_, "features_measured_part*.npz", "summary_simulation_as_measured.json")
+    elif a_.extra:
+        extra(a_)
+    else:
+        main(a_)

@@ -1059,3 +1059,64 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *Code and files.* `experiments/e06_pilot_analysis_3dai` (`run_e06.py`, `diagnose_halo.py`, `positive_control.py`,
     `figures_e06.py`); `results/e06/summary.json`, `twin.json`, `validity.csv`, `predictions_objects.csv`,
     `halo_diagnosis.json`, `positive_control.json`, `figs/`.
+
+- **2026-11-30, 15:49 CST. (ac) Post hoc to E06, as planned in (aa): at the corrected beam radii the real frames stay at chance. With
+  the real beam size and the room light in, the simulation predicts 0.35 to 0.38 for a set like ours instead of 0.51
+  to 0.55; the real frames are at its lower edge (red 2) or below it (red 1).**
+  - *Step A: the real frames at the corrected radii* (3.3 pixels for red 1, 5.0 for red 2, green unchanged at 3.4;
+    ridge on profile and speckle; 1,000 shuffles; uncorrected P; `results/e06/summary_corrected_radii.json`).
+    - red 1: 0.075 [0.02, 0.16], shuffled 0.191, P = 0.867
+    - red 2: 0.233 [0.00, 0.40], shuffled 0.203, P = 0.400
+    - three lasers together: 0.138 [0.00, 0.29], shuffled 0.185, P = 0.666
+    - with the rings around E03's centre: 0.125 (P = 0.659), 0.367 (P = 0.103) and 0.354 (P = 0.066)
+    - share of the ring features' variance between materials: 0.14 (profile steps) and 0.09 (speckle), where 0.13 is
+      no signal; explained by the object's look within a material: 0.40 and 0.21
+  - *Step B: the simulation as measured* (240 objects, leave one scene out, chance 0.167: ridge on profile and
+    speckle [95% interval] / profile / speckle / boosted trees; `results/e06/summary_simulation_as_measured.json`)
+    and its twin of 31 objects in the real set's shape (median, 5th to 95th percentile, chance 0.20; `twin.json`):
+    - radius 3.3 px, dark room: 0.604 [0.56, 0.65] / 0.492 / 0.513 / 0.638; twin 0.521 (0.308 to 0.746)
+    - radius 5 px, dark room: 0.596 [0.54, 0.65] / 0.542 / 0.542 / 0.675; twin 0.498 (0.263 to 0.775)
+    - radius 2.5 px, dark room: 0.458 [0.42, 0.49] / 0.288 / 0.358 / 0.425; twin 0.440 (0.263 to 0.626)
+    - radius 3.3 px, room light: 0.400 [0.34, 0.46] / 0.287 / 0.358 / 0.533; twin 0.354 (0.188 to 0.596)
+    - radius 5 px, room light: 0.488 [0.43, 0.54] / 0.483 / 0.417 / 0.596; twin 0.379 (0.175 to 0.629)
+    - radius 2.5 px, room light: 0.317 [0.28, 0.36] / 0.204 / 0.279 / 0.396; twin 0.325 (0.163 to 0.537)
+    For comparison, (x)'s settings at 5 and 10 pixels: 0.613 and 0.662, twins 0.506 and 0.550.
+  - *Real against the twin with room light.* Red 1: 0.075 against a 5th percentile of 0.188; 0.2% of the twin's draws
+    lie at or below it. Red 2: 0.233 against 0.175; 13% of the draws lie at or below it.
+  - *The simulation's readout* (metal against the rest) trained on the as-measured frames and applied to the real
+    spots: area under the curve 0.414 for red 1 (27 objects with a value) and 0.589 for red 2 (21 objects); P = 0.76
+    and 0.29. On its own simulated objects it reaches 0.81 and 0.86 (0.99 in the settings of (z)).
+  - *Predictions of (aa).* 1 held: 0.075, 0.233 and 0.138 are below 0.275 and none is below P = 0.05. 2 held: 0.400
+    and 0.488 with room light, the dark-room values 0.20 and 0.11 higher. 3 held in its numbers (twin median 0.354,
+    5th percentile 0.188) and missed in both of its conclusions: red 1 falls below the simulation's range, not inside
+    it, and red 2 falls inside it, not below.
+  - *Reading.*
+    - Correcting the beam radius does not rescue the real frames. They are at chance again, with the features'
+      variance between materials at the no-signal level.
+    - What the simulation says once it has the real beam size and the room light. The beam size alone costs little:
+      0.60 at 3.3 and at 5 pixels in a dark room, against 0.61 and 0.66 in (x)'s settings (only at 2.5 pixels does it
+      fall to 0.46). The room light is what costs: from 0.60 to 0.40 at 3.3 pixels and from 0.60 to 0.49 at 5. For a
+      set of our size and shape the prediction goes from 0.51 and 0.55 to 0.35 and 0.38, with one draw in twenty
+      below 0.19.
+    - By the rule of (aa): for red 2 the simulation of the frames as measured contains the real result (0.233); for
+      red 1 it does not (0.075). So the camera and the way the frames were taken (a beam of 3 to 5 pixels, room light
+      on, one clipped JPEG frame) explain a good part of the failure and not all of it.
+    - That moves (x) again. (x) said the simulated camera limits do not explain the failure; with the right beam size
+      and the room light in, they explain much of it. Both of my one-line answers were too simple ("the reason is the
+      camera", 29 November; "the camera limits do not explain it", (x)): the largest single factor found so far is
+      the room light, which neither named.
+    - What is still not reproduced, seen without labels (`figs/fig4`): the glow around the real spots. In the
+      as-measured simulation the brightness falls 23-fold between 1.9 and 3.4 beam radii (red 1) and 87-fold between
+      1.4 and 3.4 (red 2); in the real spots it falls 3.8-fold and 3.9-fold. The simulated speckle number climbs
+      outward to 2.2 and 0.7, the real one stays at 0.07 to 0.16 and 0.03 to 0.06. Real spots are surrounded by more
+      light, falling off more slowly, than any simulated object. The simulation has no stray light inside the lens,
+      no wings of the beam itself, and no material whose light spreads much farther than a beam radius. Fitting the
+      simulated camera to the real frames is the next step (E07). Dr. Zhang asked for exactly that on 30 November:
+      use the real images to guide the simulation, until it generates scattering close to the real photos.
+  - *For the capture.* Room lights off is not a detail: in this simulation it is worth 0.11 to 0.20 of accuracy at
+    the scanner's beam sizes. The capture README already asks for it.
+  - *Files.* `results/e06/summary_corrected_radii.json`, `summary_simulation_as_measured.json`, `twin.json` (now
+    twelve settings; the first six unchanged, value for value), `figs/fig3_corrected_radii_against_twin`,
+    `figs/fig4_corrected_radii_against_as_measured`. Code: `make_synthetic.py --conditions measured`, `run_e05.py
+    --measured`, `run_e06.py extract --beam "ch1=3.3,ch2=5.0" --name _corrected_radii` and `score --measured
+    --primary-only`.

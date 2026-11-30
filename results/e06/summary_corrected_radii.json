@@ -1,0 +1,236 @@
+{
+ "n_scans": 72,
+ "n_objects": 31,
+ "classes": [
+  "cardboard",
+  "foam",
+  "metal",
+  "paper",
+  "plastic"
+ ],
+ "chance": 0.2,
+ "objects_per_material": {
+  "plastic": 16,
+  "metal": 8,
+  "paper": 3,
+  "cardboard": 2,
+  "foam": 2
+ },
+ "beam_radius_px": {
+  "ch1": 3.3,
+  "ch2": 5.0,
+  "ch4": 3.404136834063418
+ },
+ "primary": [
+  {
+   "features": "ch1 PM",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 13,
+   "object_balanced_accuracy": 0.075,
+   "ci95_objects": [
+    0.02,
+    0.16194602272727265
+   ],
+   "shuffled_mean": 0.19140416666666668,
+   "shuffled_95th": 0.3958333333333333,
+   "p_one_sided": 0.8671328671328671,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.0,
+    "foam": 0.0,
+    "metal": 0.125,
+    "paper": 0.0,
+    "plastic": 0.25
+   },
+   "p_holm": 1.0,
+   "twin": {
+    "setting": "as measured, radius 3.3 px, room light",
+    "median": 0.35416666666666663,
+    "p05": 0.1875,
+    "p95": 0.5960416666666665,
+    "share_of_twin_draws_at_or_below_real": 0.002
+   }
+  },
+  {
+   "features": "ch2 PM",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 21,
+   "object_balanced_accuracy": 0.2333333333333333,
+   "ci95_objects": [
+    0.0,
+    0.4
+   ],
+   "shuffled_mean": 0.20282499999999998,
+   "shuffled_95th": 0.4125,
+   "p_one_sided": 0.3996003996003996,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.0,
+    "metal": 0.0,
+    "paper": 0.6666666666666666,
+    "plastic": 0.0
+   },
+   "p_holm": 1.0,
+   "twin": {
+    "setting": "as measured, radius 5 px, room light",
+    "median": 0.37916666666666665,
+    "p05": 0.175,
+    "p95": 0.6293749999999998,
+    "share_of_twin_draws_at_or_below_real": 0.134
+   }
+  },
+  {
+   "features": "all PM",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 49,
+   "object_balanced_accuracy": 0.1375,
+   "ci95_objects": [
+    0.0,
+    0.2944078947368421
+   ],
+   "shuffled_mean": 0.18509583333333332,
+   "shuffled_95th": 0.3545833333333329,
+   "p_one_sided": 0.6663336663336663,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.0,
+    "metal": 0.125,
+    "paper": 0.0,
+    "plastic": 0.0625
+   },
+   "p_holm": 1.0
+  }
+ ],
+ "primary_e03_centre": [
+  {
+   "features": "ch1 PM",
+   "centre": "e03",
+   "model": "ridge",
+   "n_features": 13,
+   "object_balanced_accuracy": 0.125,
+   "ci95_objects": [
+    0.0,
+    0.2692307692307692
+   ],
+   "shuffled_mean": 0.18090416666666667,
+   "shuffled_95th": 0.4,
+   "p_one_sided": 0.6593406593406593,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.0,
+    "foam": 0.5,
+    "metal": 0.0,
+    "paper": 0.0,
+    "plastic": 0.125
+   }
+  },
+  {
+   "features": "ch2 PM",
+   "centre": "e03",
+   "model": "ridge",
+   "n_features": 21,
+   "object_balanced_accuracy": 0.36666666666666664,
+   "ci95_objects": [
+    0.08333333333333333,
+    0.55
+   ],
+   "shuffled_mean": 0.20958749999999998,
+   "shuffled_95th": 0.4125,
+   "p_one_sided": 0.1028971028971029,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 1.0,
+    "foam": 0.5,
+    "metal": 0.0,
+    "paper": 0.3333333333333333,
+    "plastic": 0.0
+   }
+  },
+  {
+   "features": "all PM",
+   "centre": "e03",
+   "model": "ridge",
+   "n_features": 49,
+   "object_balanced_accuracy": 0.35416666666666663,
+   "ci95_objects": [
+    0.10326196172248805,
+    0.6000122549019606
+   ],
+   "shuffled_mean": 0.18706666666666666,
+   "shuffled_95th": 0.36270833333333313,
+   "p_one_sided": 0.06593406593406594,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.5,
+    "metal": 0.25,
+    "paper": 0.3333333333333333,
+    "plastic": 0.1875
+   }
+  }
+ ],
+ "secondary": [],
+ "sim_trained_metal_vs_rest": {
+  "ch1": {
+   "trained_on": "as measured, radius 3.3 px, room light",
+   "reference_ring": 12,
+   "features": 13,
+   "objects": 27,
+   "metal_objects": 8,
+   "auc": 0.4144736842105263,
+   "p_one_sided": 0.7592240775922408,
+   "balanced_accuracy_at_zero": 0.5098684210526316,
+   "share_of_real_values_inside_simulated_range": 0.9015918958031838,
+   "share_of_real_values_missing": 0.2617521367521367,
+   "simulated_training_accuracy": 0.8125
+  },
+  "ch2": {
+   "trained_on": "as measured, radius 5 px, room light",
+   "reference_ring": 10,
+   "features": 17,
+   "objects": 21,
+   "metal_objects": 6,
+   "auc": 0.5888888888888889,
+   "p_one_sided": 0.28887111288871115,
+   "balanced_accuracy_at_zero": 0.5166666666666667,
+   "share_of_real_values_inside_simulated_range": 0.8701923076923077,
+   "share_of_real_values_missing": 0.4901960784313726,
+   "simulated_training_accuracy": 0.86
+  }
+ },
+ "validity_medians": {
+  "profile": {
+   "icc_red1_red2": 0.19315380161308035,
+   "icc_pose": 0.13231081662994934,
+   "eta2_material": 0.13642926142566872,
+   "appearance_partial_r2": 0.4039219072225646,
+   "rows_with_pose_icc": 21,
+   "rows_with_laser_icc": 6
+  },
+  "speckle": {
+   "icc_red1_red2": 0.5831850213348275,
+   "icc_pose": 0.11579639447895809,
+   "eta2_material": 0.08884084260630033,
+   "appearance_partial_r2": 0.20952271219586477,
+   "rows_with_pose_icc": 24,
+   "rows_with_laser_icc": 7
+  }
+ },
+ "simulated_eta2_class": {
+  "as measured, radius 3.3 px, room light": {
+   "profile_median": 0.23553732444619258,
+   "speckle_median": 0.2390201286194864
+  },
+  "as measured, radius 5 px, room light": {
+   "profile_median": 0.34881993382505627,
+   "speckle_median": 0.47228863741806876
+  }
+ },
+ "runtime_s": 1194.3,
+ "labels_shuffled_dry_run": false
+}
