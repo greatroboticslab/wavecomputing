@@ -912,3 +912,68 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     fail removes one explanation, and neither shows what a method does in general. The beam radius is a label-free
     estimate, not a measurement. With one frame per laser, K^2 contains camera noise, JPEG artefacts and whatever of
     the room-lit object the subtraction leaves.
+
+- **2026-11-30, 15:21 CST. (aa) During E06: the beam is about half as wide as E03 took it to be, which corrects (m), (x) and (z); plan
+  for two post hoc steps.** Written while E06's scoring is still running. Seen so far of E06: its three primary tests
+  (0.138, 0.212 and 0.100 against a chance of 0.20; P = 0.61, 0.31 and 0.81; all below their bars) and the first two
+  of the three with E03's centre (0.175 and 0.300; P = 0.46 and 0.13). The results of E06 come in the next entry.
+  - *What I found, without labels.*
+    - Beam radius. E03 took as a laser's beam width the 10th percentile of the widths of a Gaussian fitted to each
+      spot ((m)), and (x) and (z) built on it (6.2, 11.4 and 3.4 pixels as 1/e^2 radii). But the fitted width of a
+      clipped spot follows how far the spot is overexposed: its correlation with the log of the clipped area is 0.83,
+      0.93 and 0.89 for red 1, red 2 and green. The only two red-1 spots with at most 5 clipped pixels have fitted
+      widths of 1.55 and 1.85 pixels, a 1/e^2 radius of 3.1 and 3.7; the narrowest red-2 spot (all 79 are clipped)
+      has 2.5, a radius of 5.0. A spot can only be wider than the beam (camera blur, light spreading in the object),
+      so the beam radius is at most about 3.3 pixels for red 1 and 5 for red 2, half of what E03's rule gave. For
+      green the rule's 3.4 pixels stays: its narrowest spot is 1.3 wide and its one unclipped spot 1.8 (radius 2.6 to
+      3.5).
+    - Room light and noise (`diagnose_halo.py`). Far from the spot (8 to 12 of the planned beam radii) the difference
+      of the laser frame and the lasers-off frame has a median of 0.000, 0.003 and 0.007 of the clip level: the
+      subtraction leaves no offset. Its pixel-to-pixel spread there is 0.018, 0.013 and 0.020 of the clip level
+      (medians). The outermost ring carries 0.025, 0.058 and 0.037 of the clip level, 1.5, 3.2 and 2.7 times that
+      spread, and in 78%, 48% and 41% of the spots less than 3 times. So the K^2 near 1 of (z) is the noise of two
+      room-lit JPEG frames on a weak laser signal. The brighter the object in room light, the brighter its outermost
+      ring (correlation 0.59, 0.64, 0.54).
+  - *Corrections.*
+    - (m), (n): the label-free beam width is a width of overexposed spots, about twice the beam for the red lasers.
+      E03's features "in beam widths" were in units twice too large; this does not change that they were at chance.
+    - (x): "the scanner's spots have a 1/e^2 radius of 3.4 to 11 pixels" should read about 3 to 5. The simulated
+      settings (x) called scanner-like were at 5 and 10 pixels. At 2.5 pixels the simulation itself gave 0.36 (ridge,
+      (y)) and 0.47 without the other limits ((w)). So (x)'s sentence "the scanner-like settings at the scanner's
+      spot sizes do not fail" was made at spot sizes twice too large, and its conclusion (the simulated camera limits
+      do not explain the failure of the existing files) is open again. Its clipping comparison changes too: in units
+      of the corrected radii the real cores are clipped out to 1.3 (red 1) and 2.5 (red 2) beam radii in the median,
+      upper quartile 2.2 and 4.3, so at or beyond the 400 times setting.
+    - (z): E06's rings on the red lasers were drawn at about twice the intended radii, and its twins (5 and 10
+      pixels) were too favourable. E06 stays as planned and is reported as planned; step A below repeats it at the
+      corrected radii.
+  - *Plan, step A: E06 on the real frames at the corrected radii.* Beam radius 3.3 pixels for red 1 and 5.0 for red 2
+    (green stays at 3.4); everything else as in (z); the same three primary tests with 1,000 shuffles each. Post hoc,
+    uncorrected P.
+  - *Plan, step B: the simulation as measured* (`make_synthetic.py --conditions measured`, the same 240 objects).
+    One frame, JPEG, a grain of one pixel, 400 times over, no lit frame, at beam radii of 3.3, 5 and 2.5 pixels,
+    each in a dark room (as in E05) and with room light. Room light: a level drawn per object, uniform between 0.05
+    and 0.85 of the clip level (the real spots: quartiles 0.15, 0.47, 0.71), added to the laser frame and to the
+    lasers-off frame, printed like the laser light. Scoring as in E05 (ridge on profile and speckle, each alone,
+    boosted trees, leave one scene out) and the twin of (z) (31 objects, classes of 16, 8, 3, 2, 2).
+  - *Seen in a trial of 12 objects (3 each of metal, strong, medium, weak; no readout fitted).* With room light and
+    400 times over the cores clip out to 1.1 to 1.5 beam radii on metal and strong objects, 1.8 to 3.1 on medium and
+    2.5 to 3.0 on weak ones. That brackets the median real spot (quartiles 0.8, 1.3, 2.2 for red 1 and 0.9, 2.5, 4.3
+    for red 2) but not the upper quarter of red 2; 40 times is too little and 4,000 times clips whole frames. The
+    spread of the difference of the two frames is 0.005 to 0.02 of the clip level on metal and strong objects (real
+    medians 0.013 to 0.020). On those objects the outermost rings then hold no laser light above that noise, and
+    their K^2 is meaningless (the features clip it at 5, as for the real frames).
+  - *Reading rule.* Red 1 is set against the twin of "radius 3.3 px, room light", red 2 against "radius 5 px, room
+    light", each with its step A value. If the real value is at or above the twin's 5th percentile, the simulation
+    of the frames as measured contains the real result, and the camera and the way the frames were taken are enough
+    to explain the failure. If it is below, they are not enough. The dark-room settings show what the spot size
+    alone costs and what the room light adds.
+  - *Predictions.*
+    1. Step A: the three tests stay below 0.275 and none is below P = 0.05.
+    2. Step B, ridge on 240 objects: with room light between 0.30 and 0.50 at 3.3 pixels and between 0.40 and 0.55
+       at 5 pixels; the dark-room values at least 0.05 higher at both sizes.
+    3. The twin with room light: median at most 0.40 at 3.3 pixels, 5th percentile at most 0.20; so red 1 falls
+       inside the simulation's range. For red 2 the twin's 5th percentile is above the real value.
+  - *Not covered.* The halo of the real spots is much flatter than any simulated one ((z)); nothing in step B makes
+    simulated halos flat (no stray light inside the lens, no wings of the beam itself). If step B's frames still do
+    not look like the real ones in that respect, that is the next candidate.

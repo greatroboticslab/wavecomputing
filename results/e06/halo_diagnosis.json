@@ -1,0 +1,125 @@
+{
+ "ch1": {
+  "spots": 80,
+  "far_median_of_difference": [
+   0.0,
+   0.0,
+   0.0073766812154612005
+  ],
+  "far_spread_of_difference": [
+   0.012452985772844977,
+   0.018177965268500174,
+   0.022397129952407464
+  ],
+  "whole_frame_median_of_difference": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "outer_ring_brightness": [
+   0.012125754030313683,
+   0.025400590842661296,
+   0.06507855995158673
+  ],
+  "ring_1.25_to_1.5_brightness": [
+   0.08559718441750522,
+   0.1314595414273557,
+   0.2158864388338717
+  ],
+  "outer_ring_over_far_spread": [
+   0.7153545389675294,
+   1.5027041719342855,
+   2.8852875216504716
+  ],
+  "far_median_over_outer_ring": [
+   0.0,
+   0.0,
+   0.11772786895844745
+  ],
+  "share_of_spots_far_median_above_half_outer_ring": 0.05,
+  "share_of_spots_outer_ring_below_3_spreads": 0.775,
+  "correlation_outer_ring_with_room_light": 0.586611016249852
+ },
+ "ch2": {
+  "spots": 79,
+  "far_median_of_difference": [
+   0.0,
+   0.00261765386329897,
+   0.008037787407219464
+  ],
+  "far_spread_of_difference": [
+   0.012174804613135653,
+   0.013222370146339837,
+   0.022956482852817008
+  ],
+  "whole_frame_median_of_difference": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "outer_ring_brightness": [
+   0.022113688251571374,
+   0.0581762414853218,
+   0.10558390163137635
+  ],
+  "ring_1.25_to_1.5_brightness": [
+   0.08642795714973744,
+   0.24283298548639715,
+   0.3596922967586937
+  ],
+  "outer_ring_over_far_spread": [
+   1.8247379331960987,
+   3.2427766429576366,
+   5.705019985111219
+  ],
+  "far_median_over_outer_ring": [
+   0.0,
+   0.05786096418123939,
+   0.09798399358294746
+  ],
+  "share_of_spots_far_median_above_half_outer_ring": 0.05063291139240506,
+  "share_of_spots_outer_ring_below_3_spreads": 0.4810126582278481,
+  "correlation_outer_ring_with_room_light": 0.6402738239566561
+ },
+ "ch4": {
+  "spots": 70,
+  "far_median_of_difference": [
+   0.0015025308257161914,
+   0.007135989224918726,
+   0.022420872248547108
+  ],
+  "far_spread_of_difference": [
+   0.011428008662335683,
+   0.020300433181947585,
+   0.023772436760461094
+  ],
+  "whole_frame_median_of_difference": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "outer_ring_brightness": [
+   0.010701325109152877,
+   0.03739968814726323,
+   0.07907157063635406
+  ],
+  "ring_1.25_to_1.5_brightness": [
+   NaN,
+   NaN,
+   NaN
+  ],
+  "outer_ring_over_far_spread": [
+   0.8429455274660878,
+   2.7035977316796136,
+   4.10068532548803
+  ],
+  "far_median_over_outer_ring": [
+   0.0,
+   0.08435281698865679,
+   0.12612377936965147
+  ],
+  "share_of_spots_far_median_above_half_outer_ring": 0.05714285714285714,
+  "share_of_spots_outer_ring_below_3_spreads": 0.4142857142857143,
+  "correlation_outer_ring_with_room_light": 0.5426531053572424
+ }
+}

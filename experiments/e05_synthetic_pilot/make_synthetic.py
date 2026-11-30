@@ -70,7 +70,21 @@ EXTRA = {
     "Kinect-like (corrected centre)": dict(bin=16, grain=0.40, frames=1, exposures=(1,), jpeg=90, laser="multi", over=40.0),
     "one exposure, 400x over": dict(STD, exposures=(1,), over=400.0),
 }
+# post hoc to E06 (lab notebook (aa)): the scanner's frames as E06 measured them. The beam radius is about 3 pixels
+# (red laser 1, green) and at most 5 (red laser 2), half of what (x) assumed, and the room light is on: with the
+# lasers off the level at the spot is 0.05 to 0.85 of the level at which a pixel clips. "room" adds that light to the
+# laser frame and to the lasers-off frame; lit=False leaves the lit frame out, as on the scanner.
+_SCAN = dict(frames=1, exposures=(1,), jpeg=90, laser="multi", over=400.0, lit=False)
+MEASURED = {
+    "as measured, radius 3.3 px, room light": dict(_SCAN, bin=12, grain=0.30, room=True),
+    "as measured, radius 5 px, room light": dict(_SCAN, bin=8, grain=0.20, room=True),
+    "as measured, radius 2.5 px, room light": dict(_SCAN, bin=16, grain=0.40, room=True),
+    "as measured, radius 3.3 px, dark room": dict(_SCAN, bin=12, grain=0.30),
+    "as measured, radius 5 px, dark room": dict(_SCAN, bin=8, grain=0.20),
+    "as measured, radius 2.5 px, dark room": dict(_SCAN, bin=16, grain=0.40),
+}
 S0, FULL_WELL, READ, GAMMA = 0.10, 10000.0, 3.0, 2.2
+CLIP_LIN = (ap.CLIP / 255.0) ** GAMMA            # the level at which a pixel counts as clipped, as a share of full well
 
 
 def scenes():
@@ -126,11 +140,16 @@ def record(I, T, looks, cond, rng):
     b = cond["bin"]
     Ip, Tp = binned(I, b), binned(T, b)
     on, off, lit = {}, {}, {}
+    room = looks["room"] * CLIP_LIN if cond.get("room") else None     # room light: the same in both frames, printed too
     for g in cond["exposures"]:
         e = float(np.log2(g))
         s = S0 * g * cond["over"]
-        on[e] = [shot(Tp * (looks["bright"] * Ip + looks["stray"]) * s, rng) for _ in range(cond["frames"])]
-        off[e] = [shot(Tp * looks["stray"] * s, rng) for _ in range(cond["frames"])]
+        if room is None:
+            on[e] = [shot(Tp * (looks["bright"] * Ip + looks["stray"]) * s, rng) for _ in range(cond["frames"])]
+            off[e] = [shot(Tp * looks["stray"] * s, rng) for _ in range(cond["frames"])]
+        else:
+            on[e] = [shot(Tp * ((looks["bright"] * Ip + looks["stray"]) * s + room), rng) for _ in range(cond["frames"])]
+            off[e] = [shot(Tp * (looks["stray"] * s + room), rng) for _ in range(cond["frames"])]
         lit[e] = [shot(Tp * looks["lit"] * s, rng) for _ in range(cond["frames"])]
         if cond["jpeg"]:
             ref = off[e][0]
@@ -158,7 +177,7 @@ def main(args):
     rig = sy.Rig()
     dk, wts = th.multimode_spectrum(rig.lam)
     m0 = int(np.argmax(wts))
-    conds = EXTRA if args.conditions == "extra" else CONDITIONS
+    conds = {"planned": CONDITIONS, "extra": EXTRA, "measured": MEASURED}[args.conditions]
     first = next(iter(conds))
     grains = sorted({c["grain"] for c in conds.values()})
     pup = {g: pupil(rig, g) for g in grains}
@@ -198,6 +217,8 @@ def main(args):
                 looks = {"bright": float(rng.uniform(0.3, 1.0)), "stray": float(10 ** rng.uniform(-4, -3)),
                          "lit": float(rng.uniform(0.2, 0.5)), "print_contrast": float(rng.choice([0.0, rng.uniform(0.05, 0.3)])),
                          "print_grain_mm": float(10 ** rng.uniform(-1, 0))}
+                # room light as a share of the clip level; its own generator, so the frames of the older settings stay
+                looks["room"] = float(np.random.default_rng(zlib.crc32((oid + "|room").encode())).uniform(0.05, 0.85))
                 T = texture(rig, looks["print_contrast"], looks["print_grain_mm"], rng)
                 E = sc.fields(phases, rng)
                 FE = sfft.fft2(E, axes=(-2, -1), workers=sy.WORKERS)
@@ -211,6 +232,8 @@ def main(args):
                     imgs[(g, "single")] = P[m0] / peak
                 for cname, cond in conds.items():
                     on, off, lit = record(imgs[(cond["grain"], cond["laser"])], T, looks, cond, rng)
+                    if cond.get("lit") is False:
+                        lit = {}
                     a = ap.analyze(on, off, lit, sorted(on), w_px=rig.w / (rig.dx * cond["bin"]))
                     feats[cname]["k2"].append(a["k2"])
                     feats[cname]["profile"].append(a["profile"])
@@ -231,7 +254,7 @@ def main(args):
                              "f_surf": f_surf, **looks, "gamma_est": std_an["gamma"], "texture_est": std_an["texture"],
                              "total_est": std_an["total"], "unresolved_est": std_an["unresolved"]})
             print(f"{kind}{si} {cls}: {len(rows)} objects, {time.time() - t0:.0f} s", flush=True)
-    tag = "extra_" if args.conditions == "extra" else ""
+    tag = {"planned": "", "extra": "extra_", "measured": "measured_"}[args.conditions]
     np.savez_compressed(os.path.join(args.out, f"features_{tag}part{part}.npz"),
                         rows=json.dumps(rows), edges_w=ap.EDGES_W, conditions=json.dumps(list(conds)),
                         truth_k2=np.array(truth["k2"]), truth_profile=np.array(truth["profile"]),
@@ -247,6 +270,6 @@ if __name__ == "__main__":
     p.add_argument("--part", default="0/1")
     p.add_argument("--write-pilot", type=int, default=0, help="objects per class and scene to also write as files")
     p.add_argument("--per-scene", type=int, default=PER_SCENE)
-    p.add_argument("--conditions", default="planned", choices=["planned", "extra"])
+    p.add_argument("--conditions", default="planned", choices=["planned", "extra", "measured"])
     p.add_argument("--jobs", default="", help="debug: comma list of job numbers (0-11 scenes, 12-15 metal)")
     main(p.parse_args())
