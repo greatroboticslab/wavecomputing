@@ -84,19 +84,36 @@ def score(y, pred, sel=None, n_boot=2000, seed=0):
     return {"balanced_accuracy": ba, "ci95": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))], "n": int(len(idx))}
 
 
+def small_sample(X, y, scene, per_class=5, n_rep=200, seed=0):
+    """the same test (ridge, leave one scene out) on random subsets as small as the existing 3DAI set: 30 objects"""
+    rng = np.random.default_rng(seed)
+    ba = []
+    for _ in range(n_rep):
+        idx = np.concatenate([rng.choice(np.nonzero(y == c)[0], per_class, replace=False) for c in CLASSES])
+        ba.append(balanced_accuracy_score(y[idx], loso(X[idx], y[idx], scene[idx])))
+    return {"objects": per_class * len(CLASSES), "repeats": n_rep, "median": float(np.median(ba)),
+            "p05": float(np.percentile(ba, 5)), "p95": float(np.percentile(ba, 95))}
+
+
 def extra(args):
-    """post hoc settings (lab notebook (x)): the same readouts, nothing else"""
+    """post hoc settings (lab notebook (x)): the same readouts, and the same test on 30 objects"""
     rows, arr, edges, conds = load(args.data, "features_extra_part*.npz")
     y = np.array([r["class"] for r in rows])
     scene = np.array([r["scene"] for r in rows])
     res = {"objects": len(rows), "settings": {}}
+    rows0, arr0, _, _ = load(args.data)
+    y0, scene0 = np.array([r["class"] for r in rows0]), np.array([r["scene"] for r in rows0])
+    res["standard_30_objects"] = small_sample(features(arr0, "standard", "PM"), y0, scene0)
+    print("standard setting on 30 objects:", res["standard_30_objects"], flush=True)
     for cond in conds:
         res["settings"][cond] = {w: score(y, loso(features(arr, cond, w), y, scene)) for w in ("PM", "P", "M")}
         res["settings"][cond]["PM_boosted_trees"] = score(y, loso(features(arr, cond, "PM"), y, scene, "trees"))
         res["settings"][cond]["finite_share_k2"] = float(np.isfinite(arr[f"k2|{cond}"]).mean())
+        res["settings"][cond]["PM_30_objects"] = small_sample(features(arr, cond, "PM"), y, scene)
         s = res["settings"][cond]
         print(f"{cond:28s} P+M {s['PM']['balanced_accuracy']:.3f} {np.round(s['PM']['ci95'], 2).tolist()}  P {s['P']['balanced_accuracy']:.3f}  "
-              f"M {s['M']['balanced_accuracy']:.3f}  trees {s['PM_boosted_trees']['balanced_accuracy']:.3f}", flush=True)
+              f"M {s['M']['balanced_accuracy']:.3f}  trees {s['PM_boosted_trees']['balanced_accuracy']:.3f}  "
+              f"30 objects {s['PM_30_objects']['median']:.3f} ({s['PM_30_objects']['p05']:.2f} to {s['PM_30_objects']['p95']:.2f})", flush=True)
     with open(os.path.join(args.out, "summary_posthoc.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(res, f, indent=1)
 

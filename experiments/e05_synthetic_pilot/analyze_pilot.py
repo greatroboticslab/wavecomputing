@@ -93,20 +93,36 @@ def _blur(x, s):
     return np.apply_along_axis(lambda r: np.convolve(np.pad(r, len(k) // 2, mode="edge"), k, mode="valid"), 1, x)
 
 
-def centre(img, w=None, valid=None):
+def centre(img, w=None, valid=None, bright=None):
     """centre of the spot: the brightest point of a heavily smoothed image, then the centroid of the light within 1.5
-    beam radii (a bright speckle grain must not pull it; pixels marked invalid are left out)"""
+    beam radii (a bright speckle grain must not pull it).
+
+    Pixels marked invalid are clipped in every exposure. Those the laser clipped (`bright`; by default all invalid
+    pixels) are the brightest part of the spot: they count as a plateau at the brightest valid level, and the window
+    of the centroid is widened until the plateau fills at most a third of it. Other invalid pixels count as dark.
+    (Until lab notebook (x) all invalid pixels counted as dark: a core clipped beyond about half a beam radius then
+    pulled the centre onto its own rim.)"""
     v = np.ones(img.shape, bool) if valid is None else valid
+    b = ~v if bright is None else (bright & ~v)
+    clipped = bool(b.any())
     scale = w if w else 0.12 * min(img.shape)
-    s = _blur(np.where(v, np.clip(img, 0, None), 0.0), max(1.0, 0.4 * scale))
+    pos = np.where(v, np.clip(img, 0, None), 0.0)
+    if clipped:
+        pos = np.where(b, pos.max() if v.any() else 1.0, pos)
+    s = _blur(pos, max(1.0, 0.4 * scale))
     y, x = (float(a) for a in np.unravel_index(np.argmax(s), s.shape))
     yy, xx = np.indices(img.shape)
-    for _ in range(4):
-        m = (np.hypot(yy - y, xx - x) <= 1.5 * scale) & v
-        wgt = np.clip(img, 0, None) * m
+    R, steps = 1.5 * scale, 0
+    while steps < (8 if clipped else 4):
+        m = np.hypot(yy - y, xx - x) <= R
+        if clipped and R < max(img.shape) and (b & m).sum() > 0.35 * m.sum():
+            R *= 1.4
+            continue
+        wgt = pos * m
         if wgt.sum() <= 0:
             break
         x, y = float((wgt * xx).sum() / wgt.sum()), float((wgt * yy).sum() / wgt.sum())
+        steps += 1
     return x, y
 
 
@@ -200,7 +216,9 @@ def analyze(on, off, lit, exposures, gamma=None, w_px=None, edges_w=EDGES_W, min
         d1 = d1 / T
         d2 = d2 / T if d2 is not None else None
     mean = 0.5 * (d1 + d2) if d2 is not None else d1
-    cx, cy = centre(mean, w_px, valid)
+    # a pixel that is clipped with the lasers off (a lamp, a glint of room light) is not part of the spot
+    lamp = (np.min(off[es[0]], 0) >= CLIP) if off and es[0] in off else np.zeros(valid.shape, bool)
+    cx, cy = centre(mean, w_px, valid, ~valid & ~lamp)
     w = w_px if w_px is not None else beam_radius(mean, cx, cy)
     if not np.isfinite(w):
         w = 0.12 * min(mean.shape)

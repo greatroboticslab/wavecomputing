@@ -60,8 +60,15 @@ CONDITIONS = {
 EXTRA = {
     "Kinect-like, radius 5 px": dict(bin=8, grain=0.20, frames=1, exposures=(1,), jpeg=90, laser="multi", over=40.0),
     "Kinect-like, radius 10 px": dict(bin=4, grain=0.10, frames=1, exposures=(1,), jpeg=90, laser="multi", over=40.0),
+    "Kinect-like 400x over, radius 5 px": dict(bin=8, grain=0.20, frames=1, exposures=(1,), jpeg=90, laser="multi", over=400.0),
+    "Kinect-like 400x over, radius 10 px": dict(bin=4, grain=0.10, frames=1, exposures=(1,), jpeg=90, laser="multi", over=400.0),
     "radius 5 px, grain 1 px": dict(STD, bin=8, grain=0.20),
     "radius 10 px, grain 1 px": dict(STD, bin=4, grain=0.10),
+    # added after the centre finder of analyze_pilot.py was corrected (lab notebook (x)): the two planned settings the
+    # error affected, and the pilot's setting with one exposure clipped as far out as the scanner's frames are
+    "one exposure, 40x over (corrected centre)": dict(STD, exposures=(1,), over=40.0),
+    "Kinect-like (corrected centre)": dict(bin=16, grain=0.40, frames=1, exposures=(1,), jpeg=90, laser="multi", over=40.0),
+    "one exposure, 400x over": dict(STD, exposures=(1,), over=400.0),
 }
 S0, FULL_WELL, READ, GAMMA = 0.10, 10000.0, 3.0, 2.2
 

@@ -670,3 +670,98 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     and about 1.27 times that in the camera's own pixels. The planned setting therefore says nothing about why the
     scanner's frames fail. Post hoc, the Kinect-like setting is run at 5 and 10 pixels, and a one-pixel grain alone at
     5 and 10 pixels (entry (x)).
+
+- **2026-11-30, 04:09 CST. (x) Post hoc to E05: an error in my centre finder on clipped spots, corrected; the Kinect-like setting at
+  the scanner's real spot sizes.** Not in (v).
+  - *Why.* From (w): the planned Kinect-like setting had a beam radius of 2.5 pixels, while the scanner's spots have a
+    1/e^2 radius of 3.4 to 11 pixels in the previews, and the scanner's cores are clipped out to 1.3 to 2.1 beam radii
+    ((m)). Here "N times over" is the exposure relative to the standard one, in which the mean brightness at the peak
+    of the brightest object is a tenth of the camera's range. In twelve objects looked at (three each of metal, strong,
+    medium, weak; `check_centre.py`, `results/e05/centre_check.json`), 40 times over clips the core out to 0.4 to 1.0
+    beam radii and 400 times over out to 1.1 to 2.5 (metal and strong 1.1 to 1.4, medium 1.3 to 1.8, weak 2.2 to 2.5).
+    So 400 times over is the setting that looks like the scanner's frames; the plan's 40 times was too mild.
+  - *First run* (03:38; six settings, the same 240 objects, readouts and test as in (w)). Ridge on profile and speckle
+    together / profile / speckle / boosted trees:
+    - Kinect-like, radius 5 px: 0.617 [0.56, 0.67] / 0.592 / 0.458 / 0.579; rings with a speckle value 79%
+    - Kinect-like, radius 10 px: 0.604 [0.56, 0.65] / 0.529 / 0.579 / 0.646; rings with a speckle value 76%
+    - Kinect-like 400x over, radius 5 px: 0.542 [0.49, 0.59] / 0.483 / 0.537 / 0.529; rings with a speckle value 72%
+    - Kinect-like 400x over, radius 10 px: 0.629 [0.58, 0.68] / 0.583 / 0.588 / 0.533; rings with a speckle value 98%
+    - radius 5 px, grain 1 px: 0.775 [0.73, 0.82] / 0.713 / 0.513 / 0.838; rings with a speckle value 83%
+    - radius 10 px, grain 1 px: 0.779 [0.73, 0.83] / 0.733 / 0.529 / 0.867; rings with a speckle value 79%
+  - *The error.* In that table the most overexposed setting has the fewest missing rings (98% of the rings carry a
+    speckle value at 400 times over and 10 pixels, 76% at 40 times). That cannot be: a clipped ring has no usable
+    pixels. Cause: `centre()` in `analyze_pilot.py` counted clipped pixels as dark. With a core clipped beyond about
+    half a beam radius the brightest point of the smoothed image is then on the rim of the clipped area, and the
+    centroid stays there. Measured on the twelve objects, whose centre is known: off by 1.0 to 3.1 beam radii in the
+    settings 400 times over; in the settings 40 times over by at most 0.14 on metal and strong, 0.1 to 0.9 on medium
+    and 0.5 to 1.2 on weak objects; at most 0.04 without clipping. The rings were drawn around the wrong point, by an
+    amount that depends on the class.
+    - Affected: every setting with a clipped core. From (w): "one exposure, 40x over" (0.742) and "Kinect-like"
+      (0.267), with the two verdicts and the one reading that rest on them; and the first run above.
+    - Not affected: the settings with the exposure bracket or one unclipped exposure. They have no clipped pixels,
+      and for them the corrected code does what the old code did (the two unclipped settings of this entry come out
+      identical, value for value, in the rerun). So prediction 1, the standard result, the looks test, the laser
+      comparison, spot size, one frame, JPEG and the 24 captures analysed from files stand. E03's analysis of the real
+      frames has its own centre finder (the centroid of the clipped area) and is not affected.
+  - *Correction.* Clipped pixels count as a plateau at the brightest unclipped level, and the centroid's window widens
+    until the plateau fills at most 35% of it. Pixels that are clipped with the lasers off (a lamp) still count as
+    dark; the simulation has none. On the same twelve objects the centre is then within 0.15 beam radii in every
+    setting (the largest errors are printed objects in settings whose lit frame is clipped, so the print is not
+    divided out).
+  - *Rerun with the corrected centre.* The first six settings have the same frames as in the first run. Three are
+    added: the two affected planned settings (new noise), and the pilot's setting with a single exposure 400 times
+    over. Last column: the same test on random subsets of 30 objects (5 per class, 200 draws; median, 5th to 95th
+    percentile), about the size of the existing 3DAI set (31 objects).
+    - Kinect-like, radius 5 px: 0.688 [0.64, 0.74] / 0.617 / 0.475 / 0.692; rings with a speckle value 80%; 30 objects 0.50 (0.36 to 0.63)
+    - Kinect-like, radius 10 px: 0.571 [0.52, 0.62] / 0.604 / 0.471 / 0.679; rings with a speckle value 73%; 30 objects 0.43 (0.30 to 0.60)
+    - Kinect-like 400x over, radius 5 px: 0.613 [0.56, 0.67] / 0.525 / 0.550 / 0.692; rings with a speckle value 64%; 30 objects 0.50 (0.33 to 0.67)
+    - Kinect-like 400x over, radius 10 px: 0.662 [0.61, 0.71] / 0.571 / 0.575 / 0.617; rings with a speckle value 66%; 30 objects 0.55 (0.37 to 0.73)
+    - radius 5 px, grain 1 px: 0.775 [0.73, 0.82] / 0.713 / 0.513 / 0.838; rings with a speckle value 83%; 30 objects 0.67 (0.50 to 0.80)
+    - radius 10 px, grain 1 px: 0.779 [0.73, 0.83] / 0.733 / 0.529 / 0.867; rings with a speckle value 79%; 30 objects 0.57 (0.43 to 0.70)
+    - one exposure, 40x over (corrected centre): 0.787 [0.74, 0.84] / 0.679 / 0.529 / 0.875; rings with a speckle value 85%; 30 objects 0.60 (0.43 to 0.77)
+    - Kinect-like (corrected centre): 0.329 [0.28, 0.38] / 0.200 / 0.250 / 0.517; rings with a speckle value 17%; 30 objects 0.33 (0.20 to 0.47)
+    - one exposure, 400x over: 0.742 [0.69, 0.79] / 0.646 / 0.588 / 0.742; rings with a speckle value 69%; 30 objects 0.60 (0.43 to 0.77)
+    From (w), unclipped: standard 0.796 (on 30 objects 0.57 (0.40 to 0.73)), spot radius 10 px 0.838, 5 px 0.775,
+    one exposure not clipped 0.762. Chance 0.167.
+  - *Reading.*
+    - The wrong centre neither made nor hid the main result: the four Kinect-like settings gave 0.54 to 0.63 with it
+      and give 0.57 to 0.69 without it.
+    - The two affected results of (w), redone. "One exposure, 40x over": 0.787 with the right centre (0.742 before),
+      level with the standard's 0.796; the verdict "at least 0.15 below the standard" stays missed. "Kinect-like"
+      (2.5 pixels): 0.329 (0.267 before); the verdict "at most 0.40" stays held for the ridge readout it was made
+      for (the trees reach 0.517 there). The count of (w), 4 of 12 missed, does not change. Its reading that a
+      blown-out core costs little stands, now on a correct analysis: 0.01 at 40 times over.
+    - Clipped as far as the scanner's frames and otherwise the pilot's setting ("one exposure, 400x over"), ridge
+      loses 0.05 (0.742) and the trees 0.19 (0.933 to 0.742): what the trees had over ridge sat in the inner rings.
+    - **The scanner-like settings at the scanner's spot sizes do not fail.** One frame, JPEG, a grain of one pixel, the
+      core clipped 400 times over, beam radius 5 and 10 pixels: 0.613 and 0.662 with 240 objects, 0.50 and 0.55 in the
+      median with 30 objects (5th percentile 0.33 and 0.37); chance 0.167. On the existing files the wave features
+      score 0.09 to 0.24 at a chance of 0.20 (31 objects, (u)). So this simulation does not reproduce the failure of
+      the existing files. The camera limits it contains (clipping, one frame, JPEG, a small spot, a one-pixel grain,
+      30 objects) are not enough to explain it.
+    - That corrects me. In (t), the README, the capture README, the weekly note of 29 November ("the reason is the
+      camera, not the method") and the message to Dr. Zhang I gave the Kinect's uncontrolled exposure as the reason
+      the existing files fail. This simulation does not support that as the whole reason. What stays true: the
+      clipped cores take away the rings the methods were built around (at 400 times over 64 to 69% of the rings carry
+      a speckle value, against 79 and 83% without clipping at 10 and 5 pixels, and the lost ones are the inner ones)
+      and the surface share, so the methods as designed cannot be run on those frames.
+    - What the simulation leaves out, any of which could be the missing reason. None is tested here. (i) Real objects
+      under one material label differ far more among themselves than these classes do (paint, tape, coatings,
+      roughness; in (b) the beam followed the surface, not the bulk). (ii) One flat pose at one distance, against
+      tilted and curved surfaces at varying distance. (iii) The camera's own processing (exposure and gain chosen per
+      object, demosaicing of a red spot, sharpening, downscaled previews) and stray light inside the lens around a
+      core far over the range, which adds a halo that does not depend on the material. (iv) The features: E03 used a
+      model fit and M(r), not these ring features.
+    - (iv) can be settled with the files we have, by running this analysis and these readouts on the existing 3DAI
+      frames. Not done here.
+    - Sample size. At the standard setting 30 objects give 0.57 in the median (0.40 to 0.73), against 0.796 with 240.
+      A pilot of 10 to 12 objects cannot train a readout. It can check the physics: M(r) against the metal reference,
+      the two red lasers agreeing, the two poses agreeing, the order of the materials.
+    - Not interpreted: the 5 and 10 pixel settings change order between 40 and 400 times over (0.69 and 0.57, then
+      0.61 and 0.66), and trees against ridge changes sign between settings. Differences of about 0.05 between
+      neighbouring settings are inside the intervals.
+  - *Code.* `analyze_pilot.py` (`centre`), `make_synthetic.py --conditions extra`, `run_e05.py --extra`
+    (`results/e05/summary_posthoc.json`; the first run is kept as `summary_posthoc_before_centre_fix.json`),
+    `check_centre.py`. The capture for the real pilot brackets its exposures so that the shortest one does not clip;
+    with the old centre finder a capture whose shortest exposure still clipped would have been analysed around the
+    wrong point without any warning.

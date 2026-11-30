@@ -71,7 +71,7 @@ def fig_truth(r, out):
     ax[0].set_xlabel("distance from the spot centre (beam radii)")
     ax[0].set_ylabel("speckle degrees of freedom M")
     ax[0].set_title("a  The pilot analysis against the truth: lines F1, markers frames")
-    ax[0].legend(ncol=2, loc="lower right")
+    ax[0].legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.18))
     cm = np.array(r["confusion_standard"], float)
     cmn = cm / cm.sum(1, keepdims=True)
     ax[1].imshow(cmn, cmap="Blues", vmin=0, vmax=1)
@@ -86,7 +86,7 @@ def fig_truth(r, out):
     ax[1].set_yticklabels(CLASSES)
     ax[1].set_xlabel("named by the readout")
     ax[1].set_ylabel("true class")
-    ax[1].set_title("b  Standard setting: objects per true and named class")
+    ax[1].set_title("b  Standard setting: true against named class")
     save(fig, out, "fig2_analysis_and_confusion")
 
 
