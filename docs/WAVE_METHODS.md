@@ -222,15 +222,53 @@ object's transport length and absorption were never in training.
 - What the camera needs: a beam radius of 5 pixels or more (47% at 2.5 pixels). One frame instead of two, JPEG, or a
   single exposure cost 0.05 or less. A core clipped out to one beam radius costs about 0.01, and one clipped as far as
   the scanner's (up to 2.5 beam radii) 0.05 for the linear readout and 0.19 for the trees.
-- Frames made like the scanner's (one frame, JPEG, a speckle grain of one pixel, the core clipped that far, the
-  scanner's spot sizes) still give 61 to 66%, and about 50% with 30 objects, while the existing files are at chance
-  ((n), (u)). So the camera limits in this simulation do not explain why the existing files fail. What the simulation
-  leaves out (objects of one material differing among themselves, tilt and curvature, the camera's own processing,
-  stray light in the lens) is for the pilot capture to answer.
+- Frames made like the scanner's (one frame, JPEG, a speckle grain of one pixel, the core clipped that far) at beam
+  radii of 5 and 10 pixels still give 61 to 66%, and about 50% with 30 objects, while the existing files are at chance
+  ((n), (u)). Entry (x) concluded from this that the camera limits do not explain why the existing files fail. That
+  conclusion was drawn at beam sizes twice too large and without room light; see the next section.
 - A single-frequency laser and a multimode diode end within about 0.05 of each other once the profile is used. That a
   multimode diode is the better choice for the speckle method is not supported as a general rule.
 - An error was found and corrected on the way: the analysis put the centre of a heavily clipped spot on its rim
   ((x)). Captures with an exposure bracket were not affected.
+
+## What the existing frames show under the same analysis (E06)
+
+E06 put the scanner's frames through the analysis and the readout of the simulation
+([experiments/e06_pilot_analysis_3dai](../experiments/e06_pilot_analysis_3dai), lab notebook (z) to (ac)).
+
+- With the simulation's own ring features the 31 real objects stay at chance (0.14, 0.21 and 0.10 against 0.20; a
+  simulated set of the same size and shape gives about 0.5). E03's choice of features was not the reason it failed.
+- Without any label, the real frames do not look like the simulated ones:
+  - the beam is about 3.3 pixels in radius for the first red laser and at most 5 for the second, half of what E03's
+    label-free rule gave (that rule measured how far the spots are overexposed);
+  - the room light is on: with the lasers off, the level at the spot is half the level at which a pixel clips;
+  - in the outermost ring the laser light is only 1.5 to 3 times the pixel noise of the frame difference, so the
+    speckle number measured there is noise;
+  - the glow around a real spot falls about 4-fold between 1.5 and 3.4 beam radii, where simulated spots fall 20-fold
+    to 90-fold.
+- With the real beam size and the room light in, the simulation gives 40% and 49% instead of 60% (six classes, 240
+  objects) and, for a set like ours, 0.35 to 0.38 instead of 0.5. The room light is the largest single factor found so
+  far. The real frames are at the lower edge of that range (second red laser) or below it (first red laser).
+- So the camera and the way the frames were taken explain a good part of the failure and not all of it. What the
+  simulation still lacks is the glow: stray light inside the lens, the wings of the beam, or light that travels far
+  inside the object. These frames cannot tell the three apart; a bare-metal reference in the pilot capture can.
+
+## A simulation fitted to the real frames (E07)
+
+E07 lets the real frames guide the simulation ([experiments/e07_sim_to_real](../experiments/e07_sim_to_real), lab
+notebook (ad), (ae)). The simulated camera gets a per-object exposure, room light, a glow and a noise level, and these
+are fitted to label-free statistics of the real spots.
+
+- The fit asks for a glow of 17% of the laser light, spread almost flat over the window, a noisy sensor, and exposures
+  30 to 7,000 times over. The best camera without a glow stays 2.4 times farther from the real frames.
+- Ring by ring the fitted simulated spots follow the real ones. They can still be told apart (0.93 and 0.89, where 0.5
+  is "cannot tell"): real spots sit on real scenes, their cores are smaller and not round, and an object's brightness
+  in room light and under the laser go together.
+- The fitted simulation reproduces the failure of the real frames: 0.27 for a set like ours, with the real results
+  inside its range.
+- In it, the cure is how the frames are taken, at the scanner's own zoom: room light off and bracketed exposures raise
+  the readout from 0.25 to 0.31 to 0.56 to 0.66 (six made-up classes, chance 0.17), and two frames without JPEG on a
+  quiet sensor to 0.66 to 0.78. The glow itself costs little.
 
 ## What to capture next
 
@@ -239,6 +277,8 @@ object's transport length and absorption were never in training.
 - **Raw, full-resolution frames** (PNG or raw), not previews. For the existing scans, the scanner PC can export them
   (`python -m scanner_system.export_bundle out.zip --include-arrays`, see [DATA.md](DATA.md)).
 - **Two frames per laser** and the lasers-off frame (noise and texture removal, 1A).
+- **Room lights off** for the laser frames. In the existing frames the room light fills half the camera's range, and
+  in simulation that alone costs 0.11 to 0.20 of accuracy at the scanner's beam sizes (E06).
 - **Zoom in:** the beam at least 40 pixels across, so that every ring around the spot holds a few hundred speckle
   grains (E04). In the 800 px previews the spot is a few pixels wide. In E05's simulation the readout holds down to a
   beam 10 pixels across and fails at 5.

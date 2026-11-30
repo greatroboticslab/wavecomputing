@@ -5,12 +5,16 @@ exposure, so the laser spot's core is blown out in nearly every existing frame (
 (m), (n), (t)). Exporting the full-resolution files does not change that. The wave methods need a camera with manual
 exposure, zoomed in on the spot. The scanner's lasers and relay board stay as they are.
 
-What the capture has to answer. In simulation (E05, lab notebook (x)) frames with a blown-out core, made like the
-scanner's, still let a readout name made-up material classes, while the existing files are at chance. So the blown-out
-cores are not the whole reason the existing files fail, and a good exposure may not be enough. The pilot is the cheap
-test of that: about 20 minutes, 10 to 12 objects. That is too few to train anything; it shows whether the ring
+What the capture has to answer. The existing files are at chance with every feature set, including the simulation's
+own ring features (E06, lab notebook (z) to (ac)). In simulation the blown-out core alone costs little. What costs is
+the room light, which fills half the camera's range in the existing frames (0.11 to 0.20 of accuracy), together with
+a spot only 3 to 5 pixels in radius; and even with both in, the simulation does not fully reproduce the failure,
+because real spots carry a glow the simulation does not have. So a good exposure may not be enough. The pilot is the
+cheap test of that: about 20 minutes, 10 to 12 objects. That is too few to train anything; it shows whether the ring
 measurements behave as the physics says (the two red lasers agree, the two poses agree, metal reads as surface
-light) and whether the materials come out in a sensible order.
+light) and whether the materials come out in a sensible order. Two things in the list below matter more than they
+look: the room lights off, and the bare-metal reference, which measures the glow that belongs to the camera and the
+beam so that it can be taken out.
 
 [`wave_pilot_capture.py`](wave_pilot_capture.py) takes the frames. It has been tested with a simulated camera and relay
 board only, not yet on the rig.

@@ -1177,3 +1177,96 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     measure like real ones, not materials that are right. A glow fitted this way says nothing about where the glow
     comes from. A bare-metal reference in the pilot capture measures the part that belongs to the camera and the
     beam.
+
+- **2026-11-30, 16:11 CST. (ae) E07 results: a camera fitted to the real frames brings the simulated spots much closer to the real
+  ones ring by ring, not yet to where the two cannot be told apart. In that simulation the scanner's way of taking
+  frames gives 0.25 to 0.31, and room light off with bracketed exposures 0.56 to 0.66.** As planned in (ad)
+  (`results/e07`).
+  - *Cache check.* The cached objects under the as-measured camera of (aa) give 0.413 and 0.512 with room light and
+    0.613 and 0.637 in a dark room (ridge, 3.3 and 5 pixels); (ac) had 0.400, 0.488, 0.604 and 0.596 with other noise.
+  - *The fit* (120 objects of the even scenes; the loss of (ad), lower is closer to the real frames).
+    - as measured (no glow, every object 400 times over, full well 10,000): 2.064
+    - best camera without a glow: 0.762 (full well 9,700; exposure 280 to 1,400 times over for red 1 and 110 to
+      31,000 for red 2)
+    - fitted camera: 0.298. Glow: g = 0.166 of the laser light, r0 = 6.2 pixels, p = 1.26. Full well 1,500. Exposure
+      30 to 3,200 times over for red 1 and 92 to 7,300 for red 2.
+    - Two parameters ended at or near the edge of the box of (ad): the full well at its lower bound of 1,500, and p
+      at 1.26 with the bound at 1.2. With p that low the kernel is almost flat across the window (13 pixels from the
+      centre it is still at 0.35 of its central value): the fit asks for a haze over the whole window more than for
+      a halo around the spot. A full well of 1,500 makes the difference of two room-lit frames noisier (about 0.027
+      of the clip level at the median room light, before JPEG) than it is in the real frames (0.013 to 0.020, (aa)).
+      The fit uses noise to stand in for structure that the simulated frames do not have (below).
+  - *On the 120 kept-out objects* (`check.json`): the loss, and how well a classifier tells simulated spots from real
+    ones (area under the curve; 1.0 = every spot gives itself away, 0.5 = it cannot tell).
+    - as measured: loss 0.489 (red 1) + 1.939 (red 2); told apart at 0.975 and 0.979
+    - best without a glow: 0.208 + 0.561; told apart at 0.967 and 0.945
+    - fitted: 0.112 + 0.208; told apart at 0.925 and 0.893
+    - floor, one half of the real spots against the other: 0.50 (0.35 to 0.70 over ten splits) and 0.41 (0.31 to 0.52)
+  - *What still gives a simulated spot away* (`what_gives_it_away.py`; single numbers, no labels).
+    - The variance inside a ring (K^2 times brightness squared) is 3 times (red 1) and 6 times (red 2) larger in the
+      real spots; alone it separates real from simulated at 0.73 and 0.84.
+    - Room light and glow go together in the real spots (correlation of the mean ring brightness with the room light
+      +0.55 and +0.34) and against each other in the simulated ones (-0.25 and -0.29). A real object that is bright
+      in room light is bright under the laser too; the simulation draws the two independently.
+    - By eye (`figs/fig1`): real spots sit on real scenes (edges, print, holes, shadows); their cores are smaller,
+      sharper and often not round, and some carry a star-shaped flare. Simulated spots are round blobs on an even
+      ground. A star-shaped flare is made in the lens, not in the object.
+  - *E05's readout on the fitted frames* (240 objects, leave one scene out, chance 0.167: ridge on profile and
+    speckle [95% interval], boosted trees; then the twin of 31 objects, median and 5th to 95th percentile, chance
+    0.20). Values for red 1 and red 2 (3.3 and 5 pixels). In the bracketed cases the exposures are the pilot's (the
+    brightest peak at a tenth of the range, then 8 and 64 times longer), and a shorter exposure collects less room
+    light in proportion.
+    - fitted camera: 0.312 [0.27, 0.36], trees 0.383, twin 0.275 (0.075 to 0.492); and 0.250 [0.20, 0.30], trees
+      0.317, twin 0.271 (0.100 to 0.521)
+    - fitted camera without the glow: 0.296 and 0.350; twins 0.275 and 0.298
+    - room light off: 0.458 and 0.388; twins 0.402 and 0.338
+    - exposures bracketed: 0.417 and 0.550; twins 0.487 and 0.529
+    - room light off, bracketed: 0.562 and 0.658; twins 0.500 and 0.537
+    - room light off, bracketed, two frames, no JPEG: 0.592 and 0.758; twins 0.475 and 0.562
+    - the same without the glow: 0.571 and 0.742; twins 0.502 and 0.531
+    - added after the fit, because the full well had run into its bound: the last two cases with a quiet sensor (full
+      well 10,000): 0.662 and 0.783 with the glow, 0.571 and 0.758 without it; twins 0.515, 0.556, 0.537 and 0.575
+    - The real values of (ac) against the twin of the fitted camera: red 1 (0.075) has 5% of the twin's draws at or
+      below it, red 2 (0.233) has 41%.
+  - *Predictions of (ad).*
+    1. Held. On the kept-out scenes the best camera without a glow has 2.4 times the loss of the fitted one (0.769
+       against 0.320).
+    2. Missed in its second half. As measured: 0.975 and 0.979 (at least 0.95: held). Fitted: 0.925 and 0.893, where
+       I had predicted at most 0.90 and a drop of at least 0.10; the drops are 0.05 and 0.09. It did not reach the
+       floor (held).
+    3. Held in its numbers: ridge 0.312 and 0.250 (at most 0.40), twin medians 0.275 and 0.271 (at most 0.33). Red
+       2's real value lies inside the twin's range (held). Red 1's lies at its 5th percentile, not below it (missed).
+    4. Held: with the room light off and bracketed exposures 0.562 and 0.658 with the glow, and 0.571 and 0.742
+       without it in the two-frame case.
+  - *Reading.*
+    - The real images did guide the simulation. Fitted to them, the simulated spots follow the real ones ring by ring
+      (`figs/fig2`), with about a seventh of the mismatch. They are not "almost identical" yet: a classifier still
+      separates them at 0.93 and 0.89, and the pictures show why.
+    - What the fit says about the real frames. They need a glow that the simulated materials do not make; without it
+      the best camera is 2.4 times farther off. Its shape is nearly flat, a haze over the window. Whether it comes
+      from the lens, from the beam or from the objects these frames cannot say; the star-shaped flares say that at
+      least part of it is the lens.
+    - The simulation fitted to the real frames reproduces their failure. For a set of our size and shape it predicts
+      0.27 on both red lasers (chance 0.20), and the real values, 0.075 and 0.233, lie inside its range, red 1 at
+      the lower edge. In (ab) and (ac) the real values lay below the simulation's range or at its edge. Once the
+      simulation is made to look like the frames, it no longer promises more than the frames deliver.
+    - In that simulation the glow is not what costs. Taking it out of the fitted camera changes little (0.31 and
+      0.25 with it, 0.30 and 0.35 without), and with good frames it does not hurt. What costs is how the frames were
+      taken: one long exposure with the room light on. Room light off: 0.46 and 0.39. Bracketed exposures: 0.42 and
+      0.55. Both: 0.56 and 0.66, at the scanner's own zoom and with its own noisy sensor. With two frames and no
+      JPEG 0.59 and 0.76; with a quiet sensor as well 0.66 and 0.78.
+    - Even then a set of 31 objects in our lopsided classes gives about 0.5 in the median with a wide spread. More
+      objects per material stay necessary whatever the camera.
+  - *What this does not show.* The six classes are made up, and the fit used no labels. It says what frames like
+    ours can carry, not that real plastics or metals behave like the simulated classes. The fitted simulation can
+    still be told from the real frames, so its predictions are a guide and not a measurement.
+  - *The step that follows* (not done): let the real images supply what the simulation cannot make. Put the simulated
+    laser light onto the real lasers-off frames, so that the scene with its edges and print, and the link between an
+    object's brightness in room light and under the laser, come from the photographs themselves.
+  - *Deviations.* The two readout cases with a quiet sensor were added after the fit. The classifier check stopped on
+    its first run with a programming error (rings that no spot fills were passed as empty columns) before it printed
+    any number; fixed and rerun.
+  - *Code and files.* `experiments/e07_sim_to_real` (`cache_objects.py`, `sim2real.py`, `what_gives_it_away.py`,
+    `figures_e07.py`); `results/e07/targets.json`, `fit.json`, `check.json`, `readout.json`,
+    `what_gives_it_away.json`, `figs/fig1_real_and_simulated_spots`, `figs/fig2_rings_real_and_fitted`,
+    `figs/fig3_tell_apart_and_readout`.

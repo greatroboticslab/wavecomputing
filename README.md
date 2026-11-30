@@ -80,4 +80,22 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   scanner's (clipped core, one frame, JPEG, the scanner's spot sizes) still give 0.61 to 0.66, so the camera limits
   in the simulation do not explain why the existing files are at chance: the statement above that the Kinect's
   exposure is the reason is not supported as the whole reason. An error in the analysis (the centre of a heavily
-  clipped spot) was found and corrected in (x).
+  clipped spot) was found and corrected in (x). (The "scanner's spot sizes" used here were twice too large; see the
+  next entry.)
+- 2026-11-30: E06, the simulation's own analysis and readout on the existing 3DAI frames (entries (z) to (ac);
+  [experiments/e06_pilot_analysis_3dai](experiments/e06_pilot_analysis_3dai)). The frames stay at chance (0.14, 0.21
+  and 0.10 against 0.20) where the simulation predicts about 0.5 for a set of this size and shape, so E03's features
+  were not the reason it failed. Measured on the way, without labels: the scanner's beam is about half as wide as E03
+  took it to be (a radius of about 3.3 and at most 5 pixels), the room light fills half the camera's range, and the
+  glow around the real spots falls off far more slowly than any simulated one. With the real beam size and the room
+  light in, the simulation's own prediction for our set drops to 0.35 to 0.38; the room light is the largest single
+  factor found so far. So the camera and the way the frames were taken explain a good part of the failure, not all
+  of it. E07 fits the simulated camera to the real frames.
+- 2026-11-30: E07, a camera for the simulation fitted to the real frames (entries (ad), (ae);
+  [experiments/e07_sim_to_real](experiments/e07_sim_to_real)), after Dr. Zhang's request to let the real images guide
+  the simulation. Fitted without labels, the simulated camera needs a strong, nearly flat glow, a noisy sensor and
+  exposures 30 to 7,000 times over; the simulated spots then follow the real ones ring by ring (a seventh of the
+  earlier mismatch), though a classifier still tells them apart (0.93 and 0.89). That simulation reproduces the
+  failure of the real frames (0.27 predicted for a set like ours; real 0.08 and 0.23), and in it the cure is how the
+  frames are taken: room light off and bracketed exposures raise 0.25 to 0.31 to 0.56 to 0.66 at the scanner's own
+  zoom. Next: simulated laser light on the real lasers-off frames.

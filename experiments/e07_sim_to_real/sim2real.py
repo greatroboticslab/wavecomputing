@@ -40,7 +40,7 @@ LASERS = {"ch1": dict(bin=12, w=40 / 12, name="red 1"), "ch2": dict(bin=8, w=5.0
 CLIP_LIN = ms.CLIP_LIN
 NR = len(ap.EDGES_W) - 1
 # the camera E06 called "as measured": no glow, one exposure for all objects, E05's full well
-AS_MEASURED = dict(g=0.0, r0=2.0, p=2.0, full_well=10000.0, lo1=400.0, hi1=400.0, lo2=400.0, hi2=400.0)
+AS_MEASURED = dict(g=0.0, r0=2.0, p=2.0, full_well=10000.0, lo1=400.0, hi1=1.0, lo2=400.0, hi2=1.0)
 BOUNDS = dict(g=(1e-3, 0.5), r0=(0.5, 8.0), p=(1.2, 4.0), full_well=(1500.0, 30000.0), lo1=(10.0, 2000.0), hi1=(1.0, 300.0),
               lo2=(10.0, 2000.0), hi2=(1.0, 300.0))        # hi*: the upper exposure bound as a multiple of the lower
 LOG = ("g", "full_well", "lo1", "hi1", "lo2", "hi2")
@@ -75,11 +75,13 @@ def shoot(I, T, look, par, ch, seed, exposure=None, room=True, frames=1, exposur
     k = "1" if ch == "ch1" else "2"
     rng = np.random.default_rng(seed)
     u = rng.uniform()                                                # the object's place between the exposure bounds
-    over = exposure if exposure is not None else par["lo" + k] * par["hi" + k] ** u
+    over_cam = par["lo" + k] * par["hi" + k] ** u                    # the exposure this camera gives the object
+    over = exposure if exposure is not None else over_cam
     laser = T * look["bright"] * I * (ms.S0 * over)                  # laser light at the sensor, share of the full well
     if par["g"] > 0:
         laser = (1 - par["g"]) * laser + par["g"] * fftconvolve(laser, kernel(I.shape[0], par["r0"], par["p"]), mode="same")
-    amb = T * (look["stray"] * ms.S0 * over + (look["room"] * CLIP_LIN if room else 0.0))
+    # room light is given at the camera's own exposure; a shorter exposure of the same scene collects less of it
+    amb = T * (look["stray"] * ms.S0 * over + (look["room"] * CLIP_LIN * over / over_cam if room else 0.0))
     fw = par["full_well"]
 
     def shot(lin):
@@ -244,7 +246,6 @@ def fit(args):
     best_L, best, top = search(rows, arr, fit_idx, tg, args.trials, args.sweeps, 0, True, t0=t0)
     # the same search without a glow: how much of the fit the glow carries
     ng_L, ng, _ = search(rows, arr, fit_idx, tg, args.trials, args.sweeps, 1, False, t0=t0)
-    trials = [(t["loss"], {k: v for k, v in t.items() if k != "loss"}) for t in top]
     _, parts = total_loss(rows, arr, best, fit_idx, tg)
     _, ng_parts = total_loss(rows, arr, ng, fit_idx, tg)
     res = {"fitted": best, "loss": best_L, "loss_parts": parts, "no_glow": ng, "loss_no_glow": ng_L, "loss_parts_no_glow": ng_parts,
@@ -277,6 +278,7 @@ def tell_apart(Xr, Xs, seed=0):
     from sklearn.metrics import roc_auc_score
     from sklearn.model_selection import StratifiedKFold
     X = np.vstack([Xr, Xs])
+    X = X[:, np.isfinite(X).sum(0) >= 10]                            # a ring no spot ever fills is no column
     y = np.r_[np.ones(len(Xr)), np.zeros(len(Xs))]
     s = np.zeros(len(y))
     for tr, te in StratifiedKFold(5, shuffle=True, random_state=seed).split(X, y):
@@ -330,14 +332,18 @@ def readout(args):
     allidx = np.arange(len(rows))
     fitted = ft["fitted"]
     noglow = dict(fitted, g=0.0)
+    best = dict(room=False, exposures=(1.0, 8.0, 64.0), bracket=True, frames=2, jpeg=None)
+    good = dict(fitted, full_well=10000.0)                           # E05's sensor instead of the fitted, noisier one
     cases = {"fitted camera": (fitted, {}),
-             "fitted camera, room light off": (fitted, dict(room=False)),
-             "fitted camera, exposures bracketed (nothing clips)": (fitted, dict(exposures=(1.0, 8.0, 64.0), bracket=True)),
-             "fitted camera, room light off, bracketed": (fitted, dict(room=False, exposures=(1.0, 8.0, 64.0), bracket=True)),
-             "fitted camera, room light off, bracketed, two frames, no JPEG": (fitted, dict(room=False, exposures=(1.0, 8.0, 64.0), bracket=True,
-                                                                                    frames=2, jpeg=None)),
-             "the same without the glow": (noglow, dict(room=False, exposures=(1.0, 8.0, 64.0), bracket=True, frames=2, jpeg=None)),
-             "fitted camera without the glow": (noglow, {})}
+             "room light off": (fitted, dict(room=False)),
+             "exposures bracketed (nothing clips)": (fitted, dict(exposures=(1.0, 8.0, 64.0), bracket=True)),
+             "room light off, bracketed": (fitted, dict(room=False, exposures=(1.0, 8.0, 64.0), bracket=True)),
+             "room light off, bracketed, two frames, no JPEG": (fitted, best),
+             "the same without the glow": (noglow, best),
+             "fitted camera without the glow": (noglow, {}),
+             # added after the fit, whose full well ran into the lower bound of its box: a quieter sensor
+             "room light off, bracketed, two frames, no JPEG, quiet sensor": (good, best),
+             "the same without the glow (quiet sensor)": (dict(good, g=0.0), best)}
     res = {"chance": 1 / 6, "cases": {}}
     for name, (par, kw) in cases.items():
         res["cases"][name] = {}
@@ -349,7 +355,10 @@ def readout(args):
             a = {"k2|x": K, "profile|x": P}
             r = {w: e05.score(y, e05.loso(e05.features(a, "x", w), y, scene)) for w in ("PM", "P", "M")}
             r["PM_boosted_trees"] = e05.score(y, e05.loso(e05.features(a, "x", "PM"), y, scene, "trees"))
-            r["twin"] = {k: v for k, v in e6.twin(e05.features(a, "x", "PM"), y, scene, args.n_rep).items() if k != "values"}
+            tw = e6.twin(e05.features(a, "x", "PM"), y, scene, args.n_rep if name == "fitted camera" else max(100, args.n_rep // 3))
+            r["twin"] = {k: v for k, v in tw.items() if k != "values"}
+            if name == "fitted camera":
+                r["twin"]["values"] = tw["values"]
             r["rings_with_k2"] = float(np.isfinite(K).mean())
             res["cases"][name][ch] = r
             print(f"{name:62s} {LASERS[ch]['name']}: ridge {r['PM']['balanced_accuracy']:.3f} {np.round(r['PM']['ci95'], 2).tolist()}, "

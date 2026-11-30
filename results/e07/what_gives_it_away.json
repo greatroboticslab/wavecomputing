@@ -1,0 +1,366 @@
+{
+ "ch1": [
+  {
+   "number": "noise level (log K2 + 2 log brightness)",
+   "auc": 0.7254179281295248,
+   "real_median": -2.915863249112881,
+   "simulated_median": -3.367802272235535,
+   "real_with_value": 0.8875,
+   "simulated_with_value": 0.8916666666666667
+  },
+  {
+   "number": "K2, ring 7",
+   "auc": 0.68984375,
+   "real_median": -1.1344351991780823,
+   "simulated_median": -1.599013297725033,
+   "real_with_value": 0.5,
+   "simulated_with_value": 0.5333333333333333
+  },
+  {
+   "number": "glow over room light (log)",
+   "auc": 0.6284059497169936,
+   "real_median": -0.4912834193999108,
+   "simulated_median": -0.6241048274281573,
+   "real_with_value": 0.8875,
+   "simulated_with_value": 0.8916666666666667
+  },
+  {
+   "number": "K2, ring 8",
+   "auc": 0.6218736287845547,
+   "real_median": -1.020254190975008,
+   "simulated_median": -1.4310589261396682,
+   "real_with_value": 0.6625,
+   "simulated_with_value": 0.7166666666666667
+  },
+  {
+   "number": "clipped radius",
+   "auc": 0.5982291666666666,
+   "real_median": 1.1570722996111762,
+   "simulated_median": 1.542003518087075,
+   "real_with_value": 1.0,
+   "simulated_with_value": 1.0
+  },
+  {
+   "number": "K2, ring 13",
+   "auc": 0.5798577875017092,
+   "real_median": -0.7946912539998937,
+   "simulated_median": -1.1061277204818216,
+   "real_with_value": 0.8875,
+   "simulated_with_value": 0.8583333333333333
+  },
+  {
+   "number": "brightness, ring 11",
+   "auc": 0.5670103092783506,
+   "real_median": -1.0104335883643838,
+   "simulated_median": -1.1932555097961226,
+   "real_with_value": 0.8375,
+   "simulated_with_value": 0.8083333333333333
+  },
+  {
+   "number": "K2, ring 9",
+   "auc": 0.5662865288667142,
+   "real_median": -1.0458443222810538,
+   "simulated_median": -1.2591453649861628,
+   "real_with_value": 0.7625,
+   "simulated_with_value": 0.7666666666666667
+  },
+  {
+   "number": "K2, ring 12",
+   "auc": 0.5631624800348483,
+   "real_median": -0.9089339680730413,
+   "simulated_median": -1.0990091842266825,
+   "real_with_value": 0.8875,
+   "simulated_with_value": 0.8083333333333333
+  },
+  {
+   "number": "K2, ring 10",
+   "auc": 0.5609591354272205,
+   "real_median": -1.0349031277258363,
+   "simulated_median": -1.14243165504012,
+   "real_with_value": 0.7875,
+   "simulated_with_value": 0.7833333333333333
+  },
+  {
+   "number": "brightness, ring 10",
+   "auc": 0.5574130361364403,
+   "real_median": -0.9505379963585674,
+   "simulated_median": -1.154516478113952,
+   "real_with_value": 0.7875,
+   "simulated_with_value": 0.7833333333333333
+  },
+  {
+   "number": "brightness, ring 7",
+   "auc": 0.5546875,
+   "real_median": -0.74021992204688,
+   "simulated_median": -0.8479876958695902,
+   "real_with_value": 0.5,
+   "simulated_with_value": 0.5333333333333333
+  },
+  {
+   "number": "brightness, ring 12",
+   "auc": 0.5546682154784376,
+   "real_median": -1.0753033419141071,
+   "simulated_median": -1.2184633429716625,
+   "real_with_value": 0.8875,
+   "simulated_with_value": 0.8083333333333333
+  },
+  {
+   "number": "brightness, ring 9",
+   "auc": 0.5513186029935851,
+   "real_median": -0.8773558208807003,
+   "simulated_median": -1.0409062132086508,
+   "real_with_value": 0.7625,
+   "simulated_with_value": 0.7666666666666667
+  },
+  {
+   "number": "K2, ring 11",
+   "auc": 0.542391137098015,
+   "real_median": -0.9352897810897397,
+   "simulated_median": -0.9674733751847484,
+   "real_with_value": 0.8375,
+   "simulated_with_value": 0.8083333333333333
+  },
+  {
+   "number": "brightness, ring 13",
+   "auc": 0.5409544646519896,
+   "real_median": -1.1342595640879514,
+   "simulated_median": -1.2816818093649904,
+   "real_with_value": 0.8875,
+   "simulated_with_value": 0.8583333333333333
+  },
+  {
+   "number": "fall over the last three rings (log)",
+   "auc": 0.5409035409035409,
+   "real_median": -0.22764923932414727,
+   "simulated_median": -0.20792209060105482,
+   "real_with_value": 0.7875,
+   "simulated_with_value": 0.7583333333333333
+  },
+  {
+   "number": "rings with a value",
+   "auc": 0.5170312499999999,
+   "real_median": 7.0,
+   "simulated_median": 6.5,
+   "real_with_value": 1.0,
+   "simulated_with_value": 1.0
+  },
+  {
+   "number": "brightness, ring 8",
+   "auc": 0.5114085125054848,
+   "real_median": -0.7876546106201284,
+   "simulated_median": -0.9302145338744101,
+   "real_with_value": 0.6625,
+   "simulated_with_value": 0.7166666666666667
+  },
+  {
+   "number": "room light",
+   "auc": 0.5055208333333334,
+   "real_median": 0.4185085899396309,
+   "simulated_median": 0.4618539162142592,
+   "real_with_value": 1.0,
+   "simulated_with_value": 1.0
+  }
+ ],
+ "ch1_correlation_glow_with_room_light": {
+  "real": 0.5499774607592096,
+  "simulated": -0.24698043582953433
+ },
+ "ch2": [
+  {
+   "number": "K2, ring 5",
+   "auc": 0.9017142857142857,
+   "real_median": -1.4638459427762396,
+   "simulated_median": -1.9041786078756613,
+   "real_with_value": 0.4430379746835443,
+   "simulated_with_value": 0.20833333333333334
+  },
+  {
+   "number": "noise level (log K2 + 2 log brightness)",
+   "auc": 0.8428972712680578,
+   "real_median": -2.49709061517615,
+   "simulated_median": -3.2967911170245796,
+   "real_with_value": 0.7088607594936709,
+   "simulated_with_value": 0.7416666666666667
+  },
+  {
+   "number": "K2, ring 6",
+   "auc": 0.7583120204603581,
+   "real_median": -1.4570951076525418,
+   "simulated_median": -1.8675564321293971,
+   "real_with_value": 0.43037974683544306,
+   "simulated_with_value": 0.38333333333333336
+  },
+  {
+   "number": "glow over room light (log)",
+   "auc": 0.7062600321027287,
+   "real_median": 0.056060800396765864,
+   "simulated_median": -0.3767476064755025,
+   "real_with_value": 0.7088607594936709,
+   "simulated_with_value": 0.7416666666666667
+  },
+  {
+   "number": "K2, ring 7",
+   "auc": 0.6449839670178653,
+   "real_median": -1.4297273471801721,
+   "simulated_median": -1.6913963538929033,
+   "real_with_value": 0.46835443037974683,
+   "simulated_with_value": 0.49166666666666664
+  },
+  {
+   "number": "brightness, ring 12",
+   "auc": 0.6418308702791461,
+   "real_median": -0.6233707966874307,
+   "simulated_median": -0.9380421339994731,
+   "real_with_value": 0.7088607594936709,
+   "simulated_with_value": 0.725
+  },
+  {
+   "number": "brightness, ring 11",
+   "auc": 0.6359728506787331,
+   "real_median": -0.5716952948390649,
+   "simulated_median": -0.8659843439200372,
+   "real_with_value": 0.6582278481012658,
+   "simulated_with_value": 0.7083333333333334
+  },
+  {
+   "number": "brightness, ring 9",
+   "auc": 0.63510101010101,
+   "real_median": -0.5277106598762478,
+   "simulated_median": -0.8418434255418874,
+   "real_with_value": 0.5569620253164557,
+   "simulated_with_value": 0.6
+  },
+  {
+   "number": "K2, ring 12",
+   "auc": 0.6272577996715928,
+   "real_median": -1.2242032511270668,
+   "simulated_median": -1.4769454581052945,
+   "real_with_value": 0.7088607594936709,
+   "simulated_with_value": 0.725
+  },
+  {
+   "number": "brightness, ring 10",
+   "auc": 0.624390243902439,
+   "real_median": -0.5327990521679833,
+   "simulated_median": -0.837406986031225,
+   "real_with_value": 0.6329113924050633,
+   "simulated_with_value": 0.6833333333333333
+  },
+  {
+   "number": "brightness, ring 13",
+   "auc": 0.6217897271268058,
+   "real_median": -0.6684218883881285,
+   "simulated_median": -0.9804151550186099,
+   "real_with_value": 0.7088607594936709,
+   "simulated_with_value": 0.7416666666666667
+  },
+  {
+   "number": "K2, ring 13",
+   "auc": 0.6125601926163724,
+   "real_median": -1.2591847451260028,
+   "simulated_median": -1.4612897420555875,
+   "real_with_value": 0.7088607594936709,
+   "simulated_with_value": 0.7416666666666667
+  },
+  {
+   "number": "brightness, ring 8",
+   "auc": 0.6117187500000001,
+   "real_median": -0.5697192234202226,
+   "simulated_median": -0.7653561317543023,
+   "real_with_value": 0.5063291139240507,
+   "simulated_with_value": 0.5333333333333333
+  },
+  {
+   "number": "K2, ring 8",
+   "auc": 0.60859375,
+   "real_median": -1.4033821515540912,
+   "simulated_median": -1.5973315845687321,
+   "real_with_value": 0.5063291139240507,
+   "simulated_with_value": 0.5333333333333333
+  },
+  {
+   "number": "K2, ring 11",
+   "auc": 0.608371040723982,
+   "real_median": -1.2475862862460798,
+   "simulated_median": -1.50533591621368,
+   "real_with_value": 0.6582278481012658,
+   "simulated_with_value": 0.7083333333333334
+  },
+  {
+   "number": "K2, ring 9",
+   "auc": 0.6052714646464648,
+   "real_median": -1.2991647429614959,
+   "simulated_median": -1.5463614001975752,
+   "real_with_value": 0.5569620253164557,
+   "simulated_with_value": 0.6
+  },
+  {
+   "number": "K2, ring 10",
+   "auc": 0.6007317073170731,
+   "real_median": -1.2722345769439458,
+   "simulated_median": -1.5420472651608432,
+   "real_with_value": 0.6329113924050633,
+   "simulated_with_value": 0.6833333333333333
+  },
+  {
+   "number": "brightness, ring 7",
+   "auc": 0.5771873568483739,
+   "real_median": -0.5048771380859919,
+   "simulated_median": -0.6315419624678156,
+   "real_with_value": 0.46835443037974683,
+   "simulated_with_value": 0.49166666666666664
+  },
+  {
+   "number": "rings with a value",
+   "auc": 0.5647679324894515,
+   "real_median": 6.0,
+   "simulated_median": 6.0,
+   "real_with_value": 1.0,
+   "simulated_with_value": 1.0
+  },
+  {
+   "number": "brightness, ring 6",
+   "auc": 0.5575447570332481,
+   "real_median": -0.44931603028003403,
+   "simulated_median": -0.5382976256431582,
+   "real_with_value": 0.43037974683544306,
+   "simulated_with_value": 0.38333333333333336
+  },
+  {
+   "number": "clipped radius",
+   "auc": 0.5286392405063292,
+   "real_median": 2.454062559633988,
+   "simulated_median": 1.9443901693353696,
+   "real_with_value": 1.0,
+   "simulated_with_value": 1.0
+  },
+  {
+   "number": "fall over the last three rings (log)",
+   "auc": 0.524390243902439,
+   "real_median": -0.17529603419913248,
+   "simulated_median": -0.16679489486130955,
+   "real_with_value": 0.6329113924050633,
+   "simulated_with_value": 0.6833333333333333
+  },
+  {
+   "number": "room light",
+   "auc": 0.5013713080168776,
+   "real_median": 0.4357326426342395,
+   "simulated_median": 0.4618539162142592,
+   "real_with_value": 1.0,
+   "simulated_with_value": 1.0
+  },
+  {
+   "number": "brightness, ring 5",
+   "auc": 0.5005714285714286,
+   "real_median": -0.3544077931137309,
+   "simulated_median": -0.4197247271396748,
+   "real_with_value": 0.4430379746835443,
+   "simulated_with_value": 0.20833333333333334
+  }
+ ],
+ "ch2_correlation_glow_with_room_light": {
+  "real": 0.34302500974962985,
+  "simulated": -0.2866839277111005
+ }
+}
