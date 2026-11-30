@@ -506,3 +506,42 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     the price of having to measure the diode's spectrum; beam steps need a diverging beam. None of this says anything
     yet about real materials. Next: synthetic training frames with random transport length, absorption, surface share,
     brightness and print; a pilot capture; larger particles, internal reflection and fibres in the simulator.
+
+- **2026-11-30, 02:08 CST. (t) What the existing 3DAI files can still give; a correction about the export; plan for a model
+  comparison.** Dr. Zhang asked (26 to 28 November) to get the methods working on the data already collected before
+  collecting more, and sent a second Gemini chat ("Ring-Resolved Laser Speckle and Subsurface Scattering Reservoir
+  Sensing") that says the existing red and green laser images can be fed in directly and recommends a ridge
+  classifier, then gradient-boosted trees, then a sequence model (Mamba) once there are thousands of spots.
+  - *Three checks today, none using labels.*
+    1. `laser_zoom.jpg` (in 80 scan folders, not used so far) is the scanner's diagnostic sheet. Its "lit (raw, zoom
+       x2)" panels are crops at the camera's own pixel scale, shown doubled (grey levels differ by 0.9 to 1.4 inside a
+       2 x 2 block against 1.7 to 2.7 between neighbouring blocks). Matched against the previews, their scale is 1.25
+       to 1.3 in four of five scans (1.1 in one). So the previews lost about a quarter of the resolution, not the
+       factors 1.6 and 2.4 that (m)'s simulation assumed.
+    2. Could the camera's other two colour channels serve as a second, weaker exposure of the clipped spot? No. In
+       every clipped spot (80, 79 and 70 for channels 1, 2 and 4) the other two channels are clipped in part of the
+       core too, and where the laser's own channel is unclipped the ratio of the other channels to it is not a fixed
+       fraction: its median over spots runs from -0.33 to +0.56 across brightness levels, with interquartile ranges
+       0.4 to 1.1 wide.
+    3. The scanner's software and notes (`greatroboticslab/3DAI` at 6556bec: `SIDE_CAMERA.md`,
+       `scanner_system/kinect_laser_sequence.py`). The laser frames are the Kinect's colour frames. The Kinect's
+       exposure cannot be set and its automatic exposure always lands on the long setting; `SIDE_CAMERA.md`
+       (19 September) measured the spot core at 7 times or more over the 8-bit ceiling and the halo at 1 to 2% of the
+       core. The software already supports a second camera with manual exposure (`cam_*` frames and features), and
+       those columns are empty in the dataset.
+  - *Correction.* Entries (m) and (n) and my plan sent to Dr. Zhang on 22 November put the full-resolution export
+    first. The export holds the same Kinect frames without JPEG: the clipping stays (227 of 229 spots) and the
+    resolution rises by about a quarter. It is still worth having for the fringe stacks (method 2C), but it cannot
+    make methods 1, 2A or 4 testable. What can is a camera with manual exposure, zoomed in on the spot.
+  - *Done about it.* `capture/wave_pilot_capture.py`: for the scanner's relay board and any camera Windows sees as
+    a video device, a bracket of three manual exposures, two frames per setting, lasers off and each laser, PNG files
+    and a record of every setting; a `check` mode proposes the bracket. Tested only with its simulated camera and
+    relay board, not on the rig.
+  - *Plan, before running: other readouts on the existing files* (`experiments/e03_wave_methods/posthoc_models.py`).
+    Same scans, objects (31 in five materials), feature sets and leave-one-object-out split as E03, with a ridge
+    classifier, gradient-boosted trees and a random forest on the sets S (scattering fit), SPK (speckle M), E02 (spot
+    shape) and L (the lab's own laser features); labels shuffled among objects 100 times (20 for the forest); P raw
+    and with Holm's correction over the twelve tests. Exploratory. Expectation: no set with any readout exceeds 0.45
+    object-level balanced accuracy (chance 0.20) or passes Holm at 0.05; E02 and L may again beat shuffled labels
+    without correction, as they did in (n) with features that follow the object's look. A sequence model is not run:
+    31 objects cannot train one, which that chat's own table says as well.
