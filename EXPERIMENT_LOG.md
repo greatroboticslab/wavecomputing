@@ -793,3 +793,122 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *For the write-up.* The planned table is taken from `results/e05_corrected_centre/summary.json`, the added
     settings from `results/e05/summary_posthoc.json`; `results/e05/summary.json` stays as the record of the run as
     planned. The figure of the camera settings is redrawn from the two (`results/e05_corrected_centre/figs`).
+
+- **2026-11-30, 15:06 CST. (z) Plan for E06: the pilot analysis and E05's readout on the existing 3DAI frames.** Written before any
+  readout was fitted to the real frames with their labels (`experiments/e06_pilot_analysis_3dai`).
+  - *Why.* (x) ended with four candidate reasons why the existing files stay at chance while simulated frames with the
+    scanner's limits do not. One of them can be settled with the files we have: (iv), the features. E03 used a model
+    fit and one speckle number per spot; the simulation used the brightness and the speckle contrast in rings. Here
+    the real frames go through the simulation's analysis and the simulation's readout.
+  - *Data.* E03's scan table (80 scans). Test set as in E01, E03 and (u): the 31 objects of the five materials with at
+    least two objects (plastic 16, metal 8, paper 3, cardboard 2, foam 2), 72 scans, chance 0.20. Frames: the
+    800-pixel JPEG previews, the laser frame and the lasers-off frame of the same scan, in the laser's own colour
+    plane (red for the two 635 nm lasers, "red 1" = channel 1 and "red 2" = channel 2; green for the 530 nm laser,
+    channel 4).
+  - *Analysis.* `analyze_pilot.analyze` as E05's scanner-like settings ran it: one exposure, one frame, the lasers-off
+    frame subtracted, no lit frame (in E05's settings 400 times over the lit frame is clipped, so the print is not
+    divided out there either), 13 rings from 0.25 to 3.5 beam radii, a ring with fewer than 30 usable pixels or below
+    0.001 of the brightest ring is a missing value. What the real frames need in addition, fixed here:
+    1. Tone curve. The previews are sRGB. Their values are re-encoded to the power law the analysis assumes (2.2), so
+       the linear values are exact; a pixel then counts as clipped from sRGB level 241.
+    2. Beam radius, a rig constant per laser: twice E03's label-free beam width, 6.2 pixels (red 1), 11.4 (red 2) and
+       3.4 (green). E05's simulated radii next to them are 5, 10 and 2.5 pixels.
+    3. Where the spot is. E05's frames are centred on the beam. Here the window (4 beam radii each way, as in E05)
+       starts at E03's spot position and is moved onto the centre the analysis finds, until that centre stays within
+       a quarter of a beam radius; if it has not settled after 6 moves, the rings go around E03's position.
+       (`analyze` gained an optional argument that puts the rings around a given point; without it its output on the
+       24 simulated captures of (w) is unchanged, value for value.)
+    4. Usable spots: found by E03, signal-to-noise at least 5, not flagged invalid in the lab's table: 80, 79 and 70
+       of the 80 scans for red 1, red 2 and green. An unusable spot gives missing values.
+  - *Features, readout, test.* Features as in E05 (`run_e05.features`): P, the log of each ring's brightness over a
+    reference ring, and M, K^2 per ring; a column with values in fewer than 20% of the scans is dropped. Readout: the
+    ridge classifier of E05 and (u) (also the boosted trees), missing values imputed by the median inside each fold.
+    Test as in (u): leave one object out, an object gets the class with the highest mean score over its scans,
+    balanced accuracy over the 31 objects, labels shuffled among objects, bootstrap over objects.
+  - *Primary tests* (three; 1,000 shuffles each; Holm's correction over the three): ridge on P and M of red 1; of
+    red 2; of the three lasers together.
+  - *The twin: what the simulation predicts for a set built like this one* (`run_e06.py twin`; simulation only; run
+    before this entry). From E05's 240 simulated objects, 500 draws of 31 objects in five classes of 16, 8, 3, 2 and 2
+    (five of the six simulated classes, dealt to the sizes at random; a class's objects spread evenly over its
+    scenes), ridge on P and M, leave one scene out, balanced accuracy, chance 0.20. Median, then 5th to 95th
+    percentile:
+    - Kinect-like 400x over, radius 5 px: 0.506, 0.275 to 0.750
+    - Kinect-like 400x over, radius 10 px: 0.550, 0.321 to 0.796
+    - Kinect-like (40x over), radius 5 px: 0.502, 0.279 to 0.750
+    - Kinect-like (40x over), radius 10 px: 0.481, 0.287 to 0.700
+    - Kinect-like, radius 2.5 px: 0.362, 0.163 to 0.583
+    - standard (the pilot's setting): 0.617, 0.366 to 0.838
+    So even where the method works, a set of this size and shape gives anything from about 0.3 to 0.8. Red 1 is
+    compared with the 5-pixel twin and red 2 with the 10-pixel twin (400 times over; the 40 times twins are within
+    0.07 in the median and 0.04 in the 5th percentile). The twin has one capture and one laser per object; the real
+    set has two poses and three lasers, so the twin is the lower bar.
+  - *Reading rule, per red laser, fixed here.* "At the simulation's level": at or above the twin's 5th percentile
+    (0.275 for red 1, 0.321 for red 2). "Above shuffled labels": P below 0.05 after Holm.
+    - Both: the ring features work on the real frames about as the simulation predicts, and E03's features were the
+      reason for its failure.
+    - Neither: the features were not the reason; the gap is something the simulation lacks.
+    - At the simulation's level but not above shuffled labels: the set is too small to tell.
+    - Above shuffled labels but below the simulation's level: some signal, less than the simulation predicts.
+    The three lasers together have no twin; their bar is the higher of the two (0.321).
+  - *Secondary, with uncorrected P, not used for the reading.* The three primary tests with the rings around E03's
+    centre instead of the analysis' own (1,000 shuffles each). P alone and M alone for each red laser; the green
+    laser; the two red lasers together (200 shuffles each). Boosted trees on the three primary sets (100 shuffles
+    each).
+  - *Also planned.*
+    - The simulation's own readout on the real spots. Ridge trained on all 240 simulated objects of the matching
+      scanner-like setting as metal against the rest (features with the simulation's reference ring and columns),
+      applied without retraining to red 1 and red 2. An object's score is the mean over its scans. Area under the ROC
+      curve for the 8 metal objects against the 23 others; labels shuffled 10,000 times.
+    - E03's validity checks on the ring features, in a form that means the same for every laser (the log step of the
+      brightness from one ring to the next, and K^2 per ring): the share of a feature's variance between materials
+      (eta squared, on object means) and how much of it the object's look at the spot explains within a material.
+      The same eta squared by class in the simulated scanner-like settings is 0.65 and 0.72 for the profile steps and
+      0.58 and 0.52 for the speckle (5 and 10 pixels, median over rings); with no material signal at all, 31 objects
+      in five classes give 0.13.
+  - *Seen while preparing. None of it used the labels.*
+    - Centre. The analysis' centre against E03's: median distance 0.10, 0.16 and 0.10 beam radii (red 1, red 2,
+      green). In 4, 12 and 1 spots the two are more than one beam radius apart. By eye these are of two kinds: cores
+      clipped so far out that E03's centre, taken inside a 51-pixel box, is off the middle of the clipped disc; and
+      spots where the laser makes two features, a small bright glint and a broad glow 15 to 60 pixels away, of which
+      E03 took the glint and the analysis takes the glow. One green spot did not settle and takes E03's position. The
+      simulation has one feature per frame.
+    - Clipping, by the measure (x) used for the simulation (radius of a disc with the clipped area): median 0.68,
+      1.11 and 1.29 beam radii; quartiles 0.43 to 1.19, 0.39 to 1.88 and 0.91 to 3.41. Simulation: 0.4 to 1.0 at 40
+      times over, 1.1 to 2.5 at 400 times over. (x) set the simulation against E03's figure of 1.3 to 2.1, which is
+      the distance of the farthest clipped pixel, a different measure. Like for like, the real frames lie across both
+      simulated settings and not at the 400 times one. Both settings scored alike in (x), so its reading stands.
+    - Rings with a speckle value: 80%, 78% and 40% of the rings of usable spots (simulated scanner-like settings 64 to
+      80%). 18 of the 70 green spots have no ring at all.
+    - Room light. With the lasers off, the level at the spot is half of the level at which a pixel clips (median
+      0.47, 0.50 and 0.50; lower quartile 0.10 to 0.23, upper quartile 0.69 to 0.73). The scanner records the lasers
+      with the room light on and the Kinect exposes for the room. In the simulation the lasers-off level is 0.0005 to
+      0.05 of the clip level. So at the median real spot the laser has a factor of two between the room light and the
+      ceiling, and each ring value is the difference of two frames that both carry the room-lit object. A fifth
+      candidate for what the simulation lacks, next to (i) to (iv) of (x). Not tested here.
+    - The features themselves, real against simulated (400 times over, 5 and 10 pixels). Of the real values that are
+      present, 63% (red 1) and 88% (red 2) lie inside the range the simulated setting produced for the same feature.
+      The real halo is much flatter: from the ring at 1.25 to 1.5 beam radii to the outermost ring the median real
+      brightness falls by a factor of 6 on both red lasers, the median simulated one by factors of 93 and 135, and at
+      1.25 to 1.5 beam radii the median real spot of red 1 is flatter than every simulated object. The real K^2 is
+      several times the simulated one and grows outward: medians of 0.09 to 0.94 over the rings on red 1 and 0.05 to
+      0.23 on red 2, against 0.01 to 0.07 and 0.01 to 0.05. A K^2 near 1 in a single frame is not speckle of a
+      multimode laser; it is noise and scene structure on a weak signal. So before any label is used, the real frames
+      do not look like the simulated scanner-like frames in the features the readout gets.
+    - Dry run. The scoring code was run once with the materials dealt at random among the objects: the three primary
+      tests gave 0.14, 0.21 and 0.08 (P 0.32 to 0.98). The parts of that run that do not depend on labels were seen
+      with it: the agreement of the ring features between the two red lasers (median 0.10 for the profile steps, 0.47
+      for the speckle) and between the two poses of an object (0.23 and 0.52). No result with the real labels has
+      been seen.
+  - *Predictions.*
+    1. None of the three primary tests reaches its bar (0.275, 0.321, 0.321) and none is above shuffled labels after
+       Holm: the features were not the reason. Held with moderate confidence only. E02's spot-shape features reached
+       0.36 to 0.40 on these objects ((n), (u)), mostly from the two cardboard objects, and a ring profile is a
+       relative of them, so 0.3 to 0.4 on one laser would not surprise.
+    2. The simulation-trained metal readout: area under the curve below 0.70 on both red lasers.
+    3. Eta squared by material of the real ring features: median below 0.25 for the profile steps and for the
+       speckle (simulation 0.52 to 0.72).
+    4. With the rings around E03's centre the three primary tests fall into the same cells of the reading rule.
+  - *Not covered.* The same 31 objects and the same frames as before: a pass would be a reason to look further, a
+    fail removes one explanation, and neither shows what a method does in general. The beam radius is a label-free
+    estimate, not a measurement. With one frame per laser, K^2 contains camera noise, JPEG artefacts and whatever of
+    the room-lit object the subtraction leaves.

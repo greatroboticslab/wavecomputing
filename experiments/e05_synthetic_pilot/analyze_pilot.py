@@ -200,10 +200,11 @@ def ring_stats(d1, d2, cx, cy, w_px, edges_w=EDGES_W, valid=None):
     return k2, prof, cnt
 
 
-def analyze(on, off, lit, exposures, gamma=None, w_px=None, edges_w=EDGES_W, min_pixels=30, min_signal=1e-3):
+def analyze(on, off, lit, exposures, gamma=None, w_px=None, edges_w=EDGES_W, min_pixels=30, min_signal=1e-3, centre_xy=None):
     """one laser of one capture. on/off/lit: {exposure: [frames]} of 8-bit arrays. Rings with fewer than min_pixels
     usable pixels, or dimmer than min_signal of the brightest ring, are returned as NaN. Without w_px the beam radius
-    is measured on this spot (right only for the bare-metal reference)."""
+    is measured on this spot (right only for the bare-metal reference). centre_xy = (x, y) puts the rings around a
+    given point instead of searching for the spot's centre."""
     es = sorted(on)
     g = gamma if gamma is not None else (estimate_gamma(on, es) or 2.2)
     n_frames = min(len(on[e]) for e in es)
@@ -218,7 +219,7 @@ def analyze(on, off, lit, exposures, gamma=None, w_px=None, edges_w=EDGES_W, min
     mean = 0.5 * (d1 + d2) if d2 is not None else d1
     # a pixel that is clipped with the lasers off (a lamp, a glint of room light) is not part of the spot
     lamp = (np.min(off[es[0]], 0) >= CLIP) if off and es[0] in off else np.zeros(valid.shape, bool)
-    cx, cy = centre(mean, w_px, valid, ~valid & ~lamp)
+    cx, cy = centre_xy if centre_xy is not None else centre(mean, w_px, valid, ~valid & ~lamp)
     w = w_px if w_px is not None else beam_radius(mean, cx, cy)
     if not np.isfinite(w):
         w = 0.12 * min(mean.shape)
