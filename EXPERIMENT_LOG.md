@@ -566,3 +566,51 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     at best and following the object's look. The limit is the frames (blown-out cores from a camera whose exposure
     cannot be set, grains smaller than a pixel), not the classifier. A sequence model was not run: 31 objects cannot
     train one. Next is the pilot capture of (t).
+
+- **2026-11-30, 03:04 CST. (v) Plan for E05: a synthetic pilot. Does the readout name the material regardless of looks, and which
+  camera settings does it need?** Simulation only (`experiments/e05_synthetic_pilot`). Written before the full set was
+  generated or any readout was fitted.
+  - *Why.* The real capture waits for a camera with manual exposure. Dr. Zhang proposed synthetic data as part of the
+    training pipeline (22 November). E05 uses E04's simulator for that, and at the same time tests the analysis code
+    meant for the real pilot (`analyze_pilot.py`) against a known truth.
+  - *Objects.* 240, in six made-up classes: bare metal (surface light only, 40 objects), and volume scatterers "strong"
+    (transport length 0.05 or 0.08 mm), "medium" (0.2 or 0.3 mm) and "weak" (0.8 or 1.2 mm), each at two absorptions,
+    with 0 to 15% surface light; "strong glossy" and "medium glossy" are the same with 30 to 50% surface light (40
+    objects per class). A scene is one combination of transport length and absorption (12 scenes; the metal objects are
+    split into 4). Every object gets looks drawn independently of its class: brightness 0.3 to 1, stray light, and for
+    half of them a surface print (contrast 0.05 to 0.3, grain 0.1 to 1 mm) that multiplies laser and room light alike.
+  - *Camera settings.* Standard = the pilot's: beam radius 20 pixels, speckle grain 3 pixels, three exposures 8 times
+    apart, two frames per setting, lasers-off and lit frames, lossless 8-bit with a tone curve (gamma 2.2), shot and
+    read noise, multimode laser. Then one change at a time: single-frequency laser; beam radius 10, 5 and 2.5 pixels
+    (same f-number, so the grain stays 3 pixels); one exposure that does not clip; one exposure 40 times over; one
+    frame; JPEG at quality 90 with 4:2:0 colour; and a Kinect-like setting (2.5-pixel radius, grain of one pixel, one
+    frame 40 times over, JPEG).
+  - *Analysis.* `analyze_pilot.py`, on every setting: tone curve from the exposure bracket, exposures merged (longest
+    unclipped per pixel), lasers-off subtracted, print divided out with the lit frame, spot centre, smooth trend, and
+    per ring (0.25 to 3.5 beam radii in 13 rings) the speckle contrast K^2 from the product of the two frames'
+    residuals and the mean brightness. Rings with fewer than 30 usable pixels or below 0.001 of the brightest ring are
+    missing values. The beam radius in pixels is given (a rig constant).
+  - *Features and readout.* P: log of each ring's brightness over the first ring's (shape only). M: K^2 per ring.
+    Controls: total laser brightness and the measured print contrast. Readout: ridge classifier (also boosted trees),
+    missing values imputed by the median inside each fold. Test: leave one scene out, so a test object's transport
+    length and absorption combination was never in training; balanced accuracy over the 240 objects (chance 0.167),
+    bootstrap over objects.
+  - *Seen during development* (6 trial objects of one scene and the metal reference): the centre finder first locked
+    onto single speckle grains and the trend window did not scale with the spot; both were fixed on that trial. After
+    the fix the trial's K^2 over the metal reference matched F1 ring by ring within about 25% per object, the
+    brightness profile within 5% (12% on metal), the tone curve came out at 2.20 and the print contrast was recovered
+    to 0.01. Per-setting K^2 values of those six objects were seen; no readout was fitted.
+  - *Predictions.*
+    1. Analysis against the truth, standard setting, the 48 objects that carry the truth: the median over objects and
+       scored rings of |K^2 / metal reference / F1 - 1| is at most 0.15; the profile relative to the first ring is
+       within 10% in the median.
+    2. Standard setting, P and M together: balanced accuracy at least 0.80. The controls alone: at most 0.30.
+    3. Looks: trained only on bright objects without print and tested on dim or printed ones (still leaving the scene
+       out), the accuracy is within 0.10 of prediction 2's.
+    4. M alone reaches at least 0.50; adding M to P does not lower the accuracy (whether it raises it is open). With a
+       single-frequency laser M alone is at least 0.15 lower than with the multimode laser.
+    5. Camera settings, P and M together: Kinect-like at most 0.40; one exposure 40 times over at least 0.15 below
+       standard; beam radius 2.5 pixels at least 0.20 below standard; one frame within 0.05 of standard; with JPEG, M
+       alone at least 0.15 below its standard value.
+  - *Not covered.* One laser per object, one pose, a circular beam, the same rig for all objects, made-up materials,
+    Rayleigh scatterers. The result is what the camera and the analysis must do, and an upper bound for real data.
