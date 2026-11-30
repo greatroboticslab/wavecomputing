@@ -977,3 +977,85 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *Not covered.* The halo of the real spots is much flatter than any simulated one ((z)); nothing in step B makes
     simulated halos flat (no stray light inside the lens, no wings of the beam itself). If step B's frames still do
     not look like the real ones in that respect, that is the next candidate.
+
+- **2026-11-30, 15:41 CST. (ab) E06 results: with the simulation's own analysis and readout the existing frames stay at chance. The
+  features were not the reason.** As planned in (z): 31 objects in 5 materials, 72 scans, chance 0.20, leave one
+  object out, object-level balanced accuracy, labels shuffled among objects (`results/e06/summary.json`). The beam
+  radii are the planned ones (6.2, 11.4 and 3.4 pixels), which (aa) found to be about twice the beam for the red
+  lasers; the rerun at the corrected radii is post hoc and comes in the next entry.
+  - *Primary tests* (ridge on profile and speckle; 1,000 shuffles; bar = the twin's 5th percentile):
+    - red 1: 0.138 [0.01, 0.29], shuffled 0.182 (95th percentile 0.388), P = 0.614, Holm 1.00; twin median 0.506, 5th
+      percentile 0.275, 0.4% of its draws at or below the real value; bar 0.275
+    - red 2: 0.212 [0.06, 0.39], shuffled 0.177 (95th percentile 0.371), P = 0.314, Holm 0.94; twin median 0.550, 5th
+      percentile 0.321, 0.6% of its draws at or below the real value; bar 0.321
+    - three lasers together: 0.100 [0.03, 0.21], shuffled 0.169 (95th percentile 0.321), P = 0.806, Holm 1.00; bar
+      0.321
+  - *The same with the rings around E03's centre:*
+    - red 1: 0.175 [0.03, 0.34], shuffled 0.182 (95th percentile 0.392), P = 0.458
+    - red 2: 0.300 [0.08, 0.43], shuffled 0.177 (95th percentile 0.375), P = 0.130
+    - three lasers together: 0.237 [0.08, 0.42], shuffled 0.170 (95th percentile 0.325), P = 0.198
+  - *Secondary, ridge* (200 shuffles, uncorrected):
+    - red 1, profile alone: 0.092 [0.00, 0.25], shuffled 0.193 (95th percentile 0.388), P = 0.826
+    - red 1, speckle alone: 0.388 [0.12, 0.55], shuffled 0.221 (95th percentile 0.409), P = 0.065
+    - red 2, profile alone: 0.350 [0.16, 0.48], shuffled 0.181 (95th percentile 0.354), P = 0.065
+    - red 2, speckle alone: 0.263 [0.05, 0.37], shuffled 0.228 (95th percentile 0.388), P = 0.378
+    - green: 0.263 [0.05, 0.38], shuffled 0.197 (95th percentile 0.430), P = 0.269
+    - two red lasers together: 0.362 [0.16, 0.51], shuffled 0.178 (95th percentile 0.355), P = 0.055
+  - *Secondary, boosted trees* (100 shuffles, uncorrected):
+    - red 1: 0.237 [0.09, 0.41], shuffled 0.178 (95th percentile 0.288), P = 0.198
+    - red 2: 0.188 [0.12, 0.32], shuffled 0.185 (95th percentile 0.318), P = 0.416
+    - three lasers together: 0.237 [0.11, 0.40], shuffled 0.190 (95th percentile 0.329), P = 0.208
+  - *The simulation's own readout* (metal against the rest, trained on simulated frames, applied to the real spots):
+    - red 1: area under the curve 0.565 (P = 0.298; 8 metal objects of 31); balanced accuracy at the simulation's own
+      threshold 0.549; on the simulated objects it was trained on 0.988; 61% of the real values inside the simulated
+      range
+    - red 2: area under the curve 0.598 (P = 0.216; 8 metal objects of 31); balanced accuracy at the simulation's own
+      threshold 0.557; on the simulated objects it was trained on 0.992; 87% of the real values inside the simulated
+      range
+  - *Validity of the ring features* (medians over rings and lasers):
+    - profile steps: share of variance between materials 0.08 (simulation, between classes: 0.65 and 0.72; no signal:
+      0.13); explained by the object's look within a material 0.34; agreement between the two red lasers 0.10, between
+      the two poses 0.23
+    - speckle K^2: share of variance between materials 0.06 (simulation, between classes: 0.58 and 0.52; no signal:
+      0.13); explained by the object's look within a material 0.24; agreement between the two red lasers 0.47, between
+      the two poses 0.52
+  - *Recall per material in the primary tests:* red 1: cardboard 0.50, foam 0.00, metal 0.00, paper 0.00, plastic
+    0.19; red 2: cardboard 0.50, foam 0.00, metal 0.25, paper 0.00, plastic 0.31; three lasers together: cardboard
+    0.00, foam 0.00, metal 0.25, paper 0.00, plastic 0.25.
+  - *Predictions of (z).* All four held. 1: no primary test reaches its bar (0.138 against 0.275, 0.212 against 0.321,
+    0.100 against 0.321) and none is above shuffled labels (Holm 0.94 to 1.00). 2: 0.565 and 0.598, both below 0.70.
+    3: 0.08 and 0.06, both below 0.25. 4: with E03's centre the three tests are again below their bars and not above
+    shuffled labels (red 2 comes close to its bar, 0.300 against 0.321).
+  - *Positive control (post hoc, `positive_control.py`).* Can this test find a signal on a set so small and lopsided?
+    Fifty draws of the simulated twin, scored by the code of the real test with every simulated object left out in
+    turn: median 0.508 (range 0.263 to 0.883) at 5 pixels and 0.540 (0.225 to 0.883) at 10. One planted column per
+    material (1 for the material, 0 otherwise, an offset of 0.3 per object, noise per scan) next to the real features
+    of red 1: 0.725 with a scan noise of 0.3, 0.425 with 1.0, 0.075 with 3.0. With the dry run of (z) at 0.08 to
+    0.21, the test tells a signal of the simulated size from none. (A first control planted the order of the classes
+    on a single column and gave 0.18 to 0.29. It was the wrong control: a linear readout cannot pick the middle
+    classes out of an order on one column. It is not in the script.)
+  - *Reading.*
+    - By the rule of (z) all three primary tests are in the cell "neither": the ring features that carry the
+      simulation's result carry nothing on the real frames. E03's choice of features was not the reason for its
+      failure. Under one percent of the twin's draws lie at or below the real values.
+    - The secondary tests do not change that: twelve tests, none below P = 0.05 uncorrected, the smallest 0.055 (the
+      two red lasers together, 0.362). That near-identical feature sets give anything from 0.09 to 0.39 shows how
+      unstable a readout on 31 objects is.
+    - The features themselves show why. The share of their variance that lies between materials is 0.08 and 0.06,
+      under the 0.13 that five classes of these sizes give with no signal at all, against 0.5 to 0.7 in the
+      simulation. Within a material, a third of the variance of the profile steps and a quarter of the speckle's
+      follow the object's look at the spot. The speckle values repeat between the two red lasers (0.47) and between
+      poses (0.52), the profile steps hardly (0.10 and 0.23). By (aa) the "speckle" of these frames is the noise of
+      two room-lit frames over a weak laser signal, so it repeats because the object's brightness repeats.
+    - The simulation's readout does not carry over: trained on simulated frames, it ranks the real metal objects
+      barely above the others (0.565 and 0.598, where 0.5 is no ranking), and 39% and 13% of the real feature values
+      lie outside anything the simulation produced.
+    - What E06 settles is the question it asked: the features were not the reason. The frames differ from the
+      simulated ones before any label enters ((z), (aa)): a beam half as wide as assumed, room light at half the
+      camera's range, a flat halo, a speckle number that is noise. Whether those differences are the reason is the
+      subject of the two post hoc steps of (aa), in the next entry.
+  - *Deviations.* None in the planned tests. Added after the plan: the positive control, `diagnose_halo.py` and the
+    beam-radius check of (aa).
+  - *Code and files.* `experiments/e06_pilot_analysis_3dai` (`run_e06.py`, `diagnose_halo.py`, `positive_control.py`,
+    `figures_e06.py`); `results/e06/summary.json`, `twin.json`, `validity.csv`, `predictions_objects.csv`,
+    `halo_diagnosis.json`, `positive_control.json`, `figs/`.

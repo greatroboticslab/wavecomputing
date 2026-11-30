@@ -18,6 +18,7 @@ score    the readouts on the real frames with the real labels, the comparison wi
          simulation and applied to the real frames, and the validity checks of E03.
 """
 import argparse
+import glob
 import json
 import os
 import sys
@@ -41,6 +42,7 @@ GAMMA = 2.2                                      # the power law analyze_pilot a
 SNR_MIN = 5.0                                    # E03's rule for a spot bright enough to analyse
 FIELD_W = 4.0                                    # half-width of the analysed window in beam radii (E05's frames: 4)
 TWIN_OF = {"ch1": "Kinect-like 400x over, radius 5 px", "ch2": "Kinect-like 400x over, radius 10 px"}
+TWIN_OF_MEASURED = {"ch1": "as measured, radius 3.3 px, room light", "ch2": "as measured, radius 5 px, room light"}
 REAL_COUNTS = (16, 8, 3, 2, 2)                   # objects per material in the real set: plastic, metal, paper, cardboard, foam
 
 
@@ -54,10 +56,16 @@ def reencode(v8):
     return 255.0 * srgb_to_linear(v8) ** (1.0 / GAMMA)
 
 
-def beam_radii(e03):
-    """1/e^2 beam radius per laser, pixels of the preview: twice E03's label-free beam width (a Gaussian's sigma)"""
+def beam_radii(e03, override=""):
+    """1/e^2 beam radius per laser, pixels of the preview: twice E03's label-free beam width (a Gaussian's sigma).
+    override, e.g. "ch1=3.3,ch2=5.0", replaces single values (lab notebook (aa): E03's widths are about twice the
+    beam for the red lasers)."""
     sig = json.load(open(os.path.join(e03, "beam_widths.json"), encoding="utf-8"))["sigma_c_px"]
-    return {ch: 2.0 * float(sig[ch]) for ch in LASERS}
+    W = {ch: 2.0 * float(sig[ch]) for ch in LASERS}
+    for item in filter(None, (override or "").split(",")):
+        ch, v = item.split("=")
+        W[ch.strip()] = float(v)
+    return W
 
 
 def window(a8, d8, x, y, h):
@@ -104,7 +112,7 @@ def spot(a8, d8, x, y, w, fixed):
 def extract(args):
     scans = scan_table(args.features, args.images)
     sp = pd.read_csv(os.path.join(args.e03, "features_m2_spots.csv")).set_index(["scan_id", "ch"])
-    W = beam_radii(args.e03)
+    W = beam_radii(args.e03, args.beam)
     n, nr = len(scans), len(ap.EDGES_W) - 1
     VARIANTS = ("own", "e03")                    # rings around the analysis' own centre (primary) / around E03's centre
     arr = {f"{k}|{ch}|{v}": np.full((n, nr), np.nan) for ch in LASERS for k in ("k2", "profile") for v in VARIANTS}
@@ -128,10 +136,10 @@ def extract(args):
                 else:
                     d.update(rings_with_k2_e03=g["rings_with_k2"])
     os.makedirs(args.out, exist_ok=True)
-    np.savez_compressed(os.path.join(args.out, "rings_real.npz"), scan_id=np.array(scans["scan_id"].tolist()),
-                        edges_w=ap.EDGES_W, **arr)
+    np.savez_compressed(os.path.join(args.out, f"rings_real{args.name}.npz"), scan_id=np.array(scans["scan_id"].tolist()),
+                        edges_w=ap.EDGES_W, beam=json.dumps(W), **arr)
     dg = pd.DataFrame(diag)
-    dg.to_csv(os.path.join(args.out, "spots.csv"), index=False)
+    dg.to_csv(os.path.join(args.out, f"spots{args.name}.csv"), index=False)
     u = dg[dg["usable"].astype(bool)]
     q = u.groupby("ch").agg(spots=("scan_id", "size"), truncated=("truncated", "sum"), moved=("moves", lambda v: int((v > 0).sum())),
                             fell_back=("fell_back", "sum"),
@@ -180,11 +188,17 @@ def twin(X, y, scene, n_rep=500, seed=0, kind="ridge"):
 
 
 def load_sim(e05_dir):
+    """E05's simulated features: the planned settings, the ones added in (x), and the as-measured ones of (aa) if made"""
     rows, arr, _, conds = e05.load(e05_dir, "features_extra_part*.npz")
-    rows0, arr0, _, conds0 = e05.load(e05_dir)
-    assert [r["id"] for r in rows] == [r["id"] for r in rows0]
-    arr.update(arr0)
-    return rows, arr, list(conds) + list(conds0)
+    conds = list(conds)
+    more = [e05.load(e05_dir)]
+    if glob.glob(os.path.join(e05_dir, "features_measured_part*.npz")):
+        more.append(e05.load(e05_dir, "features_measured_part*.npz"))
+    for rows1, arr1, _, conds1 in more:
+        assert [r["id"] for r in rows] == [r["id"] for r in rows1]
+        arr.update(arr1)
+        conds += list(conds1)
+    return rows, arr, conds
 
 
 def run_twin(args):
@@ -192,7 +206,8 @@ def run_twin(args):
     y, scene = np.array([r["class"] for r in rows]), np.array([r["scene"] for r in rows])
     res = {"chance": 1.0 / len(REAL_COUNTS), "settings": {}}
     for cond in ["Kinect-like 400x over, radius 5 px", "Kinect-like 400x over, radius 10 px", "Kinect-like, radius 5 px",
-                 "Kinect-like, radius 10 px", "Kinect-like (corrected centre)", "standard"]:
+                 "Kinect-like, radius 10 px", "Kinect-like (corrected centre)", "standard"] + [
+                     c for c in conds if c.startswith("as measured")]:
         t = twin(e05.features(arr, cond, "PM"), y, scene, args.n_rep)
         res["settings"][cond] = t
         print(f"{cond:38s} twin of 31 objects: median {t['median']:.3f}, 5th to 95th percentile {t['p05']:.3f} to {t['p95']:.3f}", flush=True)
@@ -248,14 +263,16 @@ def score(args):
         o = scans[scans["material"].isin(PRIMARY)].groupby("object")["material"].first()
         deal = dict(zip(o.index, np.random.default_rng(12345).permutation(o.to_numpy())))
         scans["material"] = [deal.get(ob, m) for ob, m in zip(scans["object"], scans["material"])]
-    z = np.load(os.path.join(args.data, "rings_real.npz"))
+    z = np.load(os.path.join(args.data, f"rings_real{args.name}.npz"))
     assert list(z["scan_id"]) == list(scans.index)
-    prim = (scans["material"].isin(PRIMARY) & scans["dir"].notna()).to_numpy()
+    twin_of = {} if args.no_sim else (TWIN_OF_MEASURED if args.measured else TWIN_OF)
+    prim =(scans["material"].isin(PRIMARY) & scans["dir"].notna()).to_numpy()
     y, groups = scans["material"].to_numpy()[prim], scans["object"].to_numpy()[prim]
     classes = sorted(set(y))
     obj = pd.Series(y, index=groups).groupby(level=0).first()
     res = {"n_scans": int(prim.sum()), "n_objects": int(obj.size), "classes": classes, "chance": 1.0 / len(classes),
-           "objects_per_material": obj.value_counts().to_dict(), "beam_radius_px": beam_radii(args.e03)}
+           "objects_per_material": obj.value_counts().to_dict(),
+           "beam_radius_px": json.loads(str(z["beam"])) if "beam" in z.files else beam_radii(args.e03)}
     X = {}
     for v in ("own", "e03"):                     # rings around the analysis' own centre (primary) / around E03's centre
         for ch in LASERS:
@@ -294,27 +311,33 @@ def score(args):
     res["primary_e03_centre"] = [test(key + ("e03",), "ridge", args.n_perm, 50 + k)[0]
                                  for k, key in enumerate([("ch1", "PM"), ("ch2", "PM"), ("all", "PM")])]
     # the twin: where the real value falls in what the simulation predicts for a set built like this one
-    tw = json.load(open(os.path.join(args.out, "twin.json"), encoding="utf-8"))["settings"]
-    for r, ch in zip(res["primary"][:2], ("ch1", "ch2")):
-        v = np.array(tw[TWIN_OF[ch]]["values"])
-        r["twin"] = {"setting": TWIN_OF[ch], "median": tw[TWIN_OF[ch]]["median"], "p05": tw[TWIN_OF[ch]]["p05"],
-                     "p95": tw[TWIN_OF[ch]]["p95"], "share_of_twin_draws_at_or_below_real": float((v <= r["object_balanced_accuracy"]).mean())}
+    tw = {}
+    for _ in range(240 if twin_of else 0):       # the twin of a new simulated setting may still be running: wait for it
+        tw = json.load(open(os.path.join(args.out, "twin.json"), encoding="utf-8"))["settings"]
+        if all(c in tw for c in twin_of.values()):
+            break
+        time.sleep(15)
+    for r, ch in zip(res["primary"][:2], [c for c in ("ch1", "ch2") if c in twin_of]):
+        v = np.array(tw[twin_of[ch]]["values"])
+        r["twin"] = {"setting": twin_of[ch], "median": tw[twin_of[ch]]["median"], "p05": tw[twin_of[ch]]["p05"],
+                     "p95": tw[twin_of[ch]]["p95"], "share_of_twin_draws_at_or_below_real": float((v <= r["object_balanced_accuracy"]).mean())}
     # secondary: other feature groups, the green laser, the two red lasers together, boosted trees
     res["secondary"] = []
-    for k, (key, kind, n) in enumerate([(("ch1", "P"), "ridge", 200), (("ch1", "M"), "ridge", 200), (("ch2", "P"), "ridge", 200),
-                                        (("ch2", "M"), "ridge", 200), (("ch4", "PM"), "ridge", 200), (("red", "PM"), "ridge", 200),
-                                        (("ch1", "PM"), "boosted_trees", 100), (("ch2", "PM"), "boosted_trees", 100),
-                                        (("all", "PM"), "boosted_trees", 100)]):
+    for k, (key, kind, n) in enumerate([] if args.primary_only else [
+            (("ch1", "P"), "ridge", 200), (("ch1", "M"), "ridge", 200), (("ch2", "P"), "ridge", 200),
+            (("ch2", "M"), "ridge", 200), (("ch4", "PM"), "ridge", 200), (("red", "PM"), "ridge", 200),
+            (("ch1", "PM"), "boosted_trees", 100), (("ch2", "PM"), "boosted_trees", 100),
+            (("all", "PM"), "boosted_trees", 100)]):
         res["secondary"].append(test(key, kind, n, 100 + k)[0])
     pd.DataFrame({k: v.reindex(obj.index) for k, v in preds.items()}).assign(truth=obj).to_csv(
-        os.path.join(args.out, "predictions_objects.csv"))
+        os.path.join(args.out, f"predictions_objects{args.name}.csv"))
 
     # the simulation's own readout, trained on simulated frames as metal against not metal, applied to the real spots
-    rows, sim, _ = load_sim(args.e05)
+    rows, sim, _ = ([], {}, []) if args.no_sim else load_sim(args.e05)
     ys = np.array([r["class"] for r in rows])
     is_metal = pd.Series((obj == "metal").to_numpy(), index=obj.index)
     res["sim_trained_metal_vs_rest"] = {}
-    for ch, cond in TWIN_OF.items():
+    for ch, cond in twin_of.items():
         Xs, ref = ring_features(sim[f"k2|{cond}"], sim[f"profile|{cond}"])
         keep = np.isfinite(Xs).mean(0) >= 0.2
         m = e05.model("ridge").fit(Xs[:, keep], ys == "metal")
@@ -347,7 +370,7 @@ def score(args):
         long.append(t)
     v = run_e03.validity({"rings": (pd.concat(long, ignore_index=True), names)}, scans, app)
     v["kind"] = np.where(v["feature"].str.startswith("step"), "profile", "speckle")
-    v.to_csv(os.path.join(args.out, "validity.csv"), index=False)
+    v.to_csv(os.path.join(args.out, f"validity{args.name}.csv"), index=False)
     res["validity_medians"] = {
         kind: {"icc_red1_red2": float(g.drop_duplicates("feature")["icc_red1_red2"].median()),
                "icc_pose": float(g["icc_pose"].median()), "eta2_material": float(g["eta2_material"].median()),
@@ -357,7 +380,7 @@ def score(args):
     print(json.dumps(res["validity_medians"], indent=1))
     # the same material-signal measure in the simulation (class instead of material), for comparison
     res["simulated_eta2_class"] = {}
-    for cond in TWIN_OF.values():
+    for cond in twin_of.values():
         V = slopes_and_k2(sim[f"k2|{cond}"], sim[f"profile|{cond}"])
         e = []
         for j in range(V.shape[1]):
@@ -370,7 +393,7 @@ def score(args):
                                              "speckle_median": float(np.median([x for n_, x in e if n_.startswith("k2")]))}
     res["runtime_s"] = round(time.time() - t0, 1)
     res["labels_shuffled_dry_run"] = bool(args.shuffle_labels)
-    with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(args.out, f"summary{args.name}.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(res, f, indent=1, default=float)
 
 
@@ -387,5 +410,10 @@ if __name__ == "__main__":
     p.add_argument("--n-perm", type=int, default=1000)
     p.add_argument("--n-rep", type=int, default=500)
     p.add_argument("--shuffle-labels", action="store_true", help="score: dry run with the materials dealt at random")
+    p.add_argument("--beam", default="", help='extract: beam radii that replace E03\'s, e.g. "ch1=3.3,ch2=5.0" (notebook (aa))')
+    p.add_argument("--name", default="", help="suffix of this run's files, e.g. _corrected_radii")
+    p.add_argument("--measured", action="store_true", help="score: compare with the as-measured simulated settings of (aa)")
+    p.add_argument("--primary-only", action="store_true", help="score: leave the secondary tests out")
+    p.add_argument("--no-sim", action="store_true", help="score: leave out everything that reads simulated features")
     a_ = p.parse_args()
     {"extract": extract, "twin": run_twin, "score": score}[a_.step](a_)

@@ -1,0 +1,435 @@
+{
+ "n_scans": 72,
+ "n_objects": 31,
+ "classes": [
+  "cardboard",
+  "foam",
+  "metal",
+  "paper",
+  "plastic"
+ ],
+ "chance": 0.2,
+ "objects_per_material": {
+  "plastic": 16,
+  "metal": 8,
+  "paper": 3,
+  "cardboard": 2,
+  "foam": 2
+ },
+ "beam_radius_px": {
+  "ch1": 6.178959847088186,
+  "ch2": 11.353419247780584,
+  "ch4": 3.404136834063418
+ },
+ "primary": [
+  {
+   "features": "ch1 PM",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 23,
+   "object_balanced_accuracy": 0.1375,
+   "ci95_objects": [
+    0.0125,
+    0.2916666666666667
+   ],
+   "shuffled_mean": 0.1823625,
+   "shuffled_95th": 0.3875,
+   "p_one_sided": 0.6143856143856143,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.0,
+    "metal": 0.0,
+    "paper": 0.0,
+    "plastic": 0.1875
+   },
+   "p_holm": 1.0,
+   "twin": {
+    "setting": "Kinect-like 400x over, radius 5 px",
+    "median": 0.50625,
+    "p05": 0.2747916666666667,
+    "p95": 0.7504166666666663,
+    "share_of_twin_draws_at_or_below_real": 0.004
+   }
+  },
+  {
+   "features": "ch2 PM",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 25,
+   "object_balanced_accuracy": 0.2125,
+   "ci95_objects": [
+    0.05902267156862745,
+    0.38889393939393935
+   ],
+   "shuffled_mean": 0.17711666666666667,
+   "shuffled_95th": 0.3708333333333333,
+   "p_one_sided": 0.31368631368631367,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.0,
+    "metal": 0.25,
+    "paper": 0.0,
+    "plastic": 0.3125
+   },
+   "p_holm": 0.941058941058941,
+   "twin": {
+    "setting": "Kinect-like 400x over, radius 10 px",
+    "median": 0.55,
+    "p05": 0.3208333333333333,
+    "p95": 0.7960416666666664,
+    "share_of_twin_draws_at_or_below_real": 0.006
+   }
+  },
+  {
+   "features": "all PM",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 63,
+   "object_balanced_accuracy": 0.1,
+   "ci95_objects": [
+    0.02939075630252101,
+    0.21231150793650788
+   ],
+   "shuffled_mean": 0.1690458333333333,
+   "shuffled_95th": 0.32104166666666645,
+   "p_one_sided": 0.8061938061938062,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.0,
+    "foam": 0.0,
+    "metal": 0.25,
+    "paper": 0.0,
+    "plastic": 0.25
+   },
+   "p_holm": 1.0
+  }
+ ],
+ "primary_e03_centre": [
+  {
+   "features": "ch1 PM",
+   "centre": "e03",
+   "model": "ridge",
+   "n_features": 23,
+   "object_balanced_accuracy": 0.175,
+   "ci95_objects": [
+    0.026625,
+    0.3441456582633052
+   ],
+   "shuffled_mean": 0.181875,
+   "shuffled_95th": 0.3918749999999998,
+   "p_one_sided": 0.45754245754245754,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.0,
+    "metal": 0.25,
+    "paper": 0.0,
+    "plastic": 0.125
+   }
+  },
+  {
+   "features": "ch2 PM",
+   "centre": "e03",
+   "model": "ridge",
+   "n_features": 25,
+   "object_balanced_accuracy": 0.3,
+   "ci95_objects": [
+    0.08333333333333333,
+    0.42501096491228063
+   ],
+   "shuffled_mean": 0.1765625,
+   "shuffled_95th": 0.375,
+   "p_one_sided": 0.12987012987012986,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 1.0,
+    "foam": 0.0,
+    "metal": 0.25,
+    "paper": 0.0,
+    "plastic": 0.25
+   }
+  },
+  {
+   "features": "all PM",
+   "centre": "e03",
+   "model": "ridge",
+   "n_features": 63,
+   "object_balanced_accuracy": 0.2375,
+   "ci95_objects": [
+    0.08330357142857142,
+    0.42357714138286867
+   ],
+   "shuffled_mean": 0.17044166666666666,
+   "shuffled_95th": 0.32520833333333315,
+   "p_one_sided": 0.1978021978021978,
+   "n_perm": 1000,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.0,
+    "metal": 0.375,
+    "paper": 0.0,
+    "plastic": 0.3125
+   }
+  }
+ ],
+ "secondary": [
+  {
+   "features": "ch1 P",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 11,
+   "object_balanced_accuracy": 0.09166666666666666,
+   "ci95_objects": [
+    0.0,
+    0.24547202797202788
+   ],
+   "shuffled_mean": 0.19316666666666665,
+   "shuffled_95th": 0.38770833333333327,
+   "p_one_sided": 0.8258706467661692,
+   "n_perm": 200,
+   "recall": {
+    "cardboard": 0.0,
+    "foam": 0.0,
+    "metal": 0.0,
+    "paper": 0.3333333333333333,
+    "plastic": 0.125
+   }
+  },
+  {
+   "features": "ch1 M",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 12,
+   "object_balanced_accuracy": 0.3875,
+   "ci95_objects": [
+    0.125,
+    0.5517095864661652
+   ],
+   "shuffled_mean": 0.220875,
+   "shuffled_95th": 0.4091666666666664,
+   "p_one_sided": 0.06467661691542288,
+   "n_perm": 200,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 1.0,
+    "metal": 0.375,
+    "paper": 0.0,
+    "plastic": 0.0625
+   }
+  },
+  {
+   "features": "ch2 P",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 12,
+   "object_balanced_accuracy": 0.35,
+   "ci95_objects": [
+    0.163342539983165,
+    0.4791973039215684
+   ],
+   "shuffled_mean": 0.1814375,
+   "shuffled_95th": 0.3543749999999999,
+   "p_one_sided": 0.06467661691542288,
+   "n_perm": 200,
+   "recall": {
+    "cardboard": 1.0,
+    "foam": 0.0,
+    "metal": 0.125,
+    "paper": 0.0,
+    "plastic": 0.625
+   }
+  },
+  {
+   "features": "ch2 M",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 13,
+   "object_balanced_accuracy": 0.2625,
+   "ci95_objects": [
+    0.0496031746031746,
+    0.37426136363636353
+   ],
+   "shuffled_mean": 0.22752083333333334,
+   "shuffled_95th": 0.3881249999999998,
+   "p_one_sided": 0.3781094527363184,
+   "n_perm": 200,
+   "recall": {
+    "cardboard": 0.0,
+    "foam": 1.0,
+    "metal": 0.125,
+    "paper": 0.0,
+    "plastic": 0.1875
+   }
+  },
+  {
+   "features": "ch4 PM",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 15,
+   "object_balanced_accuracy": 0.2625,
+   "ci95_objects": [
+    0.0451161858974359,
+    0.3758820346320346
+   ],
+   "shuffled_mean": 0.19700000000000004,
+   "shuffled_95th": 0.42979166666666635,
+   "p_one_sided": 0.26865671641791045,
+   "n_perm": 200,
+   "recall": {
+    "cardboard": 0.0,
+    "foam": 1.0,
+    "metal": 0.25,
+    "paper": 0.0,
+    "plastic": 0.0625
+   }
+  },
+  {
+   "features": "red PM",
+   "centre": "own",
+   "model": "ridge",
+   "n_features": 48,
+   "object_balanced_accuracy": 0.3625,
+   "ci95_objects": [
+    0.1646563852813853,
+    0.5145081820353559
+   ],
+   "shuffled_mean": 0.1778125,
+   "shuffled_95th": 0.35458333333333314,
+   "p_one_sided": 0.05472636815920398,
+   "n_perm": 200,
+   "recall": {
+    "cardboard": 1.0,
+    "foam": 0.0,
+    "metal": 0.5,
+    "paper": 0.0,
+    "plastic": 0.3125
+   }
+  },
+  {
+   "features": "ch1 PM",
+   "centre": "own",
+   "model": "boosted_trees",
+   "n_features": 23,
+   "object_balanced_accuracy": 0.2375,
+   "ci95_objects": [
+    0.09229166666666667,
+    0.4134470373376618
+   ],
+   "shuffled_mean": 0.17833333333333332,
+   "shuffled_95th": 0.2879166666666666,
+   "p_one_sided": 0.19801980198019803,
+   "n_perm": 100,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.0,
+    "metal": 0.125,
+    "paper": 0.0,
+    "plastic": 0.5625
+   }
+  },
+  {
+   "features": "ch2 PM",
+   "centre": "own",
+   "model": "boosted_trees",
+   "n_features": 25,
+   "object_balanced_accuracy": 0.1875,
+   "ci95_objects": [
+    0.11578947368421053,
+    0.3194444444444444
+   ],
+   "shuffled_mean": 0.18529166666666666,
+   "shuffled_95th": 0.31791666666666657,
+   "p_one_sided": 0.4158415841584158,
+   "n_perm": 100,
+   "recall": {
+    "cardboard": 0.0,
+    "foam": 0.0,
+    "metal": 0.25,
+    "paper": 0.0,
+    "plastic": 0.6875
+   }
+  },
+  {
+   "features": "all PM",
+   "centre": "own",
+   "model": "boosted_trees",
+   "n_features": 63,
+   "object_balanced_accuracy": 0.2375,
+   "ci95_objects": [
+    0.11111111111111112,
+    0.4
+   ],
+   "shuffled_mean": 0.1897083333333333,
+   "shuffled_95th": 0.32916666666666666,
+   "p_one_sided": 0.2079207920792079,
+   "n_perm": 100,
+   "recall": {
+    "cardboard": 0.5,
+    "foam": 0.0,
+    "metal": 0.0,
+    "paper": 0.0,
+    "plastic": 0.6875
+   }
+  }
+ ],
+ "sim_trained_metal_vs_rest": {
+  "ch1": {
+   "trained_on": "Kinect-like 400x over, radius 5 px",
+   "reference_ring": 7,
+   "features": 17,
+   "objects": 31,
+   "metal_objects": 8,
+   "auc": 0.5652173913043478,
+   "p_one_sided": 0.29757024297570245,
+   "balanced_accuracy_at_zero": 0.5489130434782609,
+   "share_of_real_values_inside_simulated_range": 0.6132743362831858,
+   "share_of_real_values_missing": 0.07679738562091498,
+   "simulated_training_accuracy": 0.9875
+  },
+  "ch2": {
+   "trained_on": "Kinect-like 400x over, radius 10 px",
+   "reference_ring": 6,
+   "features": 17,
+   "objects": 31,
+   "metal_objects": 8,
+   "auc": 0.5978260869565217,
+   "p_one_sided": 0.21557844215578442,
+   "balanced_accuracy_at_zero": 0.5570652173913043,
+   "share_of_real_values_inside_simulated_range": 0.8705179282868526,
+   "share_of_real_values_missing": 0.1797385620915033,
+   "simulated_training_accuracy": 0.9924999999999999
+  }
+ },
+ "validity_medians": {
+  "profile": {
+   "icc_red1_red2": 0.10438298991484783,
+   "icc_pose": 0.22660960427242802,
+   "eta2_material": 0.08059063026835259,
+   "appearance_partial_r2": 0.3369729590169816,
+   "rows_with_pose_icc": 29,
+   "rows_with_laser_icc": 11
+  },
+  "speckle": {
+   "icc_red1_red2": 0.47074005882280334,
+   "icc_pose": 0.5154626468596617,
+   "eta2_material": 0.06103713718260206,
+   "appearance_partial_r2": 0.24153876022876142,
+   "rows_with_pose_icc": 32,
+   "rows_with_laser_icc": 12
+  }
+ },
+ "simulated_eta2_class": {
+  "Kinect-like 400x over, radius 5 px": {
+   "profile_median": 0.6491516662554333,
+   "speckle_median": 0.5797083656772707
+  },
+  "Kinect-like 400x over, radius 10 px": {
+   "profile_median": 0.7230407869331431,
+   "speckle_median": 0.5242895378670465
+  }
+ },
+ "runtime_s": 1748.4,
+ "labels_shuffled_dry_run": false
+}

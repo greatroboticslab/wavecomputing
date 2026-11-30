@@ -1,0 +1,35 @@
+{
+ "twin_scored_by_the_real_test": {
+  "Kinect-like 400x over, radius 5 px": {
+   "draws": 50,
+   "median": 0.5083333333333333,
+   "min": 0.2625,
+   "max": 0.8833333333333332,
+   "p05": 0.315
+  },
+  "Kinect-like 400x over, radius 10 px": {
+   "draws": 50,
+   "median": 0.5395833333333333,
+   "min": 0.225,
+   "max": 0.8833333333333332,
+   "p05": 0.27687500000000004
+  }
+ },
+ "planted_columns": {
+  "real_features_alone": 0.1375,
+  "by_scan_noise": {
+   "0.3": {
+    "with_real_features": 0.725,
+    "planted_alone": 0.8708333333333332
+   },
+   "1.0": {
+    "with_real_features": 0.425,
+    "planted_alone": 0.2125
+   },
+   "3.0": {
+    "with_real_features": 0.075,
+    "planted_alone": 0.0625
+   }
+  }
+ }
+}
