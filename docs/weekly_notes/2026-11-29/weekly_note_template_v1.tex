@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{Weekly note, 29 November 2026\\[2pt]\large Wave computing: what the existing data can do, RLSS-RS, and the capture that unblocks it}
+\author{William Starks}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+\begin{itemize}
+\item I was away over the break, so this week is analysis and preparation; no new frames were taken.
+\item \textbf{RLSS-RS} (Ring-Resolved Laser Speckle and Subsurface Scattering Reservoir Sensing) is a good name for
+  what last week's note describes. The simulation in that Gemini chat is not evidence for it, though
+  (Section~\ref{sec:rlss}).
+\item \textbf{The existing images were tested again}, now also with the machine-learning methods the chat recommends.
+  The wave features stay at chance with every method (Section~\ref{sec:data}).
+\item \textbf{The reason is the camera, not the method.} The scanner's laser frames come from the Kinect, whose
+  exposure cannot be set, so every laser spot is blown out. Exporting the full-resolution files does not change that;
+  I was wrong to put the export first (Section~\ref{sec:camera}).
+\item \textbf{What we can do right away on the existing rig:} a short capture with a manual-exposure camera. The
+  capture script is written; it takes about 20 minutes for 10 to 12 objects (Section~\ref{sec:capture}).
+\end{itemize}
+
+\section{RLSS-RS: what holds and what does not}\label{sec:rlss}
+The chat's description of the three parts matches the weekly note of 22 November: speckle contrast ring by ring, a
+surface-plus-subsurface fit of the spot in beam widths, and a linear readout on how the speckle changes between
+controlled inputs. Its corrected contrast law, $C^2 = 1-\eta+\eta^2/2$ for a share $\eta$ of depolarized light, is
+the single-frequency case of formula F1. Four things in it should not be relied on:
+\begin{enumerate}
+\item \textbf{Its simulation assumes its result.} Each material is given a number for how much its speckle changes
+  when the arm moves (\texttt{internal\_scramble}: 0.05 for metal, 0.65 for Delrin, 0.45 for wood, 0.90 for a leaf),
+  and the surface speckle is simply shifted by 0.15 of the step. The reported jump from 89.4\% to 99.1\% with the arm
+  shift is those typed-in numbers coming back out. In our simulation the speckle follows from the scattering and
+  agrees with an exact solution of the wave equation, and it says the opposite: sliding a collimated beam by 0.3 of
+  its radius leaves the speckle correlation above 0.9 for every material; the beam has to diverge or be tilted by
+  hundredths of a degree.
+\item \textbf{Its pictures are not simulation output.} The chat itself says they came from an image generator.
+\item \textbf{``Feed the existing red and green images in directly.''} That is the pipeline already run on our
+  images on 20 November (ring speckle, scattering fit, linear readout, clipped pixels masked), and run again this week
+  with other readouts. See Section~\ref{sec:data}.
+\item \textbf{Mamba.} The chat's own table places a sequence model at more than 3,000 spots and a ridge classifier or
+  boosted trees below 2,000. We have 31 objects, most with two poses. I follow that table: linear readout and trees
+  now, a sequence model when the data exist.
+\end{enumerate}
+
+\section{The existing images, tested again}\label{sec:data}
+Data: the scanner's 3DAI scans on GitHub, 31 objects in five materials (plastic, metal, paper, cardboard, foam), most
+with two poses. Test: every object is predicted by a model that never saw it (leave one object out); score: balanced
+accuracy per object, chance 0.20; ``shuffled'' is the same test with the material labels shuffled among objects.
+
+%%TABLE%%
+
+\noindent The wave features (scattering fit, speckle) are at chance with every readout. The older feature sets are
+where they were on 20 November: slightly above shuffled labels at best, and they follow the object's brightness and
+colour. A different classifier does not change the picture.
+
+Two more things were tried on the files themselves this week, without using labels:
+\begin{itemize}
+\item The scanner's diagnostic sheets (\texttt{laser\_zoom.jpg}) contain crops of each spot at the camera's own pixel
+  scale. They are only 1.25 to 1.3 times finer than the previews, so the previews lost little.
+\item The camera's other colour channels as a second, weaker exposure of the blown-out spot: not usable. They clip in
+  the core too, and elsewhere they are not a fixed fraction of the laser's channel.
+\end{itemize}
+
+\section{Why: the camera}\label{sec:camera}
+From the scanner's own software and notes (\texttt{SIDE\_CAMERA.md}, written 19 September):
+\begin{itemize}
+\item The laser frames are the Kinect's colour frames. The Kinect's exposure cannot be set, and its automatic
+  exposure lands on the long setting. The spot core is at least 7 times over the 8-bit ceiling and the glow around it
+  is 1 to 2\% of the core. In our analysis the core is clipped in 227 of 229 spots, out to about three beam widths
+  (median 2.7 to 4.2, depending on the laser).
+\item The Kinect's fixed wide-angle lens puts about half a millimetre of the object on each pixel. The spot is only a
+  few pixels wide, and a speckle grain is no bigger than about a pixel as far as I can tell from the lens, too small
+  for speckle statistics.
+\item The full-resolution export holds the same frames without JPEG compression. It removes neither problem. It is
+  still worth having for the projector fringe stacks (method 2C), with low priority.
+\end{itemize}
+This is why the rings between 0.8 and 3 beam widths, which the chat proposes to use, lie mostly inside the blown-out
+zone in our frames.
+
+\section{What works on the existing rig: a 20-minute capture}\label{sec:capture}
+The scanner software already supports a second camera with manual exposure next to the Kinect. With such a camera
+aimed at the spot, the lasers and the relay board as they are, and the script
+\texttt{capture/wave\_pilot\_capture.py} (repository \texttt{greatroboticslab/wavecomputing}):
+\begin{itemize}
+\item zoom in until the spot is at least 40 pixels across; close the aperture until a speckle grain covers 2 pixels;
+\item \texttt{check}: one laser on, the script steps through exposures and proposes a bracket of three in which the
+  shortest has no clipped pixel;
+\item \texttt{capture}: for each of the three exposures, two frames with the lasers off and two under each laser;
+  lossless files with every setting recorded;
+\item 10 to 12 objects, two poses: bare matte metal (the reference), a white plastic that glows (Delrin), wood,
+  cardboard, paper, foam, painted metal, glossy and dark plastics.
+\end{itemize}
+The script has been tested with a simulated camera and relay board only; it needs a first run on the rig. From these
+frames the three RLSS-RS parts can be fitted for real, with last week's formulas and the checks (two red lasers agree,
+two poses agree, does not follow the look).
+
+\paragraph{Open questions for Dr. Zhang.} Which camera is the one with the adjustable focal length, and is it
+connected to the scanner PC? I have finals now and will try to stop by the lab between or after them. If the capture
+should happen sooner, Torres or Finn can run the script; it is three commands.
+
+\section{Machine-learning plan}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Data we have & Readout & Purpose\\
+\midrule
+now: 31 objects & ridge / logistic, boosted trees & done above; the test is leave one object out\\
+pilot: 10 to 12 objects, good frames & ridge on ring features & does the physics separate the materials at all\\
+100 to 2,000 spots & boosted trees, plus a small CNN baseline & accuracy; which features matter\\
+more than 3,000 spots & radial sequence model (Mamba) & only if it beats the simple readouts\\
+synthetic frames (our simulator) & any of the above & pre-training and checks before real data\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Next}
+\begin{enumerate}
+\item Run the pilot capture as soon as a manual-exposure camera is at the scanner.
+\item Write the analysis for those frames (exposure merge, ring speckle against the metal reference, the fit, the
+  checks) and test it on simulated frames in the same file layout beforehand.
+\item Synthetic training frames from the simulator, with brightness and surface print varied independently of the
+  material.
+\end{enumerate}
+
+\end{document}

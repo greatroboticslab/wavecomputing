@@ -1,133 +1,246 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
 \setlist{itemsep=2pt,topsep=4pt}
+\graphicspath{{weekly_note_figs/}}
 
-\title{Weekly note, 29 November 2026\\[2pt]\large Wave computing: what the existing data can do, RLSS-RS, and the capture that unblocks it}
+\title{Weekly note, 29 November 2026 (rewritten 30 November)\\[2pt]
+\large Wave computing: why our laser photos do not show the material yet,\\ and a simulation fitted to the real photos}
 \author{William Starks}
 \date{}
 
 \begin{document}
 \maketitle
 
-\section*{Summary}
-\begin{itemize}
-\item I was away over the break, so this week is analysis and preparation; no new frames were taken.
-\item \textbf{RLSS-RS} (Ring-Resolved Laser Speckle and Subsurface Scattering Reservoir Sensing) is a good name for
-  what last week's note describes. The simulation in that Gemini chat is not evidence for it, though
-  (Section~\ref{sec:rlss}).
-\item \textbf{The existing images were tested again}, now also with the machine-learning methods the chat recommends.
-  The wave features stay at chance with every method (Section~\ref{sec:data}).
-\item \textbf{The reason is the camera, not the method.} The scanner's laser frames come from the Kinect, whose
-  exposure cannot be set, so every laser spot is blown out. Exporting the full-resolution files does not change that;
-  I was wrong to put the export first (Section~\ref{sec:camera}).
-\item \textbf{What we can do right away on the existing rig:} a short capture with a manual-exposure camera. The
-  capture script is written; it takes about 20 minutes for 10 to 12 objects (Section~\ref{sec:capture}).
-\end{itemize}
+\noindent\emph{This replaces the note of 29 November. It is rewritten to be clearer, it includes the work of 30
+November (the real photos now guide the simulation), and it corrects two things the first version got wrong
+(Section~\ref{sec:wrong}).}
 
-\section{RLSS-RS: what holds and what does not}\label{sec:rlss}
-The chat's description of the three parts matches the weekly note of 22 November: speckle contrast ring by ring, a
-surface-plus-subsurface fit of the spot in beam widths, and a linear readout on how the speckle changes between
-controlled inputs. Its corrected contrast law, $C^2 = 1-\eta+\eta^2/2$ for a share $\eta$ of depolarized light, is
-the single-frequency case of formula F1. Four things in it should not be relied on:
+\section*{In short}
 \begin{enumerate}
-\item \textbf{Its simulation assumes its result.} Each material is given a number for how much its speckle changes
-  when the arm moves (\texttt{internal\_scramble}: 0.05 for metal, 0.65 for Delrin, 0.45 for wood, 0.90 for a leaf),
-  and the surface speckle is simply shifted by 0.15 of the step. The reported jump from 89.4\% to 99.1\% with the arm
-  shift is those typed-in numbers coming back out. In our simulation the speckle follows from the scattering and
-  agrees with an exact solution of the wave equation, and it says the opposite: sliding a collimated beam by 0.3 of
-  its radius leaves the speckle correlation above 0.9 for every material; the beam has to diverge or be tilted by
-  hundredths of a degree.
-\item \textbf{Its pictures are not simulation output.} The chat itself says they came from an image generator.
-\item \textbf{``Feed the existing red and green images in directly.''} That is the pipeline already run on our
-  images on 20 November (ring speckle, scattering fit, linear readout, clipped pixels masked), and run again this week
-  with other readouts. See Section~\ref{sec:data}.
-\item \textbf{Mamba.} The chat's own table places a sequence model at more than 3,000 spots and a ridge classifier or
-  boosted trees below 2,000. We have 31 objects, most with two poses. I follow that table: linear readout and trees
-  now, a sequence model when the data exist.
+\item \textbf{The method (RLSS-RS).} Shine a laser on an object, photograph the spot, and measure two things in rings
+  around it: how bright each ring is (how far the light spreads under the surface) and how grainy it is (speckle). A
+  simple classifier then names the material from those ring numbers.
+\item \textbf{In simulation it works.} On simulated photos taken the way we plan to take the new ones, the classifier
+  names the material class of objects it has never seen <<e05_std>> of the time (chance <<chance6>>).
+\item \textbf{On our real photos it does not.} With exactly the same analysis the 31 real objects score
+  <<e06_r1>> and <<e06_r2>> (chance 0.20). A simulated data set of the same size predicted about <<twin0>>.
+\item \textbf{Why.} The real photos differ from the simulated ones in ways I could measure: the room light was on,
+  the spot is only <<w1>> to <<w2>> pixels in radius, it was taken in one over-long exposure, and around every real
+  spot there is a glow the simulation did not have.
+\item \textbf{The real photos now guide the simulation.} I fitted the simulated camera to the real photos. The
+  simulated spots then measure like the real ones ring by ring, and the simulation predicts <<twin_fit>> for a data
+  set like ours, which is what we got. It is not yet ``almost identical'': a program can still tell simulated spots
+  from real ones.
+\item \textbf{What to change at the scanner.} In the fitted simulation, switching the room light off and taking three
+  exposures instead of one raises the score from about <<fit_lo>> to about <<fix_lo>>--<<fix_hi>>, with the same
+  camera at the same distance.
 \end{enumerate}
 
-\section{The existing images, tested again}\label{sec:data}
-Data: the scanner's 3DAI scans on GitHub, 31 objects in five materials (plastic, metal, paper, cardboard, foam), most
-with two poses. Test: every object is predicted by a model that never saw it (leave one object out); score: balanced
-accuracy per object, chance 0.20; ``shuffled'' is the same test with the material labels shuffled among objects.
-
-%%TABLE%%
-
-\noindent The wave features (scattering fit, speckle) are at chance with every readout. The older feature sets are
-where they were on 20 November: slightly above shuffled labels at best, and they follow the object's brightness and
-colour. A different classifier does not change the picture.
-
-Two more things were tried on the files themselves this week, without using labels:
+\section{The method in one picture}
+Figure~\ref{fig:method} shows one of our real laser spots. The centre is brighter than the camera can record. Around
+it is a glow. I draw rings around the centre, in units of the beam radius, and measure two numbers in every ring:
 \begin{itemize}
-\item The scanner's diagnostic sheets (\texttt{laser\_zoom.jpg}) contain crops of each spot at the camera's own pixel
-  scale. They are only 1.25 to 1.3 times finer than the previews, so the previews lost little.
-\item The camera's other colour channels as a second, weaker exposure of the blown-out spot: not usable. They clip in
-  the core too, and elsewhere they are not a fixed fraction of the laser's channel.
+\item \textbf{Ring brightness} $P_k$: the average laser light in ring $k$. The laser light is the photo with the
+  laser on minus the photo with the lasers off, $D = I_\text{on} - I_\text{off}$. Light that enters a material and
+  comes back out some distance away makes the outer rings brighter, so the shape of $P_k$ tells how far light travels
+  inside the material.
+\item \textbf{Ring speckle} $K^2_k$: how grainy the light is in ring $k$,
+  $K^2_k = \big\langle (D/T - 1)^2 \big\rangle_k$, where $T$ is the smooth trend of the spot. Laser light reflected
+  at a surface is fully grainy; light that took many different paths inside the material is smoother. The number of
+  independent grain patterns that add up is $M_k = 1/K^2_k$.
+\end{itemize}
+The 13 values of $P_k$ and the 13 values of $K^2_k$ are the input of a linear classifier (ridge). That is all of
+RLSS-RS as we use it: ring-resolved brightness, ring-resolved speckle, linear readout.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_method.png}
+\caption{The measurement. (a) A real spot of the second red laser with rings at 1, 2 and 3 beam radii. (b) The
+laser light in each ring. (c) The speckle number in each ring.}\label{fig:method}
+\end{figure}
+
+\section{Research design}
+\begin{itemize}
+\item \textbf{Real data.} The scanner's scans on GitHub: 31 objects in five materials (plastic 16, metal 8, paper 3,
+  cardboard 2, foam 2), <<n_scans>> scans, two red lasers and one green laser per scan.
+\item \textbf{Test.} Every object is predicted by a classifier that never saw it (leave one object out). The score is
+  the accuracy averaged over the five materials; guessing gives 0.20. As a check, the same test is run with the
+  material labels shuffled among the objects.
+\item \textbf{Simulation.} 240 simulated objects in six made-up material classes (bare metal; strong, medium and weak
+  scatterers; two glossy ones). The speckle comes from a wave simulation that was checked against an exact solution
+  of the wave equation (note of 22 November). Each object gets a random brightness and surface print, so the
+  classifier cannot use the object's look.
+\item \textbf{A fair comparison.} A set of 31 objects in classes of 16, 8, 3, 2 and 2 is small and lopsided. So I
+  draw simulated sets of exactly that shape, 500 times, and score them the same way. I call this the \emph{twin}. It
+  says what score to expect from a set like ours if the photos were like the simulated ones.
+\item \textbf{Rules.} Every experiment is written down with its predictions before it is scored (lab notebook in the
+  repository, entries (z) to (ae) for this note).
 \end{itemize}
 
-\section{Why: the camera}\label{sec:camera}
-From the scanner's own software and notes (\texttt{SIDE\_CAMERA.md}, written 19 September):
-\begin{itemize}
-\item The laser frames are the Kinect's colour frames. The Kinect's exposure cannot be set, and its automatic
-  exposure lands on the long setting. The spot core is at least 7 times over the 8-bit ceiling and the glow around it
-  is 1 to 2\% of the core. In our analysis the core is clipped in 227 of 229 spots, out to about three beam widths
-  (median 2.7 to 4.2, depending on the laser).
-\item The Kinect's fixed wide-angle lens puts about half a millimetre of the object on each pixel. The spot is only a
-  few pixels wide, and a speckle grain is no bigger than about a pixel as far as I can tell from the lens, too small
-  for speckle statistics.
-\item The full-resolution export holds the same frames without JPEG compression. It removes neither problem. It is
-  still worth having for the projector fringe stacks (method 2C), with low priority.
-\end{itemize}
-This is why the rings between 0.8 and 3 beam widths, which the chat proposes to use, lie mostly inside the blown-out
-zone in our frames.
+\section{Result 1: it works in simulation, not on our photos}
+In simulation, with photos taken the way the planned capture takes them (zoomed in, three exposures, two frames, room
+dark), the linear classifier scores <<e05_std>> and boosted trees <<e05_trees>> on objects whose material parameters
+were never in training (chance <<chance6>>).
 
-\section{What works on the existing rig: a 20-minute capture}\label{sec:capture}
-The scanner software already supports a second camera with manual exposure next to the Kinect. With such a camera
-aimed at the spot, the lasers and the relay board as they are, and the script
-\texttt{capture/wave\_pilot\_capture.py} (repository \texttt{greatroboticslab/wavecomputing}):
-\begin{itemize}
-\item zoom in until the spot is at least 40 pixels across; close the aperture until a speckle grain covers 2 pixels;
-\item \texttt{check}: one laser on, the script steps through exposures and proposes a bracket of three in which the
-  shortest has no clipped pixel;
-\item \texttt{capture}: for each of the three exposures, two frames with the lasers off and two under each laser;
-  lossless files with every setting recorded;
-\item 10 to 12 objects, two poses: bare matte metal (the reference), a white plastic that glows (Delrin), wood,
-  cardboard, paper, foam, painted metal, glossy and dark plastics.
-\end{itemize}
-The script has been tested with a simulated camera and relay board only; it needs a first run on the rig. From these
-frames the three RLSS-RS parts can be fitted for real, with last week's formulas and the checks (two red lasers agree,
-two poses agree, does not follow the look).
-
-\paragraph{Open questions for Dr. Zhang.} Which camera is the one with the adjustable focal length, and is it
-connected to the scanner PC? I have finals now and will try to stop by the lab between or after them. If the capture
-should happen sooner, Torres or Finn can run the script; it is three commands.
-
-\section{Machine-learning plan}
+On the real photos the same analysis and the same classifier give (Figure~\ref{fig:real}):
 \begin{center}
-\begin{tabular}{lll}
+\begin{tabular}{lccc}
 \toprule
-Data we have & Readout & Purpose\\
+ & real photos & labels shuffled & simulated twin (median)\\
 \midrule
-now: 31 objects & ridge / logistic, boosted trees & done above; the test is leave one object out\\
-pilot: 10 to 12 objects, good frames & ridge on ring features & does the physics separate the materials at all\\
-100 to 2,000 spots & boosted trees, plus a small CNN baseline & accuracy; which features matter\\
-more than 3,000 spots & radial sequence model (Mamba) & only if it beats the simple readouts\\
-synthetic frames (our simulator) & any of the above & pre-training and checks before real data\\
+first red laser & <<e06_r1>> & <<e06_s1>> & <<twin0_r1>>\\
+second red laser & <<e06_r2>> & <<e06_s2>> & <<twin0_r2>>\\
+three lasers together & <<e06_all>> & <<e06_s3>> & --\\
 \bottomrule
 \end{tabular}
 \end{center}
+The real photos are at chance. Fewer than 1\% of the twin's draws come out as low as the real photos did. This is the
+same answer as on 20 November with the earlier features, so the choice of features was not the problem.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{e06_fig1_real_against_twin.png}
+\caption{Blue: the real photos. Grey: the same test with shuffled labels. Orange: what simulated sets of the same size
+and shape give.}\label{fig:real}
+\end{figure}
+
+\section{Result 2: how the real photos differ from the simulated ones}
+I measured the real photos without using any labels. Four things differ from what the simulation assumed.
+\begin{enumerate}
+\item \textbf{The room light was on.} With the lasers off, the spot's surroundings already fill about half of the
+  camera's range (median <<room1>> and <<room2>> of the level where a pixel saturates). The laser light is then a
+  small difference of two bright photos. In the outermost ring it is only <<snr1>> to <<snr2>> times the pixel noise,
+  so the ``speckle'' measured there is camera noise.
+\item \textbf{The spot is small.} The beam radius is about <<w1>> pixels for the first red laser and at most <<w2>> for
+  the second. On 20 November I had estimated <<w1_old>> and <<w2_old>>; that estimate was wrong
+  (Section~\ref{sec:wrong}).
+\item \textbf{One over-long exposure.} The Kinect chooses its own exposure, and the centre of nearly every spot is
+  saturated.
+\item \textbf{A glow.} Between <<fall_from>> and <<fall_to>> beam radii the brightness of a real spot falls about
+  <<fall_real>>-fold. In the simulation it fell <<fall_sim1>>-fold to <<fall_sim2>>-fold. Real spots are surrounded
+  by much more light than any simulated material makes.
+\end{enumerate}
+The first two can be put into the simulation directly. With the real beam size and a dark room the simulation still
+scores <<asm_dark1>> and <<asm_dark2>>; with the room light on it drops to <<asm_room1>> and <<asm_room2>>. So the
+room light is the largest single factor I found.
+
+\section{Result 3: the real photos guide the simulation}\label{sec:fit}
+To make simulated photos that look like ours, I gave the simulated camera the four things above and fitted its
+settings to the real photos. For one object the simulated photo is
+\[
+I_\text{on} \;=\; \text{camera}\Big[\; (1-g)\,L \;+\; g\,(L * h) \;+\; A \;\Big], \qquad
+L = e \cdot b \cdot S, \qquad h(r) \propto \big(1 + r^2/r_0^2\big)^{-p/2},
+\]
+where $S$ is the simulated speckle image of the object, $b$ its brightness, $e$ the exposure, $A$ the room light, and
+the glow takes a share $g$ of the laser light and spreads it with the wide kernel $h$. ``camera'' adds photon noise,
+saturates, rounds to 8 bits and applies JPEG. The eight settings ($g$, $r_0$, $p$, the noise level, and an exposure
+range for each red laser) are chosen so that the simulated spots match the real ones in numbers that need no labels:
+for every ring, how often it can be measured and the quartiles of its brightness and speckle; and how far out the
+centre is saturated. Half of the simulated objects are used for the fit and the other half for checking.
+
+\paragraph{What the fit found.} A strong glow: $g = <<g_pct>>\%$ of the laser light, spread almost evenly over the
+window. A noisy sensor. Very long exposures: <<exp_lo>> to <<exp_hi>> times the exposure the planned capture starts
+with, so that the centre of a spot is up to several hundred times brighter than the camera can record. Without a
+glow the best fit is <<noglow_ratio>> times farther from the real photos.
+
+\paragraph{How close is it?} Ring by ring, the fitted simulation now follows the real photos
+(Figure~\ref{fig:rings}); the mismatch is about a seventh of what it was. But it is not ``almost identical'' yet. I
+trained a classifier to tell simulated spots from real ones: before the fit it succeeds <<auc_before>> of the time,
+after the fit <<auc_after1>> and <<auc_after2>> (0.5 would mean it cannot tell). Figure~\ref{fig:gallery} shows why:
+real spots sit on real scenes with edges, print and shadows; their centres are smaller and often not round; some show
+a star-shaped flare from the lens; and an object that is bright in room light is also bright under the laser, which
+the simulation does not know.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{e07_fig2_rings_real_and_fitted.png}
+\caption{Ring brightness (top) and ring speckle (bottom) for the two red lasers. Blue: real spots. Green: the
+simulation before the fit. Orange: the simulation with the fitted camera.}\label{fig:rings}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{e07_fig1_real_and_simulated_spots.png}
+\caption{Real and simulated spots at the same scale. From left to right the centre is saturated farther out. Rows:
+real, simulated before the fit, simulated with the fitted camera, for each red laser.}\label{fig:gallery}
+\end{figure}
+
+\paragraph{What the fitted simulation predicts for our data.} For a set of 31 objects like ours it predicts
+<<twin_fit>> (chance 0.20). We measured <<e06c_r1>> and <<e06c_r2>>. So once the simulation is made to look like our
+photos, it predicts the failure we saw. Before the fit it promised <<twin0>>.
+
+\section{Result 4: what to change at the scanner}
+In the fitted simulation I changed one thing at a time (Figure~\ref{fig:fix}, right; six classes, chance
+<<chance6>>):
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & first red laser & second red laser\\
+\midrule
+as the scanner takes its photos now & <<c_fit1>> & <<c_fit2>>\\
+room light off & <<c_dark1>> & <<c_dark2>>\\
+three exposures instead of one & <<c_br1>> & <<c_br2>>\\
+room light off and three exposures & <<c_both1>> & <<c_both2>>\\
+\quad \ldots and two frames, no JPEG & <<c_two1>> & <<c_two2>>\\
+\quad \ldots and a less noisy sensor & <<c_quiet1>> & <<c_quiet2>>\\
+\bottomrule
+\end{tabular}
+\end{center}
+The glow itself costs little in the simulation; what costs is one over-long exposure with the room light on. This is
+with the same camera position. Zooming in helps further (note of 22 November: the spot should be at least 40 pixels
+across).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{e07_fig3_tell_apart_and_readout.png}
+\caption{Left: how well a classifier tells simulated spots from real ones (0.5 = cannot tell). Right: the score in
+the fitted simulation when one thing is changed at a time.}\label{fig:fix}
+\end{figure}
+
+\noindent\textbf{So the capture needs:} (1) room lights off, projector off; (2) a camera with manual exposure, three
+exposures per laser so that nothing saturates; (3) two frames per setting and lossless files; (4) one piece of bare
+metal as a reference, which measures the glow that belongs to the lens and the beam; (5) more objects per material:
+even with good photos, 31 objects in our lopsided classes give only about 0.5. The capture script is in the
+repository (\texttt{capture/wave\_pilot\_capture.py}); it takes about 20 minutes for 10 to 12 objects.
+
+\section{What I got wrong before}\label{sec:wrong}
+\begin{itemize}
+\item \textbf{``The reason is the camera, not the method'' (first version of this note).} Too simple. The saturated
+  centre alone costs little in simulation. What costs is the room light together with the single over-long exposure
+  and the small spot.
+\item \textbf{The beam size.} My estimate of 20 November (<<w1_old>> and <<w2_old>> pixels) measured how overexposed the
+  spots are, not the beam. The two spots that are not saturated show a radius of about <<w1>> pixels. The first
+  version's ``saturated out to about three beam widths'' used the wrong size.
+\item \textbf{The Gemini chat's simulation} is still not evidence (its materials are typed-in numbers and its pictures
+  came from an image generator), but its description of RLSS-RS matches what is tested here.
+\end{itemize}
 
 \section{Next}
 \begin{enumerate}
-\item Run the pilot capture as soon as a manual-exposure camera is at the scanner.
-\item Write the analysis for those frames (exposure merge, ring speckle against the metal reference, the fit, the
-  checks) and test it on simulated frames in the same file layout beforehand.
-\item Synthetic training frames from the simulator, with brightness and surface print varied independently of the
-  material.
+\item \textbf{Make the simulated photos more real.} Put the simulated laser light onto our real lasers-off photos, so
+  that the scene, its edges and print, and the object's own brightness come from the photographs. The test stays the
+  same: can a classifier still tell simulated from real?
+\item \textbf{The 20-minute capture} with the room dark and three exposures, as soon as a camera with manual exposure
+  is at the scanner. It also measures the glow of the lens with the bare-metal reference.
+\item \textbf{More objects per material} once the capture works.
 \end{enumerate}
+
+\appendix
+\section*{Words used}
+\begin{description}[leftmargin=1.6em,itemsep=1pt]
+\item[Beam radius] the radius at which the laser beam has fallen to 13.5\% of its peak; rings are measured in this unit.
+\item[Saturated (clipped)] brighter than the camera can record; such pixels are left out.
+\item[Score] accuracy averaged over the material classes (balanced accuracy).
+\item[Chance] the score of guessing: 0.20 for five materials, <<chance6>> for six simulated classes.
+\item[Twin] simulated data sets with the same number of objects per class as our real set.
+\item[RLSS-RS] Ring-Resolved Laser Speckle and Subsurface Scattering Reservoir Sensing.
+\end{description}
+Code, results and the dated lab notebook: \texttt{github.com/greatroboticslab/wavecomputing}
+(\texttt{experiments/e05} to \texttt{e07}, \texttt{EXPERIMENT\_LOG.md} entries (v) to (ae)).
 
 \end{document}
