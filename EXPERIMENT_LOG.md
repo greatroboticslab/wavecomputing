@@ -1270,3 +1270,113 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     `figures_e07.py`); `results/e07/targets.json`, `fit.json`, `check.json`, `readout.json`,
     `what_gives_it_away.json`, `figs/fig1_real_and_simulated_spots`, `figs/fig2_rings_real_and_fitted`,
     `figs/fig3_tell_apart_and_readout`.
+
+- **2026-12-01, 21:34 CST. (af) Plan for E08: simulated laser light on the real lasers-off photographs.** Written before any hybrid
+  frame was rendered (`experiments/e08_hybrid_frames`).
+  - *Why.* Dr. Zhang, 30 November: generate "the scattering almost identical to the real photos". E07's fitted
+    simulation could still be told from the real spots at 0.93 and 0.89 ((ae)). What gave it away: real spots sit on
+    real scenes; the variance inside a ring is 3 and 6 times larger in real spots; an object bright in room light is
+    bright under the laser; real cores are small and sharp and some carry a flare. E08 lets the photographs supply
+    the scene, the camera noise and the object's own brightness, and measures the camera's stray light from the real
+    spots instead of fitting a formula to it.
+  - *Seen before this entry* (looks at the frames without labels, made today to design this).
+    1. The three visible lasers land within about 10 pixels of each other (median distance 10 and 9 pixels), so the
+       frame of another visible laser is no clean background for a spot.
+    2. `laser_ch3.jpg`, the frame of the 940 nm laser that the colour camera should not see, exists for 79 of 80
+       scans. Minus the lasers-off frame, in a window of 40 pixels each way around the red spot: median 0.000 of the
+       clip level (90th percentile over scans +0.011, largest +0.067), pixel spread 0.020. In some scans a faint
+       streak lies 20 to 40 pixels up and left of the red spots (typically under 0.03 of the clip level, about 0.1 in
+       the worst scan), in all three colour planes: infrared light leaking through the camera's filter. Elsewhere
+       the frame is a second lasers-off photograph with its own noise and its own JPEG compression.
+    3. The real red spots in colour: a white core (where red is clipped the green plane is at 228 and 209 of 255 in
+       the median, the blue at 239 and 227) inside a red to pink glow. In the unclipped glow the blue plane rises by
+       0.15 to 0.20 of the red plane and the green plane by about 0. Green clips over about 0.2 of the area in which
+       red clips. Cores are small; some spots are stretched sideways; the most overexposed show a star. On patterned
+       surfaces (a checked fabric, a breadboard) the pattern stays visible inside the glow.
+    4. The 319 frame files checked (three visible lasers and lasers off) are JPEG 4:2:0 with one quantization table,
+       the standard tables at quality 85 (E05 to E07 assumed 90).
+    No hybrid frame, no stack of spots, no real-against-simulated test and no readout was run.
+  - *The hybrid frame.* For a real spot (scan, red laser) and a simulated object of E07's cache (beam radius 3.3
+    pixels for red 1, 5 for red 2):
+    - background: the scan's 940 nm frame, all three colour planes, decoded to linear light;
+    - laser light L added at the real spot's centre ((aa), step A): L = e [(1 - g) I + g (I * h)], with I the
+      simulated speckle image of the object, h a stray-light kernel, g its share, e the exposure;
+    - exposure e: set for each hybrid so that as many red pixels reach the clip level as in the real spot at that
+      place (for a real spot with fewer than 4 clipped pixels: so that the peaks agree). Each of the 240 simulated
+      objects is dealt to one real spot per laser (a fixed random order, real spots taken in turn);
+    - the laser light's own photon noise, Gaussian with variance L / N (N measured, below); all other noise is the
+      photograph's;
+    - clipped at full scale, encoded to 8 bits sRGB, the whole frame compressed with the files' own JPEG tables and
+      4:2:0, decoded again;
+    - analysed like a real spot: `run_e06.spot` on (hybrid frame, the scan's real lasers-off frame), starting from
+      the real spot's position.
+  - *Measured from the real photographs first, without labels.*
+    1. Zero laser power: the 940 nm frame against the lasers-off frame through the same analysis, rings fixed on the
+       real centre; again after one more JPEG compression. A spot is flagged when a ring shows more than 0.02 of the
+       clip level without any laser (the infrared streak, or the exposure drifting between the two frames); results
+       are given with and without flagged spots.
+    2. N: from the variance of (940 nm frame minus lasers-off frame) against brightness, over 8 by 8 blocks farther
+       than 60 pixels from the spots.
+    3. Colour: the slopes of the green and blue planes against the red plane in the unclipped glow; above the red
+       clip level green and blue rise by a second slope, set so that the green and blue clipped areas of the
+       hybrids match the real medians.
+    4. Does the light around a spot follow the surface's pattern? In unclipped pixels between 1.5 and 3.5 beam radii:
+       the slope of (laser light over its ring mean, minus 1) against (room-light brightness over its ring mean,
+       minus 1). The room-light brightness is taken from the 940 nm frame, so that it shares no noise with the laser
+       difference, and the slope is corrected for the noise of that frame. Light on the object gives a slope near 1,
+       stray light inside the lens near 0. Spots whose surface has no pattern above the noise are left out.
+    5. The common spot shape K(x, y): every real spot is a multiple a_s of one shape, D_s = a_s K, fitted by
+       alternating between the amplitudes and the shape on unclipped pixels out to 32 pixels (a pixel counts for a
+       spot where the model expects more than 5 times that spot's noise; the shape is the median over those spots).
+       Weakly exposed spots give the core, strongly exposed ones the far wings, so K covers several decades. Its
+       agreement between two halves of the real objects is the check that one shape is a fair description.
+  - *Four generators, each one step closer to the photographs.*
+    - A0: E07's fitted simulation (simulated scene and noise), scored again with the folds used here.
+    - A1: hybrid frames with E07's laser light as fitted (g = 0.166, r0 = 6.2 pixels, p = 1.26), red plane only.
+    - A2: A1 with the direct light multiplied by the surface pattern, rho = room-light brightness over its median
+      within 3.5 beam radii (limited to 0.25 to 4; 1 where the median is under 0.05 of the clip level), and with
+      the measured colour response.
+    - A3: A2 with E07's formula for h replaced by the measured wings of K: K beyond 2 beam radii in two dimensions,
+      continued inwards at its mean level at 2 beam radii. Its share g is the one number fitted, to the ring
+      summaries of (ad) on the fitting half. Whether the wings are multiplied by the surface pattern too is decided
+      by which variant comes closer to the real slope of measurement 4 on the fitting half.
+    Real objects are split in two halves by name. What is measured or fitted for the hybrids on one half (K, g,
+    colour) comes from the real spots of the other half.
+  - *Tests.*
+    1. Real against generated, as in (ad): boosted trees on ring brightness, ring K^2, clipped radius and room light
+       (28 numbers per spot), area under the curve; five folds that keep a real object's spots and the hybrids
+       sitting on that object together; three seeds. Floor: one half of the real spots against the other.
+    2. A harder table with ten more numbers that E07's rings do not see: ellipticity of the clipped core, 2-fold
+       and 4-fold azimuthal amplitudes between 1.5 and 3.5 beam radii, the slope of measurement 4, the glow between
+       3.5 and 6 beam radii, the green and blue clipped areas over the red one, the green and blue slopes in the
+       glow, the number of pixels of the core's outline. Hybrids only (A1 to A3).
+    3. The single numbers of (ae): variance inside a ring, real over generated; correlation of ring brightness with
+       room light.
+    4. A picture in colour: real spot and hybrid on the same place of the same photograph, chosen by rank.
+    5. Readout on the hybrids of A3 and A1: the 240 simulated objects, ridge on ring profile and ring speckle,
+       leave one simulated scene out, boosted trees, and the twin of 31 objects, against the real 0.075 and 0.233.
+  - *Reading rule.* "Almost identical" in what the rings measure: test 1 at most 0.65 on both lasers for A3 (the
+    floor's ten splits in (ae) reached 0.70 and 0.52). "Closer": at least 0.10 below E07's 0.925 and 0.893. Test 2
+    is the stricter one and is reported next to it.
+  - *Predictions.*
+    1. Zero power: at least 80% of the spots show no ring above 0.02 of the clip level; one more JPEG compression
+       changes no ring by more than 0.005.
+    2. A1 is no closer than E07: at least 0.88 on both lasers. E07's fit had made the sensor noisier than the real
+       one to stand in for structure; with the real noise the simulated rings are too smooth.
+    3. A2 is below A1 by at least 0.03 on both lasers.
+    4. A3: at most 0.80 on both lasers and above 0.65 on at least one. Closer, not almost identical: a single real
+       spot differs from the average spot in shape.
+    5. The stack: the two halves agree within 0.15 in log10 (rms of the ring means from 1 to 6 beam radii); K falls
+       3-fold to 6-fold between 1.5 and 3.4 beam radii ((aa): about 4-fold); beyond 2 beam radii K is not round, a
+       2-fold or 4-fold amplitude of at least 0.10 on one laser or both.
+    6. The light around the spot follows the surface pattern: slope at least 0.3 on both lasers.
+    7. In A3 the variance inside a ring, real over generated, lies between 0.67 and 1.5 (E07: 3 and 6).
+    8. Readout on A3: ridge at most 0.25 on both lasers (E07: 0.31 and 0.25; chance 0.167), the twin's median at
+       most 0.25 (chance 0.20), and both real values inside the twin's 5th to 95th percentile.
+  - *If the stack fails.* If the two halves differ by more than 0.3 in log10, A3 uses E07's formula for h with g, r0
+    and p fitted again on the hybrids.
+  - *What this cannot show.* The exposure of every hybrid is copied from a real spot, so the clipped radius cannot
+    tell the two apart by construction. The materials are still the six made-up classes, and the stray-light
+    kernel is an average over real objects: light that a real material spreads is counted as the camera's. The
+    hybrid has one exposure with the room light on, like the scanner's frames; what a dark room or bracketed
+    exposures would give stays with E07's simulation and with the pilot capture.
