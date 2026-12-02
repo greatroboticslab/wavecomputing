@@ -2,6 +2,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\usepackage[section]{placeins}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
@@ -57,7 +58,7 @@ it is a glow. I draw rings around the centre, in units of the beam radius, and m
 The 13 values of $P_k$ and the 13 values of $K^2_k$ are the input of a linear classifier (ridge). That is all of
 RLSS-RS as we use it: ring-resolved brightness, ring-resolved speckle, linear readout.
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{fig_method.png}
 \caption{The measurement. (a) A real spot of the second red laser with rings at 1, 2 and 3 beam radii. (b) The
@@ -102,7 +103,7 @@ three lasers together & <<e06_all>> & <<e06_s3>> & --\\
 The real photos are at chance. Fewer than 1\% of the twin's draws come out as low as the real photos did. This is the
 same answer as on 20 November with the earlier features, so the choice of features was not the problem.
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.92\textwidth]{e06_fig1_real_against_twin.png}
 \caption{Blue: the real photos. Grey: the same test with shuffled labels. Orange: what simulated sets of the same size
@@ -156,16 +157,16 @@ real spots sit on real scenes with edges, print and shadows; their centres are s
 a star-shaped flare from the lens; and an object that is bright in room light is also bright under the laser, which
 the simulation does not know.
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{e07_fig2_rings_real_and_fitted.png}
+\includegraphics[width=0.78\textwidth]{e07_fig2_rings_real_and_fitted.png}
 \caption{Ring brightness (top) and ring speckle (bottom) for the two red lasers. Blue: real spots. Green: the
 simulation before the fit. Orange: the simulation with the fitted camera.}\label{fig:rings}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{e07_fig1_real_and_simulated_spots.png}
+\includegraphics[width=0.78\textwidth]{e07_fig1_real_and_simulated_spots.png}
 \caption{Real and simulated spots at the same scale. From left to right the centre is saturated farther out. Rows:
 real, simulated before the fit, simulated with the fitted camera, for each red laser.}\label{fig:gallery}
 \end{figure}
@@ -195,7 +196,7 @@ The glow itself costs little in the simulation; what costs is one over-long expo
 with the same camera position. Zooming in helps further (note of 22 November: the spot should be at least 40 pixels
 across).
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{e07_fig3_tell_apart_and_readout.png}
 \caption{Left: how well a classifier tells simulated spots from real ones (0.5 = cannot tell). Right: the score in
@@ -240,7 +241,8 @@ repository (\texttt{capture/wave\_pilot\_capture.py}); it takes about 20 minutes
 \item[Twin] simulated data sets with the same number of objects per class as our real set.
 \item[RLSS-RS] Ring-Resolved Laser Speckle and Subsurface Scattering Reservoir Sensing.
 \end{description}
-Code, results and the dated lab notebook: \texttt{github.com/greatroboticslab/wavecomputing}
-(\texttt{experiments/e05} to \texttt{e07}, \texttt{EXPERIMENT\_LOG.md} entries (v) to (ae)).
+\medskip\noindent Code, results and the dated lab notebook:\par
+\noindent\url{https://github.com/greatroboticslab/wavecomputing}\par
+\noindent\texttt{experiments/e05} to \texttt{e07}; \texttt{EXPERIMENT\_LOG.md}, entries (v) to (ae).
 
 \end{document}
