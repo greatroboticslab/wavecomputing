@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[section]{placeins}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\graphicspath{{weekly_note_figs/}}
+
+\title{Weekly note, 6 December 2026\\[2pt]
+\large Wave computing: simulated laser light on our real photos}
+\author{William Starks}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\emph{Written on 1 December; the week is not over and I will add to this note. It continues the note of 29
+November, whose first ``next step'' was to put the simulated laser light onto our real lasers-off photos.}
+
+\section*{In short}
+\begin{enumerate}
+\item \textbf{The goal} (Dr.\ Zhang, 30 November): simulated scattering photos that are almost identical to the real
+  ones. Last week's simulation, fitted to the real photos, could still be told from them by a program
+  0.89 and 0.86 of the time for the two red lasers (1 = always, 0.5 = cannot tell).
+\item \textbf{This week the real photos supply the scene.} I add the simulated laser light to a real photo of the
+  same scene taken without visible laser light, at the place of a real spot and with the exposure of that real spot.
+  I call the result a hybrid photo (Figure~\ref{fig:gallery}).
+\item \textbf{Closer, not almost identical.} The program now tells hybrid spots from real ones 0.78 and
+  0.75 of the time. On bright surfaces I cannot tell them apart by eye; on dark objects I can.
+\item \textbf{Two things measured from the real photos on the way.} (a) The average shape of our real laser spot,
+  over several decades of brightness. (b) The glow around the real spots does not follow the pattern of the surface
+  under it. It behaves like stray light made inside the camera, which is the same for every material.
+\item \textbf{That would explain last week's result.} If the glow is the camera's, our rings from 1.5 beam radii
+  outwards hold mostly stray light, not light that went through the material. And when the simulated materials are
+  put on real scenes, the simulation predicts chance for a data set like ours (0.21 and 0.19, chance 0.20),
+  which is what we measured.
+\item \textbf{For the capture:} a piece of bare metal in every session. It measures the camera's stray light, which
+  can then be taken out.
+\end{enumerate}
+
+\section{The idea: a hybrid photo}
+Every scan of the scanner has four laser photos and one photo with the lasers off. One of the four is taken with the
+940\,nm laser on, and the colour camera barely sees that laser (in some scans it leaves a faint streak beside the
+spot). So this photo is a second lasers-off photo of the same scene, with its own camera noise and its own JPEG
+compression. I use it as the ground on which the simulated laser light is laid:
+\[
+H \;=\; \text{JPEG}\Big[\, B \;+\; c(L) \,\Big], \qquad
+L \;=\; e\,\Big[\,(1-g)\,\rho\,S \;+\; g\,\big((\rho\,S) * h\big)\Big].
+\]
+\begin{itemize}
+\item $B$ is the 940\,nm photo in linear light, all three colour channels.
+\item $S$ is the simulated speckle image of one simulated object (the wave simulation of 22 November; six made-up
+  material classes, 240 objects).
+\item $\rho$ is the surface's own pattern under the spot, taken from the lasers-off photo: its brightness in room
+  light divided by its median around the spot. A dark stripe returns less laser light than a white one.
+\item $h$ is the camera's stray-light kernel and $g$ the share of the light it spreads. Last week $h$ was a formula
+  with fitted numbers. This week it is measured from the real spots (Section~\ref{sec:stack}).
+\item $e$ is the exposure. It is set for every hybrid so that, after JPEG, as many pixels are saturated as in the
+  real spot at that place. The exposures copied this way range from 6 to 2,900 times the exposure the
+  planned capture starts with (the brightest spot's peak at a tenth of the camera's range).
+\item $c(\cdot)$ is the camera's colour response to the red laser, measured from the real spots: the blue channel
+  rises by about 0.2 of the red one in the glow, the green one hardly at all, and where red saturates all
+  three rise, which makes the white core.
+\end{itemize}
+The hybrid photo is then analysed exactly like a real one: the real lasers-off photo is subtracted, rings are drawn,
+ring brightness and ring speckle are measured.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.78\textwidth]{e08_fig1_real_and_hybrid_spots.png}
+\caption{Real spots (first row of each block) and hybrid spots at the same place of the same photo (second row),
+chosen by rank of exposure, not by eye. Third row: last week's simulated light on the same photo. Fourth row: the
+lasers-off photo.}\label{fig:gallery}
+\end{figure}
+
+\section{How close is it?}
+\paragraph{The test.} A classifier (boosted trees) gets the ring numbers of real spots and of generated spots, 28
+numbers per spot, and has to say which is which. Its score is 1 if every generated spot gives itself away and 0.5 if
+it cannot tell. A real object's spots and the hybrids that sit on that object are always kept together, so the
+classifier cannot learn the scene. Two halves of the real spots against each other give 0.52 and 0.44.
+
+\paragraph{Four generators, each one step closer to the photos} (Figure~\ref{fig:tell}):
+\begin{center}
+\begin{tabular}{llcc}
+\toprule
+generator & what it takes from the real photos & red 1 & red 2\\
+\midrule
+last week (E07) & ring statistics only & 0.89 & 0.86\\
+A1 & the scene, the camera noise and the exposure & 0.84 & 0.76\\
+A2 & also the surface's pattern and the colour response & 0.76 & 0.73\\
+A3 & also the stray light, measured from the real spots & 0.78 & 0.75\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two steps helped: the real photo with its own noise and the copied exposure, then the surface's pattern
+with the colour response. The third, the measured stray light, did not lower the score further, although it brought
+the ring brightness to where it can hardly be told from the real one (0.56 and 0.65 when the classifier gets
+the ring brightness alone).
+
+\paragraph{A harder test.} With ten more numbers per spot that the rings do not see (the shape of the core, how round
+the glow is, its colour, whether it follows the surface's pattern) the hybrids of A3 are told from real spots
+0.95 and 0.92 of the time. So they are not almost identical.
+
+\paragraph{What still gives a hybrid away.}
+\begin{itemize}
+\item Real spots are rougher: the variance inside a ring is 2.4 and 3.9 times larger than in the hybrids.
+\item A single real spot differs from the average real spot by about a factor of 2 in brightness at a given place.
+  Its core is not round. The simulated objects are flat and lit head-on; real ones are tilted, curved and glossy.
+\item Colour: on dark objects the real core is white inside a deep red glow, and the hybrid's is pink.
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{e08_fig3_real_against_generated.png}
+\caption{How well a classifier tells generated spots from real ones. Bars: from the ring measurements. Diamonds:
+with ten more numbers about shape, colour and surface pattern. Grey band: what two halves of the real spots give.}
+\label{fig:tell}
+\end{figure}
+
+\section{The average real spot, and where its glow comes from}\label{sec:stack}
+\paragraph{Stacking.} Every real spot was taken at a different exposure. Weakly exposed spots show the core; strongly
+exposed spots have a saturated core but show the far glow well. If all spots have one shape $K$ and differ only by
+an amplitude,
+\[
+D_s(x, y) \;=\; a_s\, K(x, y),
+\]
+then $K$ and the amplitudes $a_s$ can be solved for together from the unsaturated pixels of all spots, by alternating
+between the two. I did this for the 79 real spots of each red laser. Two halves of the real objects give the
+same $K$ within 0.07 and 0.05 (in $\log_{10}$, from 1 to 6 beam radii).
+
+\paragraph{What it shows} (Figure~\ref{fig:shape}, a to d). Between 1.5 and 3.4 beam radii the average real spot
+falls 4.8-fold (red 1) and 3.1-fold (red 2). The simulated materials, before any camera, fall
+8-fold to 150-fold there. The spot of the first red laser is stretched sideways.
+
+\paragraph{Is the glow on the object or made in the camera?} If the glow were laser light lying on the object, it
+would be dimmer where the surface is dark and brighter where it is light. Stray light inside the lens lands on the
+sensor whatever the surface looks like there. So I ask how much the laser light follows the surface's pattern: in
+rings around the spot,
+\[
+\frac{D}{\langle D\rangle_\text{ring}} - 1 \;=\; m\,\Big(\frac{A}{\langle A\rangle_\text{ring}} - 1\Big),
+\]
+where $A$ is the room-light brightness of the surface (from the 940\,nm photo). JPEG and noise pull $m$ below 1 even
+for light that lies on the object, so I measured $m$ the same way on hybrids of both kinds
+(Figure~\ref{fig:shape}, e and f):
+\begin{center}
+\begin{tabular}{llccc}
+\toprule
+ & distance (beam radii) & real spots [95\% interval] & hybrids: glow made & hybrids: glow\\
+ & & & in the lens & on the object\\
+\midrule
+red 1 & 1.5 to 3.5 & $0.11$ [$0.03$, $0.30$] & $0.22$ & $0.57$\\
+ & 3.5 to 6 & $0.08$ [$-0.09$, $0.42$] & $0.29$ & $0.69$\\
+ & 6 to 9 & $0.33$ [$0.18$, $0.56$] & $0.38$ & $0.69$\\
+red 2 & 1.5 to 3.5 & $-0.06$ [$-0.18$, $0.12$] & $0.11$ & $0.33$\\
+ & 3.5 to 6 & $0.10$ [$-0.07$, $0.22$] & $0.10$ & $0.39$\\
+ & 6 to 9 & $0.21$ [$-0.07$, $0.38$] & $0.17$ & $0.56$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At every distance the real spots give what hybrids with a glow made in the lens give, and the value of a glow on
+the object lies outside the real interval. So, as far as this test can see, the glow around our spots is stray light
+made in the camera. One limit: light that travels inside a material under its surface would not follow the
+room-light pattern either.
+
+\paragraph{Why this matters.} Stray light is one kernel for every material, scaled by the power of the spot. If the
+rings from 1.5 beam radii outwards hold mostly stray light, their brightness tells how strongly the spot was exposed
+and not what the object is made of. That fits last week's result: no material signal in the rings of our photos.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{e08_fig2_measured_spot_shape.png}
+\caption{(a, b) The average real spot against distance (blue; thin lines: the two halves of the objects) and the
+range of the simulated materials before any camera (orange). (c, d) The average spot in two dimensions; circles at 2
+and 4 beam radii. (e, f) How much the laser light follows the surface's pattern: real spots with their interval,
+and hybrids of both kinds.}\label{fig:shape}
+\end{figure}
+
+\section{Simulated materials on real scenes}
+Each of the 240 simulated objects now sits on a real photo. The same linear classifier as before has to name its
+material class. On all 240 objects it scores 0.24 and 0.30 (chance 0.17). For data sets of the size
+and shape of ours (31 objects in classes of 16, 8, 3, 2 and 2) it scores 0.21 and 0.19 in the median
+(chance 0.20). Our real photos gave 0.07 and 0.23, inside the range of those simulated sets
+(Figure~\ref{fig:readout}). So once the simulation carries real scenes, it predicts what we measured.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{e08_fig4_readout_on_hybrids.png}
+\caption{Scores of simulated data sets shaped like ours (median, quartiles, 5th to 95th percentile), for last week's
+simulation and two of this week's generators. Blue line: our real photos.}\label{fig:readout}
+\end{figure}
+
+\section{What this means for the capture}
+\begin{enumerate}
+\item \textbf{A piece of bare metal in every session,} at the same zoom and focus as the objects. Bare metal reflects
+  at its surface only, so its spot is the beam plus the camera's stray light and nothing else. With exposures that
+  do not saturate its core, that stray light can be measured and subtracted from every other spot.
+\item \textbf{Room light off and three exposures per laser,} as in last week's note. Unchanged.
+\item \textbf{A clean lens, shaded from the room.} Stray light is made in the lens.
+\end{enumerate}
+
+\section{What I got wrong this week}
+I wrote down eight predictions before the experiment. Two held, two held in part, four missed.
+\begin{itemize}
+\item I expected the glow to follow the surface's pattern (to lie on the object). It does not.
+\item I expected last week's simulated light on a real photo (A1) to be no closer to the real spots than last week's
+  simulation. It was closer.
+\item I expected the hybrids to be as rough as the real spots. They are still 2.4 and 3.9 times too smooth.
+\item The stacking rule I had planned left the fainter laser with too few pixels; I had to change it. The change and
+  what I had seen before it are in the notebook.
+\end{itemize}
+
+\section{Next}
+\begin{enumerate}
+\item \textbf{Make single simulated spots differ the way real ones do:} tilted and curved surfaces, gloss, and a
+  colour response that varies from spot to spot. The test stays the same.
+\item \textbf{The 20-minute capture,} with the room dark, three exposures and the bare-metal reference, as soon as a
+  camera with manual exposure is at the scanner.
+\item \textbf{More objects per material} once the capture works.
+\end{enumerate}
+
+\appendix
+\section*{Words used}
+\begin{description}[leftmargin=1.6em,itemsep=1pt]
+\item[Hybrid photo] a real photo of a scene without visible laser light, with simulated laser light added to it.
+\item[Beam radius] the radius at which the laser beam has fallen to 13.5\% of its peak; about 3.3 pixels (red 1) and
+  5 pixels (red 2) in our photos.
+\item[Saturated] brighter than the camera can record.
+\item[Stray light] light that the lens and the sensor spread around a bright point; it does not come from the place
+  on the object where it appears.
+\item[Glow] the light around the saturated centre of a spot.
+\end{description}
+\medskip\noindent Code, results and the dated lab notebook:\par
+\noindent\url{https://github.com/greatroboticslab/wavecomputing}\par
+\noindent\texttt{experiments/e08\_hybrid\_frames}; \texttt{EXPERIMENT\_LOG.md}, entries (af) and (ag).
+
+\end{document}
