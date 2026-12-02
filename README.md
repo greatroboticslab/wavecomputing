@@ -99,3 +99,13 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   failure of the real frames (0.27 predicted for a set like ours; real 0.08 and 0.23), and in it the cure is how the
   frames are taken: room light off and bracketed exposures raise 0.25 to 0.31 to 0.56 to 0.66 at the scanner's own
   zoom. Next: simulated laser light on the real lasers-off frames.
+- 2026-12-01: E08, simulated laser light on the real lasers-off photographs (entries (af), (ag);
+  [experiments/e08_hybrid_frames](experiments/e08_hybrid_frames)). Each scan's 940 nm frame is a second lasers-off
+  photograph with its own noise; the simulated light is added to it at the place and with the exposure of a real
+  spot. A classifier tells these hybrids from real spots at 0.78 and 0.75 by the ring measurements (E07's simulation:
+  0.89 and 0.86 with the same folds; 0.5 is "cannot tell"), and at 0.95 and 0.92 once shape and colour are included:
+  closer, not almost identical. Measured on the way, without labels: the average real spot, stacked from 79 spots per
+  laser, falls only 3-fold to 5-fold where the simulated materials fall 8-fold to 150-fold; and the glow around the
+  real spots does not follow the surface's pattern, so it behaves like stray light made in the camera, the same
+  kernel for every material. With real scenes under the simulated materials a set like ours is predicted at chance
+  (0.21 and 0.19 against 0.20).

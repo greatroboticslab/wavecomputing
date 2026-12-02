@@ -1380,3 +1380,150 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     kernel is an average over real objects: light that a real material spreads is counted as the camera's. The
     hybrid has one exposure with the room light on, like the scanner's frames; what a dark room or bracketed
     exposures would give stays with E07's simulation and with the pilot capture.
+
+- **2026-12-01, 22:17 CST. (ag) E08 results: simulated laser light on the real photographs is closer to the real spots than E07's
+  simulation (0.78 and 0.75 where E07 had 0.89 and 0.86), not almost identical. The glow around the real spots does
+  not follow the surface's pattern: it behaves like stray light made in the camera. With real scenes under the
+  simulated materials a set like ours is predicted at chance.** As planned in (af) (`results/e08`), with the
+  deviations listed below.
+  - *Data.* 158 real spots (79 scans with a 940 nm frame, 35 objects, two red lasers), cut out of the laser's own
+    frame, the 940 nm frame and the lasers-off frame on the files' JPEG block grid (`hybrid.py pack`). Objects split
+    by name: 41 and 38 spots per laser.
+  - *Measured from the real photographs, without labels* (`measurements.json`).
+    1. Zero laser power (940 nm frame against lasers-off frame through the analysis). A ring above 0.02 of the clip
+       level in 9 of 79 spots (red 1) and 17 of 79 (red 2). Median ring brightness with no laser 0.000 to 0.005,
+       where the real spots show 0.07 to 0.19 (red 1) and 0.21 to 0.48 (red 2). One more JPEG compression changes a
+       ring by 0.0000 in the median and by at most 0.006 and 0.009.
+    2. Photon number: not measurable. Over 416,548 flat blocks the spread of the difference of the two lasers-off
+       photographs does not rise with brightness (0.0146 of the clip level at 0.52 of full scale, 0.0139 at 0.69).
+       No noise was added for the laser light itself.
+    3. Colour of the red spots. In the unclipped glow the green plane follows the red one with slope +0.02 (red 1)
+       and -0.03 (red 2), the blue plane with +0.21 and +0.16. Green clips over 0.22 and 0.16 of the area in which
+       red clips, blue over 0.46 and 0.27. Second slopes (above the red clip level) that reproduce these areas after
+       JPEG: green 0.35 and 0.13 (red 1, the two halves), 0.10 and 0.14 (red 2); blue 1.11 and 0.54, 0.25 and 0.30.
+    4. Does the light 1.5 to 3.5 beam radii from the centre follow the surface's pattern? Pooled slope over the 45
+       spots per laser whose surface has a pattern above the noise: +0.10 (red 1) and -0.06 (red 2). What the same
+       estimator returns for hybrids is in the fit of A3 below: it is far from 1 even when the glow is put on the
+       object, so the real values have to be read against those.
+    5. The common spot shape K (stack of 79 spots per laser). The two halves of the objects agree within 0.071 and
+       0.055 in log10 from 1 to 6 beam radii. K falls 4.8-fold (red 1) and 3.1-fold (red 2) between 1.5 and 3.4
+       beam radii; the simulated materials before any camera fall 8-fold to 150-fold there. Red 1's average spot is
+       stretched sideways (2-fold amplitude 0.23, 4-fold 0.19, 6-fold 0.11 beyond 2 beam radii); red 2's is round
+       (0.01, 0.05, 0.02). One shape with one amplitude per spot leaves 0.32 and 0.27 rms in log10 over the pixels
+       the model calls brighter than 5 noise levels (R^2 of the log brightness 0.73 and 0.77): a single spot
+       differs from the average by about a factor of 2. The centre of K rests on 2 unclipped spots per laser.
+  - *The generators* (`make.json`). Exposures copied from the real spots: 6 to 2,600 times over for red 1 (quartiles
+    41, 82, 396) and 9 to 2,900 for red 2 (44, 408, 1,333) in A1; clipped radius of hybrid minus real 0.00 in the
+    median (quartiles -0.02 and +0.02 beam radii).
+    - A3's stray-light share g, fitted on the other half: 0.42 and 0.24 (red 1), 0.46 and 0.58 (red 2); E07's
+      formula had 0.17.
+    - Glow in the lens or on the object? Slope of measurement 4 on the fitting halves, hybrids with the stray light
+      made in the lens against hybrids with it on the object: 0.19 against 0.68 and 0.12 against 0.31 (red 1), 0.07
+      against 0.23 and 0.07 against 0.20 (red 2). The real spots of those halves: 0.07 and 0.15, -0.13 and 0.05.
+      In all four cases the lens variant is the closer one, and A3 uses it.
+    - Distance to the real ring summaries (the loss of (ad), all real spots; lower is closer): A1 0.100 and 0.297,
+      A2 0.100 and 0.257, A3 0.035 and 0.085. In A3 the ring brightness accounts for 0.016 and 0.025 of it.
+  - *Test 1: real against generated, ring measurements* (`tell_apart.json`; area under the curve, 1.0 = every spot
+    gives itself away, 0.5 = cannot tell; red 1 and red 2).
+    - E07's fitted simulation with the folds used here: 0.891 and 0.859 ((ae), other folds: 0.925 and 0.893)
+    - A1, E07's light on the real photograph: 0.835 and 0.756
+    - A2, with the surface pattern and the colour response: 0.758 and 0.729
+    - A3, with the measured stray light: 0.779 and 0.749
+    - floor, two halves of the real objects: 0.52 (0.39 to 0.62 over ten splits) and 0.44 (0.18 to 0.68)
+    - without the spots flagged at zero power: A1 0.824 and 0.763, A2 0.734 and 0.732, A3 0.781 and 0.748
+    - A3, parts of the table alone: ring brightness 0.56 and 0.65, ring K^2 0.67 and 0.75
+  - *Test 2: with the ten more numbers.* A1 0.997 and 0.992 (a red disc without a white core), A2 0.957 and 0.915,
+    A3 0.949 and 0.917; floor 0.50 and 0.47. Alone, in A3: the green and blue slopes of the glow 0.78 and 0.77 (red
+    1), the green clipped area 0.78 (red 2), the 2-fold and 4-fold amplitudes 0.67 to 0.74, the core's outline and
+    ellipticity 0.55 to 0.66, the far glow 0.54 and 0.71, the pattern slope 0.48 and 0.59.
+  - *Test 3: single numbers.* Variance inside a ring, real over generated: A1 2.3 and 4.5 (median over rings), A2 2.1
+    and 3.6, A3 2.4 and 3.9; by ring 1.8 to 3.4 (red 1) and 2.0 to 8.7 (red 2), largest in the inner rings.
+    Correlation of ring brightness with room light: real +0.54 and +0.34, A3 +0.51 and +0.41 (E07: -0.25 and
+    -0.29).
+  - *Test 4* (`figs/fig1`): real spot and hybrid at the same place of the same photograph, by rank of clipped radius.
+    On bright surfaces the two are hard to tell by eye. On dark objects the real core is white inside a deep red
+    glow and the hybrid's is pink; weakly exposed hybrids show the simulated speckle grain, real ones do not; real
+    cores are crisper and not round.
+  - *Test 5: readout on the hybrids* (`readout.json`; the 240 simulated objects on real photographs, leave one
+    simulated scene out, chance 0.167; then the twin of 31 objects, median and 5th to 95th percentile, chance 0.20).
+    - A3: ridge 0.242 [0.19, 0.29] and 0.304 [0.25, 0.36], boosted trees 0.192 and 0.238; twin 0.215 (0.062 to
+      0.413) and 0.190 (0.075 to 0.412). The real 0.075 has 9% of the twin's draws at or below it, the real 0.233
+      has 60%.
+    - A1: ridge 0.304 and 0.296, trees 0.304 and 0.267; twin 0.273 and 0.237. A2: ridge 0.312 and 0.258; twin 0.248
+      and 0.237. E07's fitted simulation: ridge 0.312 and 0.250; twin 0.275 and 0.271.
+  - *Added after the planned results, not in (af)* (`pattern_by_distance.py`, `pattern_by_distance.json`).
+    - The slope of measurement 4 farther out, with an interval from resampling the real objects, and both kinds of
+      hybrid at their fitted shares (all 240 per laser). Real | glow made in the lens | glow on the object.
+      Red 1: 1.5 to 3.5 beam radii +0.11 [0.03, 0.30] | 0.22 | 0.57; 3.5 to 6: +0.08 [-0.09, 0.42] | 0.29 | 0.69; 6
+      to 9: +0.33 [0.18, 0.56] | 0.38 | 0.69. Red 2: -0.06 [-0.18, 0.12] | 0.11 | 0.33; +0.10 [-0.07, 0.22] | 0.10 |
+      0.39; +0.21 [-0.07, 0.38] | 0.17 | 0.56. In all six cases the real interval excludes the value of a glow on
+      the object and holds the value of a glow made in the lens (in one of them at its edge).
+    - The glow (brightness at 2.5 to 3.5 beam radii over that at 1.5 to 2) rises with the room-light brightness of
+      the place: rank correlation +0.71 (60 red-1 spots) and +0.81 (53 red-2 spots); medians 0.31 on the darker
+      half of the scenes and 0.50 on the brighter (red 1), 0.36 and 0.73 (red 2). It also rises with the clipped
+      radius (+0.88 and +0.80), and exposure and scene brightness go together, so this does not separate the two.
+      The hybrids of A3 show +0.40 and +0.51: part of the real dependence is not in them.
+  - *Predictions of (af).*
+    1. Missed. Unflagged at zero power: 89% (red 1) and 78% (red 2), where I had predicted at least 80%. One more
+       JPEG compression changes a ring by up to 0.006 and 0.009 (predicted at most 0.005); the median change is 0.
+    2. Missed. A1 is closer than E07's simulation, 0.835 and 0.756, where I had predicted at least 0.88: the real
+       photograph, its noise and the copied exposure help by themselves.
+    3. Held for red 1 (0.077 below A1), missed for red 2 by 0.003 (0.027 below, predicted at least 0.03).
+    4. Held: A3 at most 0.80 on both lasers and above 0.65.
+    5. Held with the stacking rule changed (below): halves within 0.07 and 0.06; K falls 4.8-fold and 3.1-fold; red
+       1 is not round. With the rule as planned the stack of red 1 did not work.
+    6. Missed, in the opposite direction: the slopes are +0.10 and -0.06, where I had predicted at least 0.3.
+    7. Missed: the variance inside a ring is still 2.4 and 3.9 times larger in the real spots (predicted 0.67 to
+       1.5).
+    8. Held in two of three parts: the twin's medians are 0.215 and 0.190 (at most 0.25), both real values lie inside
+       the twin's range; the ridge readout of red 2 is 0.304 (predicted at most 0.25; red 1: 0.242).
+  - *Reading.*
+    - By the rule of (af): closer, not almost identical. A3 is 0.11 below E07's simulation with the same folds on
+      both lasers (0.146 and 0.144 below the values of (ae)); it is above 0.65 on both.
+    - What each step bought. The real photograph with its own noise and the copied exposure: 0.89 to 0.84 and 0.86
+      to 0.76. The surface pattern and the colour response: to 0.76 and 0.73. The measured stray light: nothing on
+      the test (0.78 and 0.75), although it brought the ring brightness to where it can hardly be told from the
+      real one (0.56 and 0.65 alone) and cut the distance to the real ring summaries to a third.
+    - What still gives a hybrid away. The rings: the variance inside a ring, 2 to 9 times larger in the real spots.
+      Beyond the rings: the colour of the glow, which the model gives one slope and the real spots a spread, and the
+      shape. A real spot differs from the average spot by a factor of 2; its core is not round; on dark objects it
+      is white where the hybrid's is pink. The simulated objects are flat and lit head-on; real ones are tilted,
+      curved and glossy.
+    - The glow is made in the camera, as far as this test can see. Between 1.5 and 9 beam radii the laser light
+      does not follow the surface's pattern; hybrids with the stray light made in the lens return what the real
+      spots return, hybrids with the glow on the object return two to four times more. (E07 could not tell the
+      lens from the object.) A limit: light that travels inside a material under its surface, or a relief lit from
+      another side by the room light, would not follow the room-light pattern either.
+    - If that is right, it explains E06. From 1.5 beam radii on the rings hold mostly stray light of the saturated
+      core. Stray light is the same kernel for every material, scaled by the spot's power, so the ring profile
+      carries the exposure and not the material. A piece of bare metal measures that kernel (the pilot's
+      reference), and with exposures that do not saturate the core it can be subtracted.
+    - With real scenes under the simulated materials, a set like ours is predicted at chance: twin medians 0.215
+      and 0.190 against a chance of 0.20, and the real 0.075 and 0.233 inside the range. With all 240 simulated
+      objects the readout is 0.24 and 0.30 against a chance of 0.167.
+  - *What this does not show.* As in (af): the exposure is copied, the materials are made up, one exposure with the
+    room light on. In addition: the colour model is crude (on a yellow surface, where red is near its ceiling
+    already, it turns too much of the spot white); the centre of K rests on two spots per laser; and A3 treats all
+    of the average glow as the camera's, which the pattern test supports and a bare-metal reference would settle.
+  - *Deviations.*
+    - The stacking rule. As planned (a pixel counts where the model expects more than 5 noise levels) red 1 kept a
+      handful of pixels per spot and its amplitudes collapsed (median 0.004 of the clip level at 2 beam radii; one
+      shape left 1.35 rms in log10). Changed to 1 noise level; the pixel is still chosen by the model's value, not
+      by its own. Seen before the change: the stack's summary numbers and its diagnostics; no hybrid existed yet.
+    - No photon noise for the laser light (measurement 2).
+    - The exposure is matched after JPEG (within 3% or one clipped pixel). A first rendering of 20 hybrids, looked
+      at as pictures and clipped counts with guessed colour slopes, had matched before JPEG and lost up to 12
+      clipped pixels in small spots. The same rendering showed the square edge of the simulated field in strongly
+      exposed hybrids; the field is now continued beyond its 4 beam radii with the power law of its outer profile.
+      Both changes were made before any test or readout.
+    - The surface pattern is taken from the lasers-off frame smoothed over 0.7 pixels. For hybrids the pattern slope
+      uses the 940 nm frame and the lasers-off frame as regressors and averages the two, because each shares noise
+      with the hybrid's difference image, with opposite signs. The tenth number of test 2 is the core's outline
+      over the circumference of a disc of the same area. The second colour slopes were set for green, then blue.
+      E07's simulated spots have no real object; each was dealt to one at random for the folds.
+    - Two runs of the rendering step were stopped for speed (the workers were sent the data with every batch); the
+      only output seen from them was the colour slopes of red 1, identical to the final ones.
+  - *Code and files.* `experiments/e08_hybrid_frames` (`hybrid.py`, `pattern_by_distance.py`, `figures_e08.py`);
+    `results/e08/measurements.json`, `make.json`, `tell_apart.json`, `readout.json`, `pattern_by_distance.json`,
+    `figs/fig1_real_and_hybrid_spots`, `fig2_measured_spot_shape`, `fig3_real_against_generated`,
+    `fig4_readout_on_hybrids`.

@@ -16,6 +16,12 @@ light) and whether the materials come out in a sensible order. Two things in the
 look: the room lights off, and the bare-metal reference, which measures the glow that belongs to the camera and the
 beam so that it can be taken out.
 
+What E08 added (lab notebook (ag)). In the existing frames the glow around the spots does not follow the surface's
+pattern: it behaves like stray light made in the camera, the same for every material. From 1.5 beam radii outwards it
+is most of what the rings hold. So the bare-metal reference is not optional: take it in every session, at the same
+zoom and focus as the objects, and keep the lens clean and shaded from the room. With the three exposures the core of
+the metal spot is not saturated, and its glow can be subtracted from every other spot.
+
 [`wave_pilot_capture.py`](wave_pilot_capture.py) takes the frames. It has been tested with a simulated camera and relay
 board only, not yet on the rig.
 

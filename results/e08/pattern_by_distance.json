@@ -1,0 +1,182 @@
+{
+ "bands_w": [
+  [
+   1.5,
+   3.5
+  ],
+  [
+   3.5,
+   6.0
+  ],
+  [
+   6.0,
+   9.0
+  ]
+ ],
+ "lasers": {
+  "ch1": {
+   "real": {
+    "1.5-3.5": {
+     "spots_with_a_pattern": 46,
+     "slope": 0.10800342818384649,
+     "ci95": [
+      0.030364860664135157,
+      0.2978000541191739
+     ],
+     "objects": 22
+    },
+    "3.5-6.0": {
+     "spots_with_a_pattern": 49,
+     "slope": 0.0816159015019115,
+     "ci95": [
+      -0.09329794664498735,
+      0.4202853375718652
+     ],
+     "objects": 21
+    },
+    "6.0-9.0": {
+     "spots_with_a_pattern": 42,
+     "slope": 0.3336790975106287,
+     "ci95": [
+      0.18013643604671023,
+      0.5586166777804035
+     ],
+     "objects": 22
+    }
+   },
+   "hybrid_lens": {
+    "1.5-3.5": {
+     "spots_with_a_pattern": 136,
+     "slope": 0.2205628454437859
+    },
+    "3.5-6.0": {
+     "spots_with_a_pattern": 146,
+     "slope": 0.29202131431121053
+    },
+    "6.0-9.0": {
+     "spots_with_a_pattern": 113,
+     "slope": 0.38417117428953546
+    }
+   },
+   "hybrid_object": {
+    "1.5-3.5": {
+     "spots_with_a_pattern": 138,
+     "slope": 0.5695565024993534
+    },
+    "3.5-6.0": {
+     "spots_with_a_pattern": 147,
+     "slope": 0.690044280395108
+    },
+    "6.0-9.0": {
+     "spots_with_a_pattern": 118,
+     "slope": 0.6872811064206161
+    }
+   },
+   "glow_over_inner_against_room_light": {
+    "real": {
+     "rho": 0.7120349039663356,
+     "n": 60,
+     "p_two_sided": 0.0001999600079984003
+    },
+    "real_against_clipped_radius": {
+     "rho": 0.8835677849857189,
+     "n": 60,
+     "p_two_sided": 0.0001999600079984003
+    },
+    "hybrid_A3": {
+     "rho": 0.39506275274783403,
+     "n": 173,
+     "p_two_sided": 0.0001999600079984003
+    }
+   },
+   "glow_over_inner_median": {
+    "real_darker_half": 0.30650488491024175,
+    "real_brighter_half": 0.4968947046669873,
+    "hybrid": 0.3345344211671435,
+    "real_spots": 60
+   }
+  },
+  "ch2": {
+   "real": {
+    "1.5-3.5": {
+     "spots_with_a_pattern": 45,
+     "slope": -0.05872042839352816,
+     "ci95": [
+      -0.17640193575183066,
+      0.11529227192237206
+     ],
+     "objects": 21
+    },
+    "3.5-6.0": {
+     "spots_with_a_pattern": 60,
+     "slope": 0.10337933077040518,
+     "ci95": [
+      -0.07271295968696137,
+      0.22456133420565352
+     ],
+     "objects": 28
+    },
+    "6.0-9.0": {
+     "spots_with_a_pattern": 58,
+     "slope": 0.2070615102827692,
+     "ci95": [
+      -0.06684147262028792,
+      0.37648451664434035
+     ],
+     "objects": 29
+    }
+   },
+   "hybrid_lens": {
+    "1.5-3.5": {
+     "spots_with_a_pattern": 125,
+     "slope": 0.11282347900755536
+    },
+    "3.5-6.0": {
+     "spots_with_a_pattern": 181,
+     "slope": 0.1031164464324174
+    },
+    "6.0-9.0": {
+     "spots_with_a_pattern": 159,
+     "slope": 0.17159259283004863
+    }
+   },
+   "hybrid_object": {
+    "1.5-3.5": {
+     "spots_with_a_pattern": 126,
+     "slope": 0.33410499665316795
+    },
+    "3.5-6.0": {
+     "spots_with_a_pattern": 185,
+     "slope": 0.3937695179747656
+    },
+    "6.0-9.0": {
+     "spots_with_a_pattern": 164,
+     "slope": 0.5589576151296174
+    }
+   },
+   "glow_over_inner_against_room_light": {
+    "real": {
+     "rho": 0.809903034213924,
+     "n": 53,
+     "p_two_sided": 0.0001999600079984003
+    },
+    "real_against_clipped_radius": {
+     "rho": 0.8014837852947326,
+     "n": 53,
+     "p_two_sided": 0.0001999600079984003
+    },
+    "hybrid_A3": {
+     "rho": 0.5062315506330491,
+     "n": 136,
+     "p_two_sided": 0.0001999600079984003
+    }
+   },
+   "glow_over_inner_median": {
+    "real_darker_half": 0.35707907156938806,
+    "real_brighter_half": 0.7258470203737262,
+    "hybrid": 0.4961124343561809,
+    "real_spots": 53
+   }
+  }
+ }
+}

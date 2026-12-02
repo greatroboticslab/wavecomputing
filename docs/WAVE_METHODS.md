@@ -270,7 +270,33 @@ are fitted to label-free statistics of the real spots.
   the readout from 0.25 to 0.31 to 0.56 to 0.66 (six made-up classes, chance 0.17), and two frames without JPEG on a
   quiet sensor to 0.66 to 0.78. The glow itself costs little.
 
+## Simulated laser light on the real photographs (E08)
+
+E08 lets the photographs supply the scene ([experiments/e08_hybrid_frames](../experiments/e08_hybrid_frames), lab
+notebook (af), (ag)). Each scan's frame of the 940 nm laser, which the colour camera barely sees, is a second
+lasers-off photograph with its own noise. The simulated laser light of one of E07's objects is added to it at the place
+and with the exposure of a real spot, and the result is analysed like a real spot.
+
+- A classifier tells these hybrids from real spots at 0.78 and 0.75 by the ring measurements (E07's simulation: 0.89
+  and 0.86 with the same folds; two halves of the real spots: about 0.5). With numbers about shape, colour and surface
+  pattern added it is 0.95 and 0.92. Closer, not almost identical: the variance inside a ring is still 2 to 9 times
+  larger in the real spots, and a real spot differs from the average spot in shape and colour.
+- The average real spot, stacked from 79 spots per laser over their different exposures, falls 4.8-fold and 3.1-fold
+  between 1.5 and 3.4 beam radii. The simulated materials, before any camera, fall 8-fold to 150-fold there.
+- The glow does not follow the surface's pattern. Hybrids whose stray light is made in the lens return what the real
+  spots return; hybrids whose glow lies on the object return two to four times more, outside the real intervals at
+  every distance out to 9 beam radii. So, as far as this test can see, the glow is stray light made in the camera: one
+  kernel for every material, scaled by the spot's power. That fits the absence of any material signal in the rings
+  (E06). The test cannot rule out light that travels inside a material under its surface.
+- With real scenes under the simulated materials, a set like ours is predicted at chance (0.21 and 0.19 against 0.20),
+  with the real results inside the range.
+
 ## What to capture next
+
+- **A bare-metal reference with every session.** A piece of bare metal reflects at its surface only, so its spot is the
+  beam and the camera's stray light and nothing else. Around the real spots that stray light is most of what the
+  rings beyond 1.5 beam radii hold (E08). Measured on bare metal at exposures that do not saturate the core, it can
+  be subtracted from the other objects' spots.
 
 - **No clipped spot.** Bracket three exposures per laser (for example 1, 1/8 and 1/64) and merge them. In the GitHub
   previews the beam and the light just under the surface are hidden by clipping.
