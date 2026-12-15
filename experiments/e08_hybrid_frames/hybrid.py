@@ -33,6 +33,7 @@ import warnings
 import numpy as np
 import pandas as pd
 from PIL import Image
+from scipy import ndimage as ndi
 from scipy.ndimage import binary_erosion, gaussian_filter
 from scipy.signal import fftconvolve
 
@@ -499,7 +500,43 @@ def colour_add(L, bg, col):
     slope (kg, kb) above it (the white core)."""
     out = np.zeros(L.shape + (3,))
     out[..., 0] = L
-    if col:
+    if col and "cg" in col:
+        # E10 (notebook (ak)): the camera turns the inside of a red-saturated patch white. In the real spots the white
+        # patch is a share of the red-clipped patch that hardly depends on the exposure, so the rule is one of place,
+        # not of light: green and blue follow the red plane with the slopes of the glow, and inside the red-clipped
+        # patch they rise with the distance from its edge, reaching the ceiling at the depth that leaves a white patch
+        # of radius cg (cb) times the red one's. cg and cb are taken from a real spot of similar size.
+        lo = np.minimum(L, np.clip(LIN_CLIP - bg[..., 0], 0, None))
+        for c, p in ((1, "g"), (2, "b")):
+            out[..., c] = col["s" + p] * lo
+        # The patch is where the laser alone would saturate red. On a dark surface that is the red-clipped patch; on a
+        # bright one red clips far beyond it, wherever a little laser light tops up the surface's own red, and that
+        # wide and ragged area is not the laser's core.
+        lab, n = ndi.label(L >= LIN_CLIP)
+        if n:
+            core = lab == 1 + int(np.argmax(ndi.sum(L, lab, index=np.arange(1, n + 1))))
+            d = ndi.distance_transform_edt(core)
+            r_red = np.sqrt(core.sum() / np.pi)
+            edge = np.clip(d, 0, 1)                                            # one pixel from the rim to the plateau
+            for c, p in ((1, "g"), (2, "b")):
+                share = float(col["c" + p])
+                # Inside the red-clipped patch a real spot is nearly white at once: the plane sits on a plateau a
+                # little under its ceiling (level p, that of a real spot), and at its ceiling in the inner part.
+                now = bg[..., c] + out[..., c]
+                val = now + edge * (np.maximum(now, col["p" + p]) - now)
+                if share > 0:
+                    val = np.where(d >= max((1.0 - share) * r_red, 0.5), 1.0, val)
+                out[..., c] = np.where(core, val - bg[..., c], out[..., c])
+    elif col and "L0g" in col:
+        # E10 (notebook (aj), (ak)): green and blue answer the laser light itself, whatever the surface under the pixel.
+        # In units of the clip level: a slope s up to the light L0, then a rise that is straight in the log of the
+        # light and reaches the camera's full range at L1.
+        x = np.clip(L, 0, None) / LIN_CLIP
+        for c, p in ((1, "g"), (2, "b")):
+            s, L0, L1 = col["s" + p], col["L0" + p], col["L1" + p]
+            rise = np.clip(np.log(np.maximum(x, 1e-9) / L0) / np.log(L1 / L0), 0, None)
+            out[..., c] = (s * np.minimum(x, L0) + (1.0 - s * L0) * rise) * LIN_CLIP
+    elif col:
         L1 = np.clip(LIN_CLIP - bg[..., 0], 0, None)
         lo, hi = np.minimum(L, L1), np.clip(L - L1, 0, None)
         out[..., 1] = col["sg"] * lo + col["kg"] * hi
@@ -528,12 +565,14 @@ def render(P, i, I, gen, rng=None, exposure=None):
     win = (np.abs(xx - HC) <= h) & (np.abs(yy - HC) <= h) & (off[sl][..., 0] < CLIP8)
     inner = np.hypot(xx - HC, yy - HC) <= w
 
+    colour = [gen.get("colour")]
+
     def shoot(e):
         L = e * L0
         if noise is not None:
             L = L + noise * np.sqrt(np.clip(L, 0, None) / gen["N"])
         lin = bg.copy()
-        lin[sl] = lin[sl] + colour_add(L, lin[sl], gen.get("colour"))
+        lin[sl] = lin[sl] + colour_add(L, lin[sl], colour[0])
         return rejpeg(to8(lin), P["qt"])
 
     if exposure is not None:
@@ -551,6 +590,27 @@ def render(P, i, I, gen, rng=None, exposure=None):
             if abs(n - n_t) <= max(1, int(round(0.03 * n_t))):
                 break
             target = max(1, target + (n_t - n))
+        col = colour[0]
+        if col and "rg" in col:
+            # E10: the white centre is matched after JPEG too. The depth of the white patch is changed until the green
+            # and the blue clipped areas are the shares rg and rb of the red-clipped area (those of a real spot of
+            # similar size), within a pixel or 10%. JPEG's colour subsampling eats small white patches otherwise.
+            col = colour[0] = dict(col)
+            box = (np.abs(xx - HC) <= h) & (np.abs(yy - HC) <= h)
+            e = best[2]
+            for _ in range(6):
+                hyb = shoot(e)
+                n = [int(((hyb[sl][..., c] >= CLIP8) & (off[sl][..., c] < CLIP8) & box).sum()) for c in range(3)]
+                done = True
+                for c, p in ((1, "g"), (2, "b")):
+                    want = col["r" + p] * n[0]
+                    if abs(n[c] - want) > max(1.0, 0.1 * want):
+                        done = False
+                        step = 0.7 * (np.sqrt(want / max(n[0], 1)) - np.sqrt(n[c] / max(n[0], 1)))
+                        col["c" + p] = float(np.clip(col["c" + p] + step + (0.1 if n[c] == 0 and want >= 1 else 0.0), 0.0, 0.98))
+                best = (best[0], hyb, e)
+                if done:
+                    break
     else:
         peak_t = float((LUT[P["on"][i][sl][..., 0]] - LUT[off[sl][..., 0]])[inner].max())
         e = max(peak_t, 1e-4) / max(L0[inner].max(), 1e-12)
@@ -603,6 +663,11 @@ def _render(data, cache, ch, obj, spot_i, gen, seed, keep_frame=False):
     if not keep_frame:
         out.pop("frame")
     return out
+
+
+def _render_each(data, cache, ch, tasks, gens):
+    """like _render_many, with a colour rule of its own for every hybrid: tasks = (object, spot, half, seed, colour)"""
+    return [_render(data, cache, ch, o, i, dict(gens[h], colour=col), seed) for o, i, h, seed, col in tasks]
 
 
 def _render_many(data, cache, ch, tasks, gens):

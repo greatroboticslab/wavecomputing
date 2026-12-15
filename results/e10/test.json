@@ -1,0 +1,138 @@
+{
+ "ch1": {
+  "real_white_over_red_radius": {
+   "median": 0.4512731062376461,
+   "darker_half": 0.46530861161650916,
+   "brighter_half": 0.41552601663866623,
+   "no_white_centre": 0.19480519480519481
+  },
+  "A3": {
+   "rings": 0.778524964838256,
+   "rings_and_ten_more": 0.9488308720112517,
+   "ten_more_alone": 0.9432489451476794,
+   "alone": {
+    "green_clip_ratio": 0.6473364978902953,
+    "blue_clip_ratio": 0.4053270042194093,
+    "green_slope": 0.7848892405063291,
+    "blue_slope": 0.7748945147679325
+   },
+   "white_over_red_radius": {
+    "median": 0.46289417435845426,
+    "darker_half": 0.0,
+    "brighter_half": 0.553203834728774,
+    "no_white_centre": 0.405982905982906,
+    "ks_distance_to_real": 0.21117771117771122,
+    "ks_darker_half": 0.44648318042813456,
+    "ks_brighter_half": 0.3529756097560976
+   }
+  },
+  "A4": {
+   "rings": 0.7384669479606188,
+   "rings_and_ten_more": 0.9384669479606189,
+   "ten_more_alone": 0.9347925457102672,
+   "alone": {
+    "green_clip_ratio": 0.5604694092827005,
+    "blue_clip_ratio": 0.47434071729957805,
+    "green_slope": 0.7744725738396625,
+    "blue_slope": 0.6983913502109705
+   },
+   "white_over_red_radius": {
+    "median": 0.4198653227611757,
+    "darker_half": 0.0,
+    "brighter_half": 0.49021431794612025,
+    "no_white_centre": 0.34615384615384615,
+    "ks_distance_to_real": 0.1513486513486514,
+    "ks_darker_half": 0.3547400611620796,
+    "ks_brighter_half": 0.2874146341463415
+   }
+  },
+  "A5": {
+   "rings": 0.7598452883263009,
+   "rings_and_ten_more": 0.9060302390998594,
+   "ten_more_alone": 0.8937587904360056,
+   "alone": {
+    "green_clip_ratio": 0.5032700421940928,
+    "blue_clip_ratio": 0.5485232067510548,
+    "green_slope": 0.7525316455696203,
+    "blue_slope": 0.6746835443037975
+   },
+   "white_over_red_radius": {
+    "median": 0.3794956722815015,
+    "darker_half": 0.3535533905932738,
+    "brighter_half": 0.385275875185561,
+    "no_white_centre": 0.25,
+    "ks_distance_to_real": 0.11545234426590356,
+    "ks_darker_half": 0.16216216216216217,
+    "ks_brighter_half": 0.08058536585365855
+   }
+  }
+ },
+ "ch2": {
+  "real_white_over_red_radius": {
+   "median": 0.40038149746391916,
+   "darker_half": 0.4714045207910317,
+   "brighter_half": 0.3543241603444674,
+   "no_white_centre": 0.02531645569620253
+  },
+  "A3": {
+   "rings": 0.7486286919831223,
+   "rings_and_ten_more": 0.9172819971870605,
+   "ten_more_alone": 0.9193125879043601,
+   "alone": {
+    "green_clip_ratio": 0.7751582278481012,
+    "blue_clip_ratio": 0.6655854430379746,
+    "green_slope": 0.6975210970464134,
+    "blue_slope": 0.7110759493670887
+   },
+   "white_over_red_radius": {
+    "median": 0.2611453739513265,
+    "darker_half": 0.0,
+    "brighter_half": 0.2987276628064621,
+    "no_white_centre": 0.32083333333333336,
+    "ks_distance_to_real": 0.5665611814345992,
+    "ks_darker_half": 0.6849196001738375,
+    "ks_brighter_half": 0.459016393442623
+   }
+  },
+  "A4": {
+   "rings": 0.7153744725738397,
+   "rings_and_ten_more": 0.8518987341772152,
+   "ten_more_alone": 0.8572257383966244,
+   "alone": {
+    "green_clip_ratio": 0.6021360759493672,
+    "blue_clip_ratio": 0.5699894514767934,
+    "green_slope": 0.7249736286919832,
+    "blue_slope": 0.685337552742616
+   },
+   "white_over_red_radius": {
+    "median": 0.3927500333450622,
+    "darker_half": 0.4753454299969958,
+    "brighter_half": 0.38397154000440525,
+    "no_white_centre": 0.12916666666666668,
+    "ks_distance_to_real": 0.13702531645569627,
+    "ks_darker_half": 0.2790091264667536,
+    "ks_brighter_half": 0.32745901639344266
+   }
+  },
+  "A5": {
+   "rings": 0.7152953586497891,
+   "rings_and_ten_more": 0.8507559774964838,
+   "ten_more_alone": 0.859915611814346,
+   "alone": {
+    "green_clip_ratio": 0.49050632911392406,
+    "blue_clip_ratio": 0.4816983122362869,
+    "green_slope": 0.7309071729957806,
+    "blue_slope": 0.6342563291139242
+   },
+   "white_over_red_radius": {
+    "median": 0.3855711213222881,
+    "darker_half": 0.45949092880019027,
+    "brighter_half": 0.3445435599430081,
+    "no_white_centre": 0.0625,
+    "ks_distance_to_real": 0.09071729957805906,
+    "ks_darker_half": 0.10104302477183832,
+    "ks_brighter_half": 0.121311475409836
+   }
+  }
+ }
+}
