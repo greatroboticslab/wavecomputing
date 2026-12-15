@@ -25,9 +25,10 @@ import numpy as np
 # Optical properties at about 635 nm. "source" says where the number comes from; "assumed" means my own choice of a
 # plausible value, to be replaced by a measurement. Fruit flesh: time-resolved reflectance of apples and pears gives
 # mu_s' of about 1.5 to 1.8 per mm and mu_a of a few hundredths per mm near 670 nm (Cubeddu et al., Appl. Opt. 40,
-# 538, 2001, and later work of that group). Leaves: a green leaf about 0.2 mm thick reflects about 6% and lets
-# through a few percent of red light (Gates et al., Appl. Opt. 4, 11, 1965); the absorption below is what diffusion
-# theory needs to give that reflectance for the assumed scattering.
+# 538, 2001, and later work of that group). Leaves: a green leaf about 0.2 mm thick reflects roughly 5 to 10% of red
+# light and lets a few percent through (the standard picture of leaf optics since Gates et al., Appl. Opt. 4, 11,
+# 1965; the 6% used here was not read off a table for this work). The absorption below is what diffusion theory
+# needs to give that reflectance for the assumed scattering.
 TISSUES = {
     "fruit flesh, firm":            dict(mua=0.02, musp=1.6, n=1.36, thickness=None, source="measured range (apple, pear)"),
     "fruit flesh, soft (watery)":   dict(mua=0.02, musp=0.8, n=1.36, thickness=None, source="assumed: scattering halved"),
