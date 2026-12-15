@@ -291,7 +291,36 @@ and with the exposure of a real spot, and the result is analysed like a real spo
 - With real scenes under the simulated materials, a set like ours is predicted at chance (0.21 and 0.19 against 0.20),
   with the real results inside the range.
 
+## Plant tissue: the fruit photographs and a diffusion model (E09 to E11)
+
+Dr. Zhang's crop direction (December 2026) asks for laser scattering on healthy and diseased plant tissue. Three steps
+so far (lab notebook (ah) to (an)).
+
+- **The lab's fruit photographs (E09).** Phone photographs of fruit under a hand-held red laser, kept in a private
+  repository (no photograph is in this one). The light visibly spreads inside the fruit, which no plastic or metal
+  object showed. The set cannot measure it: automatic exposure, no scale, no lasers-off photograph, one to three
+  fruits per kind. The planned decay length could be fitted in 58 of 119 photographs.
+- **The white centre (E10).** Real spots have a white centre about 0.45 and 0.40 of the red-clipped radius wide; E08's
+  simulated spots were pink on dark surfaces. A rule that puts the white patch where the laser alone would saturate
+  the red channel gives the real size (0.38 and 0.39); E08's classifier then scores 0.76 and 0.72. The rule was
+  reshaped with the results in view.
+- **A forward model for tissue (E11).** Diffusion theory for a narrow beam on a cloudy medium, with mirror images for a
+  thin sheet ([experiments/e11_tissue_sim](../experiments/e11_tissue_sim); the references are in `tissue.py`). In firm
+  fruit flesh red light decays over about 3 mm, so a 1 mm beam has a glow many pixels wide at the scanner's scale. In
+  a green leaf it decays over 0.02 mm: the spot is the beam, at the scanner's scale and nearly so in a close-up. The
+  coefficients of diseased tissue are assumptions until laser spots on real tissue replace them.
+- **Through the scanner's camera (E11).** No leaf pair can be told apart (0.47 to 0.50). Browned fruit against firm
+  fruit: 0.77 and 0.64; soft against firm: 0.55 and 0.53. At the same place and exposure the browned fruit's rings are
+  a third dimmer at 96% of places, so the glow comes through the camera. But in the scanner's frames every spot has
+  its own exposure and background, and that changes one tissue's rings by as much.
+
 ## What to capture next
+
+- **For fruit (the crop direction):** one fixed exposure for every shot and no clipped centre, a lasers-off frame from
+  the same position, the same distance and angle, something for scale, several fruits per kind, healthy and diseased
+  tissue of the same fruit. In E11 a browning-like change moves the rings by about 45% and a softening-like one by
+  about 8%, while the scanner's spot-to-spot spread is a factor of 1.4 to 1.9. On leaves a red laser needs a beam and
+  pixels of a few hundredths of a millimetre, or a wavelength the leaf does not absorb.
 
 - **A bare-metal reference with every session.** A piece of bare metal reflects at its surface only, so its spot is the
   beam and the camera's stray light and nothing else. Around the real spots that stray light is most of what the

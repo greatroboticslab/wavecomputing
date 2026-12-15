@@ -109,3 +109,26 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   real spots does not follow the surface's pattern, so it behaves like stray light made in the camera, the same
   kernel for every material. With real scenes under the simulated materials a set like ours is predicted at chance
   (0.21 and 0.19 against 0.20).
+- 2026-12-15: E09, the fruit photographs of the lab's 4DAI data (entries (ah), (ai);
+  [experiments/e09_fruit_photos](experiments/e09_fruit_photos)), after Dr. Zhang pointed to them for the crop
+  direction. The photographs are in a private repository and are not here; numbers and code only. On fruit the laser
+  light visibly spreads inside the object, which the plastic and metal objects never showed. The set cannot measure
+  it: phone photographs at automatic exposure, no scale, no lasers-off photograph, one to three fruits per kind. The
+  planned decay length could be fitted in 58 of 119 photographs and agrees only moderately between photographs of
+  the same fruit (0.56).
+- 2026-12-15: E10, the white centre of the simulated spots (entries (aj), (ak);
+  [experiments/e10_white_centre](experiments/e10_white_centre)). Dr. Zhang noticed that the simulated spots lacked
+  the bright centre of the real ones. In the real frames the white patch is about 0.45 and 0.40 of the red-clipped
+  radius; E08's spots came out pink on dark surfaces. With a rule that puts the white patch where the laser alone
+  would saturate the red channel, the simulated spots have it at the real size (0.38 and 0.39), and the classifier's
+  score falls a little (0.76 and 0.72; with shape and colour 0.91 and 0.85). The rule was reshaped three times with
+  the results in view, so this is a repair, not a clean test.
+- 2026-12-15: E11, a laser spot on plant tissue from diffusion theory (entries (al) to (an);
+  [experiments/e11_tissue_sim](experiments/e11_tissue_sim)), the forward model of the crop direction. The
+  coefficients of diseased tissue are assumptions. On fruit flesh the glow of a 1 mm beam is millimetres wide; on a
+  leaf red light is absorbed within hundredths of a millimetre and the spot is the beam itself. Through the scanner's
+  camera no leaf pair can be told apart (0.47 to 0.50); browned fruit is told from firm fruit in part (0.77 and 0.64)
+  and soft fruit hardly (0.55 and 0.53), below the 0.80 predicted. At the same place and exposure the browned fruit's
+  rings are dimmer at 96% of places, so the glow comes through the camera; but in the scanner's frames exposure and
+  background change one tissue's rings from spot to spot by as much. A fruit capture needs one fixed exposure, an
+  unclipped centre, a lasers-off frame, and real healthy and diseased fruit to replace the assumed coefficients.

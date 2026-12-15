@@ -1783,3 +1783,83 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *Deviation.* The table's reach is followed to 4 beam radii only, so it gives no number for firm and soft fruit.
   - *Code and files.* `experiments/e11_tissue_sim/tissue.py`, `tissue_camera.py` (not yet run to the end);
     `results/e11/tissues.json`.
+
+- **2026-12-15, 16:44 CST. (an) E11, steps 2 and 3: through the scanner's camera no leaf pair can be told apart, as
+  predicted. The fruit pairs come out at 0.53 to 0.77, under the 0.80 predicted: that prediction missed.**
+  (`results/e11/camera_test.json`, `camera_paired.json`, `figs/`.)
+  - *What was run.* Steps 2 and 3 of (al) as planned, with the scripts of (am) unchanged (commit c1cd88e): each of
+    the seven tissues laid on the 79 real places of each red laser (1,106 frames), then the ring table of two
+    tissues given to the boosted trees with the folds of (af). 0.5 means the two tissues cannot be told apart.
+    The exposure of every frame is that of the real spot at its place, so two tissues at one place have the same
+    clipped area: the test is about the shape of the spot, not about how much light a tissue returns.
+  - *The test* (mean of three seeds; a seed lies at most 0.04 from its mean).
+    - red 1: firm against soft fruit 0.555, firm against browned fruit 0.770, green against yellowed leaf 0.487,
+      green against water-soaked leaf 0.500
+    - red 2: 0.527, 0.642, 0.467, 0.469 in the same order
+    - With the brightness of the rings alone the numbers are the same within 0.03 (0.559, 0.766, 0.505, 0.510 and
+      0.544, 0.627, 0.478, 0.500): the speckle columns add nothing.
+    - Values a little under 0.5 are chance as well (the floor of (ag) was 0.52 and 0.44).
+    - What the frames hold: the five innermost rings of red 1 lie inside the clipped centre at every place; rings 6
+      to 13 have a value at 23% to 90% of the places. Red 2 is clipped further out (median clipped radius 2.4 beam
+      radii, against 1.2 for red 1); its rings 3 to 13 have a value at 22% to 72% of the places.
+  - *Predictions of (al), second halves.*
+    1. No leaf pair above 0.60: holds (0.47 to 0.50).
+    2. Firm against soft and firm against browned fruit at 0.80 or more: missed for both pairs and both lasers.
+       Browned fruit is told from firm fruit in part (0.77 and 0.64), soft fruit hardly at all (0.55 and 0.53).
+  - *Why the fruit pairs are low: a comparison place by place.* Not in the plan; made after the numbers above were
+    seen (`tissue_camera.py paired`). Every tissue sits on the same places, so two tissues can be compared at the
+    same place. Gap = difference of the log10 ring brightness, averaged over the rings of that place.
+    - red 1, firm minus browned fruit: median gap +0.16 (the firm fruit's rings are 1.5 times brighter), and the
+      firm fruit is the brighter one at 96% of 71 places. Per ring +0.14 to +0.20.
+    - red 1, firm minus soft fruit: -0.03 (the soft fruit's rings are 8% brighter); the soft fruit is the brighter
+      one at 83% of 71 places. Per ring -0.05 to -0.03.
+    - red 1, leaf pairs: 0.00, the first is brighter at 56% and at 41% of 70 places. Nothing.
+    - red 2: firm minus browned +0.04 (per ring +0.05 to +0.13), firm brighter at 70% of 57 places; firm minus soft
+      -0.01, soft brighter at 60%; leaf pairs 0.00.
+    - For scale: the rings of one and the same tissue differ from place to place by 0.15 to 0.27 (standard
+      deviation of the log10 brightness, firm fruit, red 1; 0.15 to 0.33 for red 2).
+    - Firm fruit against green leaf (not a planned pair): +0.35 for red 1, per ring +0.19 to +0.48.
+  - *Reading.*
+    - Leaves: with the scanner's beam and pixels a green, a yellowed and a water-soaked leaf give the same spot.
+      The step 1 table said so; the frames agree.
+    - Fruit: the glow comes through the camera. At the same place and exposure the browned fruit's rings are a
+      third dimmer than the firm fruit's at nearly every place. But in the scanner's frames every spot has its own
+      exposure and its own background, and that moves the rings of one tissue by as much as browning does. The
+      difference between the tissues is not larger than the scatter of the capture.
+    - The two assumed changes are of very different size in the rings the camera keeps: ten times the absorption
+      changes them by about 45%, half the scattering by about 8%. To see the second, a capture must be good to a
+      few percent.
+    - Red 2 does worse than red 1 because more of its window is lost in the clipped centre.
+    - For a fruit capture this gives the list of (ai) again, now from the model: one fixed exposure for all shots,
+      no clipped centre (or several exposures), a lasers-off frame from the same position, the same distance and
+      angle. Then the spread from frame to frame is no longer the 0.15 to 0.27 of the scanner's data.
+  - *What this does not show.*
+    - Whether diseased tissue has the coefficients assumed here ((al), last paragraph). Soft, browned, yellowed
+      and water-soaked are my assumptions.
+    - That a controlled capture would reach the 96%. In the comparison place by place the two frames share the
+      place, the room light, the exposure rule and the clipped area, which no real pair of shots does. It shows
+      that the difference survives the camera, not that a capture finds it.
+    - Fruit as it is photographed: the tissue spots lie on photographs of the lab's objects, not on fruit. A
+      fruit's own colour, skin and curved surface are not in the frames. The 1 mm beam radius is assumed.
+    - The brightness of the spot was left out by the exposure rule. Firm fruit returns 0.60 of the light and
+      browned fruit 0.28 (step 1); with a fixed exposure that is a second measurement.
+    - At two of the five places of figure 2 (third and fifth column, bright surfaces) the simulated spot is much
+      weaker than the real one. The exposure rule of (ag) counts red-clipped pixels, and on a surface whose red is
+      near the ceiling that count says little. How much this lowers the pairs was not measured.
+  - *Deviations.*
+    - Machine. The run was made on the department's cluster (one node without other jobs; jobs 94264 and 94266),
+      not on the PC, with Python 3.11.17, numpy 2.4.6, scipy 1.17.1, pandas 3.1.2, Pillow 12.2.0, scikit-learn
+      1.9.1, matplotlib 3.11.2. (ag) and (ak) were run on the PC with Python 3.12.1, scipy 1.18.0, pandas 3.0.3,
+      scikit-learn 1.9.0, matplotlib 3.10.9. Nothing was run on both machines, so the numbers were not checked to
+      be the same on both. The four input files of `data/e08` were copied to the cluster and checked by sha256.
+    - A first job (94261) stopped in its first second, before any frame: the compute node had no Python 3.11.
+    - Figures. The first drawing showed the profiles to 2 mm only (a wrong field size in the figure code), had a
+      cut title and a label on the curves. Corrected and drawn again (commits 66c5403 and b80a056). The frames and
+      the test are those of commit c1cd88e and were not run again.
+    - Cost. (am) expected a quarter of an hour of one core; the job took 5 min 37 s on four cores.
+  - *Figures.* `fig1_tissue_spots_before_the_camera.png`: the spot of each tissue before any camera, for the 1 mm
+    beam and for the 0.15 mm beam. `fig2_tissue_spots_through_the_camera.png`: six tissues at five real places as
+    the scanner's camera would record them, under the real spot of each place.
+  - *Code and files.* `experiments/e11_tissue_sim/tissue_camera.py` (steps `render`, `test`, `paired`, `figure`);
+    `results/e11/camera_test.json`, `camera_paired.json`, `figs/`; the frame table `data/e11/tissue_frames.npz`
+    is not in the repository.
