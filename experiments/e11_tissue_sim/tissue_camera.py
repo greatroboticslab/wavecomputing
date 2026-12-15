@@ -183,7 +183,7 @@ def figure(args):
         ax.set_xlabel("distance from the centre of the spot (mm)")
         ax.set_title(ttl)
         ax.axvline(0.3 if beam == 1.0 else 0.02, color=MUTED, lw=0.7, ls=(0, (2, 2)))
-        ax.text((0.3 if beam == 1.0 else 0.02) + 0.01 * xmax, 0.9, "one pixel", fontsize=7.5, color=MUTED, va="top")
+        ax.text((0.3 if beam == 1.0 else 0.02) + 0.01 * xmax, 1.4e-5, "one\npixel", fontsize=7.5, color=MUTED, va="bottom")
     axs[0].set_ylabel("brightness of the spot (1 = centre)")
     handles = [plt.Line2D([0], [0], color=COL[n], lw=1.8, ls="-" if n.startswith("fruit") else (0, (5, 2))) for n in ts.TISSUES]
     fig.legend(handles, list(ts.TISSUES), loc="outside lower center", ncol=4, fontsize=8)
