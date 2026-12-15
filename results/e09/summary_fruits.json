@@ -1,0 +1,147 @@
+{
+ "photos": 119,
+ "samples": 28,
+ "samples_with_labels": 27,
+ "spot_found": 119,
+ "how": {
+  "white centre": 118,
+  "red peak": 1
+ },
+ "fruit_marked": 119,
+ "decay_measured": 58,
+ "repeatability_within_a_fruit": {
+  "decay length (pixels)": {
+   "icc": 0.5582131420943296,
+   "groups": 15,
+   "photos": 56
+  },
+  "decay length over the fruit's radius": {
+   "icc": 0.5353773247253851,
+   "groups": 15,
+   "photos": 56
+  },
+  "radius of the saturated centre": {
+   "icc": 0.17464615001147876,
+   "groups": 15,
+   "photos": 56
+  }
+ },
+ "decay_px_quartiles": [
+  3.708097329984113,
+  5.642622719128448,
+  14.301422354119897,
+  29.433404095359162,
+  50.667177962768605
+ ],
+ "decay_over_fruit_radius_quartiles": [
+  0.034233679448870964,
+  0.055134438621952706,
+  0.16938354190865204,
+  0.3598353790825768,
+  0.49602690074896505
+ ],
+ "correlation_ln_decay_with_ln_saturated_radius": 0.34460001961864295,
+ "best_shape": {
+  "exp": 37,
+  "diffusion": 14,
+  "power": 7
+ },
+ "rms_median": {
+  "exp": 0.24911264258989035,
+  "diffusion": 0.2196492160475653,
+  "power": 0.22500547138601384
+ },
+ "by_type": {
+  "": {
+   "samples": 1,
+   "photos": 3,
+   "decay_px_median": 54.429380948161366,
+   "decay_over_fruit_radius_median": 0.505895206136266,
+   "ripeness": {
+    "": 1
+   }
+  },
+  "apple": {
+   "samples": 3,
+   "photos": 8,
+   "decay_px_median": 8.071256519711135,
+   "decay_over_fruit_radius_median": 0.2717676904686609,
+   "ripeness": {
+    "ripe": 3
+   }
+  },
+  "banana": {
+   "samples": 2,
+   "photos": 9,
+   "decay_px_median": 9.982575593213825,
+   "decay_over_fruit_radius_median": 0.1296426993884225,
+   "ripeness": {
+    "overripe": 2
+   }
+  },
+  "green pepper": {
+   "samples": 1,
+   "photos": 4,
+   "decay_px_median": 3.4967135558135656,
+   "decay_over_fruit_radius_median": 0.04127973778428571,
+   "ripeness": {
+    "ripe": 1
+   }
+  },
+  "lemon": {
+   "samples": 2,
+   "photos": 7,
+   "decay_px_median": 25.72510176418492,
+   "decay_over_fruit_radius_median": 0.22124026749435624,
+   "ripeness": {
+    "overripe": 2
+   }
+  },
+  "lime": {
+   "samples": 2,
+   "photos": 10,
+   "decay_px_median": 5.353521788204948,
+   "decay_over_fruit_radius_median": 0.05549180670188093,
+   "ripeness": {
+    "ripe": 1,
+    "overripe": 1
+   }
+  },
+  "orange": {
+   "samples": 2,
+   "photos": 7,
+   "decay_px_median": 35.82903346165597,
+   "decay_over_fruit_radius_median": 0.3933847601423095,
+   "ripeness": {
+    "ripe": 2
+   }
+  },
+  "pineapple": {
+   "samples": 2,
+   "photos": 4,
+   "decay_px_median": 20.50754331025317,
+   "decay_over_fruit_radius_median": 0.19757030792915714,
+   "ripeness": {
+    "overripe": 2
+   }
+  },
+  "watermelon": {
+   "samples": 1,
+   "photos": 3,
+   "decay_px_median": 19.95891759019059,
+   "decay_over_fruit_radius_median": 0.49226701672793105,
+   "ripeness": {
+    "overripe": 1
+   }
+  },
+  "west indian pumpkin": {
+   "samples": 1,
+   "photos": 3,
+   "decay_px_median": 50.667177962768605,
+   "decay_over_fruit_radius_median": 0.4011721575423198,
+   "ripeness": {
+    "unripe": 1
+   }
+  }
+ }
+}

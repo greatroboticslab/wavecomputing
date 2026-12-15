@@ -1564,3 +1564,81 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     the distance of the phone. With one to three fruits per type nothing can be learned about types or ripeness; a
     classifier would read the fruit from the photo, not from the laser. The look is to decide what a capture of
     fruit must add, and to give the tissue simulation real profiles to compare with.
+
+- **2026-12-15, 15:29 CST. (ai) E09 results: on fruit the laser's glow is real and a phone photo keeps a repeatable trace of it, but
+  not a measurement. The planned decay length came out for half of the photos only, because without a lasers-off
+  photo the fruit cannot be told from the glow.** As planned in (ah) (`results/e09`); one measure added afterwards.
+  - *Run.* 119 photos in 28 sample folders (27 of them in the table). The spot was found in all 119 (118 by its
+    white centre, 1 by the red peak); in the 79 photos I looked at with the detection drawn in, it is the right
+    spot every time.
+  - *The planned decay length* came out for 58 photos (49%) of 17 samples; I had expected at least 70%. In 60 photos
+    fewer than 8 rings were left: the region grown from the ring around the spot (step 2 of (ah)) stops at the edge
+    of the glow or runs onto the tablecloth, because the glow tints the very pixels the fruit was to be recognised
+    by. The pears, whose glow covers the whole fruit, got no value at all.
+    - Where it came out: 5.6, 14.3 and 29.4 pixels (quartiles; 3.7 to 50.7 from the 10th to the 90th percentile).
+    - Repeatability over the photos of one fruit (intraclass correlation of the log; 15 samples, 56 photos): 0.56;
+      relative to the radius of the marked region 0.54. The expectation of at least 0.5 is met, on the half of the
+      photos that could be measured.
+    - Shape: the exponential fits best in 37 photos, the far-field form of diffusion theory in 14, the power law
+      in 7; the median misfits are 0.25, 0.22 and 0.23 in ln units. These photos cannot tell the shapes apart.
+  - *Added after seeing that* (not in (ah)): two radii the camera marks by itself, the white centre (all three
+    channels at their ceiling) and the red-saturated region around it. Both exist in 109 photos of 27 samples.
+    - Repeatability: their ratio 0.45, their difference in pixels 0.65, the white radius alone 0.55, the red one
+      0.60. The ratio does not follow the size of the white centre (correlation -0.03).
+    - By type (median over samples): peach 2.8, pear 2.4, honeydew 2.4 at the top; pumpkin 1.4, watermelon 1.5,
+      orange 1.5 at the bottom; banana 1.5 to 2.1; apple 1.3 (green) to 2.2 (red).
+    - A red fruit brings the red channel to its ceiling sooner, so this ratio mixes the glow with the fruit's own
+      colour (red apples and peaches rank high for that reason too). Pear and honeydew are not red and rank high.
+  - *Reading.*
+    - This is the first material in the project on which the laser light spreads under the surface far enough to
+      be seen: on a pear or a honeydew the glow is several times wider than the saturated centre. Laser
+      backscattering on fruit is an established method for firmness and sugar (reviews: Mollazade et al. 2012;
+      apples and pears measured by time-resolved reflectance have a reduced scattering coefficient of about 1.5
+      to 1.8 per mm and an absorption of a few hundredths per mm near 670 nm, Cubeddu et al. 2001 and later work).
+    - The set cannot train or test anything: one to three fruits per type, the phone's own exposure and tone curve,
+      no scale, no lasers-off photo. And the photo shows the fruit: a classifier would name the type or the
+      ripeness from the fruit's look, not from the laser.
+    - What a capture of fruit must add: a lasers-off photo from the same position (phone or camera on a stand), a
+      fixed exposure, a fixed distance or a scale in the frame, several fruits per type, and a target the plain
+      photo cannot give (firmness, sugar, days since harvest, a bruise or rot under the skin).
+  - *Deviation.* The two-radius measure was added after the planned one had failed on half the photos.
+  - *Code and files.* `experiments/e09_fruit_photos/fruit_halos.py`; `results/e09/per_photo_fruits.csv`,
+    `per_sample_fruits.csv`, `summary_fruits.json`. The photos and the pictures with the detection drawn in are not
+    in the repository (the source repository is private).
+
+- **2026-12-15, 15:29 CST. (aj) Plan for E10: the white centre. The camera's colour response to the laser, measured from the real
+  spots, replaces the two-slope rule of E08.** Written before the response was measured or any hybrid rendered
+  (`experiments/e10_white_centre`).
+  - *Why.* Dr. Zhang, 2 December, on the pictures of (ag): "The simulated does not have bright center spot ...
+    Please check your simulation code", and the simulation should match the real photos "in terms of stochastic
+    distribution". He is right. In (ag) the hybrids' green and blue planes rose by one slope in the glow and by a
+    second slope from the light that clips red at that pixel, set so that the median clipped areas agreed. On a
+    dark object red clips late, so a weakly exposed hybrid never turned white (pink centre); on a surface near the
+    red ceiling it turned white too early. The row "E07's light on the photo" in that figure had no white centre
+    at all by construction.
+  - *Measurement, without labels.* The stack of (ag) gives the laser light under every pixel of every real spot,
+    L = a_s K, also inside the saturated centre. For the pixels within 6 beam radii of the real spots: the
+    increase of the green and of the blue plane over the lasers-off frame, against L. One rising curve per plane
+    and laser (isotonic regression on log L). A saturated pixel only says "at least its headroom", so the fit is
+    repeated with saturated pixels set to the larger of their headroom and the current curve, until it settles.
+    The red plane is fitted the same way as a check of the stack (it should follow L itself).
+  - *Generator A4.* A3 of (ag) with these curves in place of the two slopes: green and blue rise by the curve's
+    value at the hybrid's laser light, wherever the surface. Curves for the hybrids on one half of the real
+    objects come from the pixels of the other half. Everything else is A3 (measured stray light, exposure copied
+    from the real spot, 240 simulated objects).
+  - *Tests.* The tests of (af) for A4 against A3: real against generated on the ring table and on the table with
+    ten more numbers, each of the colour numbers alone, and the picture (real spot, hybrid A4, lasers off).
+    In addition, for the white centre itself: the radius of the white patch (all three planes clipped) over the
+    radius of the red-clipped patch, real against hybrid, as a distribution (two-sample Kolmogorov-Smirnov
+    distance) and by the surface's brightness (darker and brighter half of the real spots).
+  - *Predictions.*
+    1. The red plane's fitted curve follows L within 20% between 0.05 and 0.6 of the clip level.
+    2. In A4 the white-over-red radius ratio has a smaller distance to the real distribution than in A3 on both
+       lasers, and on the darker half of the surfaces its median is within 0.1 of the real median (A3: far lower).
+    3. The green and the blue clipped-area numbers alone separate real from A4 at no more than 0.62 (A3: 0.65 and
+       0.41 for red 1, 0.78 and 0.67 for red 2).
+    4. The ring table does not move by more than 0.03 on either laser; the table with ten more numbers falls by at
+       least 0.02 on both.
+  - *What this cannot show.* The laser light inside the saturated centre rests on two unsaturated spots per laser
+    and on the assumption of one shape, so the curves are least certain where they matter most. One curve per
+    plane cannot give the spread from spot to spot that the real colour numbers have.
