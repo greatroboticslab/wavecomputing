@@ -2,6 +2,7 @@
 
     python -P tissue_camera.py render --data ../../data/e08 --e08 ../../results/e08 --e10 ../../results/e10 --work ../../data/e11
     python -P tissue_camera.py test   --data ../../data/e08 --work ../../data/e11 --out ../../results/e11
+    python -P tissue_camera.py paired --data ../../data/e08 --work ../../data/e11 --out ../../results/e11
     python -P tissue_camera.py figure --data ../../data/e08 --e08 ../../results/e08 --e10 ../../results/e10 --work ../../data/e11 --out ../../results/e11
 
 render  every tissue on every real spot's place: the tissue's spot (diffusion theory, tissue.py) is laid on the real
@@ -10,13 +11,18 @@ render  every tissue on every real spot's place: the tissue's spot (diffusion th
         spot's absorption and scattering are drawn within about 20% of the tissue's values and its surface share
         between 0.05 and 0.20.
 test    can the ring measurements tell two tissues apart in those frames?
+paired  the same two tissues compared place by place (added after the test; not in the plan).
 figure  the spots before the camera, their profiles, and what the camera makes of them.
+
+The exposure of every frame is that of the real spot at its place: the frames of two tissues at one place have the
+same clipped area. The test therefore asks about the shape of the spot, not about how much light a tissue returns.
 """
 import argparse
 import json
 import os
 import sys
 import types
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -100,6 +106,49 @@ def test(args):
         json.dump(res, f, indent=1)
 
 
+def paired(args):
+    """Not in the plan (al); added after the test's numbers were seen, entry (an). Every tissue sits on the same real
+    places, so two tissues can also be compared place by place: how much brighter are the rings of the first tissue
+    at the same place, at how many places is it the brighter one, and how large is that gap next to the spread of
+    one tissue's rings from place to place?"""
+    F = np.load(os.path.join(args.work, "tissue_frames.npz"))
+
+    def logp(ch, name):
+        p = F[f"profile|{ch}|{name}"]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.log10(np.where(p > 0, p, np.nan))
+
+    num = lambda v: [None if not np.isfinite(x) else round(float(x), 4) for x in v]
+    res = {}
+    for ch in hb.LASERS:
+        res[ch] = {}
+        for a, b in PAIRS + [("fruit flesh, firm", "leaf, green")]:
+            la, lb = logp(ch, a), logp(ch, b)
+            d = la - lb
+            n = np.isfinite(d).sum(0)
+            with np.errstate(invalid="ignore"), warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                med = np.nanmedian(d, 0)
+                share = np.array([np.mean(d[np.isfinite(d[:, k]), k] > 0) if n[k] else np.nan for k in range(d.shape[1])])
+                spread = np.nanstd(np.where(np.isfinite(d), la, np.nan), 0)
+                place = np.nanmean(d, 1)                     # one number per place: the mean gap over its rings
+            place = place[np.isfinite(place)]
+            res[ch][f"{a} | {b}"] = {
+                "places_with_a_ring_in_both": int(len(place)),
+                "median_gap_log10": round(float(np.median(place)), 4),
+                "share_of_places_where_the_first_is_brighter": round(float(np.mean(place > 0)), 4),
+                "per_ring": {"places": [int(x) for x in n], "median_gap_log10": num(med),
+                             "share_of_places_where_the_first_is_brighter": num(share),
+                             "spread_of_the_first_over_places_log10": num(spread)}}
+            ok = n >= 20
+            print(f"{hb.LASERS[ch]['name']}: {a} minus {b}: median gap {np.median(place):+.3f} (log10), the first is brighter at "
+                  f"{100 * np.mean(place > 0):.0f}% of {len(place)} places; per ring the gap is {np.nanmin(med[ok]):+.2f} to {np.nanmax(med[ok]):+.2f}, "
+                  f"the spread of the first from place to place {np.nanmin(spread[ok]):.2f} to {np.nanmax(spread[ok]):.2f}", flush=True)
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "camera_paired.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(res, f, indent=1)
+
+
 def figure(args):
     import matplotlib
     matplotlib.use("Agg")
@@ -115,19 +164,19 @@ def figure(args):
     os.makedirs(figs, exist_ok=True)
     # 1. the spots before any camera: profiles for the two beams
     fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.0), constrained_layout=True)
-    for ax, beam, xmax, ttl in ((axs[0], 1.0, 12.0, "a  Beam radius 1 mm (the scanner's)"), (axs[1], 0.15, 2.0, "b  Beam radius 0.15 mm (a close-up)")):
-        ends = []
+    for ax, beam, xmax, ttl, lab in ((axs[0], 1.0, 12.0, "a  Beam radius 1 mm (the scanner's)", 2.6),
+                                     (axs[1], 0.15, 2.0, "b  Beam radius 0.15 mm (a close-up)", 0.56)):
+        size = 2 * int(np.ceil(12 * xmax / beam)) + 24       # pixels of beam / 12: the field reaches a little beyond xmax
         for name, t in ts.TISSUES.items():
-            img, _ = ts.spot(t["mua"], t["musp"], t["n"], t["thickness"], beam, beam / 12, 12 * int(np.ceil(2 * xmax / beam / 12)) * 2 // 2 + 24, 0.10, fine=2)
+            img, _ = ts.spot(t["mua"], t["musp"], t["n"], t["thickness"], beam, beam / 12, size, 0.10, fine=2)
             c = img.shape[0] // 2
             prof = 0.5 * (img[c, c:] + img[c - 1, c:])
             x = (np.arange(len(prof)) + 0.5) * beam / 12
             y = prof / np.interp(0.0, x, prof)
             ax.plot(x, y, color=COL[name], lw=1.6, ls="-" if name.startswith("fruit") else (0, (5, 2)))
-            ends.append((name, float(np.interp(0.62 * xmax, x, y))))
         g = np.linspace(0, xmax, 400)
         ax.plot(g, np.exp(-2 * g ** 2 / beam ** 2), color="#b9b8b2", lw=1.0)
-        ax.text(beam * 1.05, 2.5e-5, "the beam\nitself", fontsize=7.5, color=MUTED)
+        ax.text(lab, 1.4e-5, "the beam\nitself", fontsize=7.5, color=MUTED, va="bottom")
         ax.set_yscale("log")
         ax.set_ylim(1e-5, 2)
         ax.set_xlim(0, xmax)
@@ -168,8 +217,9 @@ def figure(args):
             ax.grid(False)
             for s in ax.spines.values():
                 s.set_visible(False)
-    fig.text(0.012, 0.97, "Simulated tissue spots as the scanner's camera would record them (first red laser; weakly to strongly exposed)",
-             fontsize=9, fontweight="bold", va="center")
+    fig.text(0.012, 0.978, "Simulated tissue spots as the scanner's camera would record them", fontsize=9.5, fontweight="bold", va="center")
+    fig.text(0.012, 0.958, "First red laser. Each column is one real place, weakly to strongly exposed. Top row: the real spot there.",
+             fontsize=8, color=MUTED, va="center")
     fig.savefig(os.path.join(figs, "fig2_tissue_spots_through_the_camera.png"))
     plt.close(fig)
     print("wrote figures")
@@ -177,11 +227,11 @@ def figure(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("step", choices=["render", "test", "figure"])
+    p.add_argument("step", choices=["render", "test", "paired", "figure"])
     p.add_argument("--data", required=True, help="E08's data folder")
     p.add_argument("--e08", help="E08's results folder")
     p.add_argument("--e10", help="E10's results folder")
     p.add_argument("--work", required=True)
     p.add_argument("--out")
     a_ = p.parse_args()
-    {"render": render, "test": test, "figure": figure}[a_.step](a_)
+    {"render": render, "test": test, "paired": paired, "figure": figure}[a_.step](a_)
