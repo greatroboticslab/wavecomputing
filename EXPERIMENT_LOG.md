@@ -1527,3 +1527,40 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     `results/e08/measurements.json`, `make.json`, `tell_apart.json`, `readout.json`, `pattern_by_distance.json`,
     `figs/fig1_real_and_hybrid_spots`, `fig2_measured_spot_shape`, `fig3_real_against_generated`,
     `fig4_readout_on_hybrids`.
+
+- **2026-12-15, 15:25 CST. (ah) Plan for E09: a first look at the fruit photos of the lab's data hub.** Written before the
+  measurement was run on the set (`experiments/e09_fruit_photos`).
+  - *Why.* Dr. Zhang, 9 to 12 December: he prefers a crop direction connected to AGAI (simulate laser scattering on
+    plant tissue, train a laser model), and points to data already collected, "related to fruits", in the data hub
+    (4DAI, Y. Torres). On 2 December he also asked for the simulated spots to match the real ones as a distribution.
+    Fruit is the first material in this project on which the laser light visibly spreads under the surface.
+  - *The data* (read from the lab's private 4DAI repository at commit 6058ef2a8c62; the photos stay outside this
+    repository). Category Fruits: 119 phone photos of 28 sample folders, 408 by 544 pixels, JPEG; a hand-held red
+    laser pointer on the fruit, room light on, no lasers-off photo, no scale, the phone's automatic exposure. The
+    table has 27 samples: fruit type (apple, orange, pear, banana, pineapple, lemon, lime, peach, pumpkin, honeydew,
+    watermelon, green pepper), ripeness (13 ripe, 13 overripe, 1 unripe), primary colour; one to three samples per
+    type. Category Vegetable (99 photos, 41 samples with a health score) was downloaded and is not analysed here.
+  - *Seen before this entry.* The table, and a contact sheet of 28 photos (all photos of three samples, the first
+    photo of thirteen more). In them the spot has a white centre and a red glow; the glow covers most of a pear and
+    of a honeydew and is small on bananas. No measurement was run.
+  - *Measurement, per photo, without labels* (`fruit_halos.py measure`).
+    1. The spot: the white patch with the reddest surroundings.
+    2. The fruit under it: grown from a ring just outside the saturated centre by the blue-to-green ratio and the
+       green brightness, which the red laser hardly changes.
+    3. The laser light: red minus rho times green, with rho the fruit's own red-to-green ratio taken from the part
+       of the fruit farthest from the spot. Its median in rings of one pixel, on the fruit only.
+    4. Numbers: radius of the red-saturated centre; a decay length from a straight line through the log of the
+       laser light against distance, from 2 pixels outside the saturated centre down to 5% of its value there; the
+       same fit for the far-field form of diffusion theory, ln(I r^2) against r, and for a power law.
+  - *Questions.* (a) In how many photos does this run through? (b) Is the decay length repeatable over the photos
+    of one fruit (intraclass correlation of its log over samples)? (c) Does it differ between fruits, in pixels and
+    relative to the size of the marked fruit? (d) Which shape describes the glow?
+  - *Expectations.* The spot is found in at least 90% of the photos and a decay length comes out for at least 70%.
+    The decay length is repeatable within a fruit: intraclass correlation at least 0.5. Pear and honeydew have the
+    longest decay lengths and banana among the shortest (seen in the contact sheet, so this is a check of the
+    measurement, not a prediction). I have no expectation for the shape.
+  - *What this cannot show.* The phone sets its own exposure and tone curve (very likely with local tone mapping),
+    there is no lasers-off photo and no scale, and the laser is held by hand. A decay length in pixels depends on
+    the distance of the phone. With one to three fruits per type nothing can be learned about types or ripeness; a
+    classifier would read the fruit from the photo, not from the laser. The look is to decide what a capture of
+    fruit must add, and to give the tissue simulation real profiles to compare with.
