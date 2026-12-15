@@ -1742,3 +1742,44 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *What this cannot show.* Whether diseased tissue has the coefficients assumed here. That needs laser spots on
     real healthy and diseased leaves or fruit. The model has no cell structure, no veins, no skin layer, no
     fluorescence, and diffusion theory is rough for a leaf, whose absorption is as large as its scattering.
+
+- **2026-12-15, 16:05 CST. (am) E11, first part: on fruit the glow of a 1 mm beam reaches millimetres, on a leaf it stays inside
+  the beam. Steps 2 and 3 of (al), the tissue spots through the camera, were stopped before they finished and are
+  not done.** (`results/e11/tissues.json`.)
+  - *Step 1, the table* (`tissue.py table`; coefficients at about 635 nm as listed in (al); decay length = 1 over
+    the decay rate of the glow; share of the beam's light that comes back out as diffuse light).
+    - fruit flesh, firm (measured range for apple and pear): decay length 3.2 mm, 0.60 comes back
+    - fruit flesh, soft (scattering halved, assumed): 4.5 mm, 0.50
+    - fruit flesh, browned (absorption ten-fold, assumed): 0.96 mm, 0.28
+    - leaf, green (0.2 mm thick): 0.023 mm, 0.06
+    - leaf, yellowed (assumed): 0.13 mm, 0.32
+    - leaf, water-soaked (assumed): 0.027 mm, 0.02
+    - leaf, dead and brown (assumed): 0.042 mm, 0.19
+    - Reach of the spot (distance at which it has fallen to 1% of its value at one beam radius). With the scanner's
+      1 mm beam: 1.88 mm for every leaf, which is the beam itself; 3.4 mm for browned fruit; beyond the 4 mm the
+      table follows for firm and soft fruit. With a 0.15 mm beam: 0.28 mm for the green and the water-soaked leaf
+      (the beam itself), 0.31 mm for the dead one, 0.46 mm for the yellowed one; beyond 0.6 mm for all fruit.
+  - *Steps 2 and 3* (the tissue spots laid on the real photographs with the camera of (ak), and the test whether
+    the ring table tells two tissues apart) were started and stopped after about ten minutes: this PC is needed for
+    other work and must not carry long computations. No frame file was written and no number of these steps was
+    seen. The scripts are in place (`tissue_camera.py render`, `test`, `figure`); the run costs about a quarter of
+    an hour of one core, most of it in adding up the sheet's mirror images for every leaf spot, which can be done
+    once per tissue instead of once per spot.
+  - *Predictions of (al).* The first half of each holds: the decay length is 0.023 mm for the green leaf (predicted
+    under 0.1), 0.13 mm for the yellowed one (under 0.3) and 3.2 mm for firm fruit (several millimetres). The halves
+    about telling tissues apart in the scanner's frames are untested.
+  - *Reading, as far as step 1 goes.*
+    - On a green leaf red light is absorbed within a few hundredths of a millimetre. At the scanner's 0.3 mm pixel
+      and 1 mm beam the spot on any leaf is the beam and nothing else; the four leaf tissues differ only in how
+      bright the spot is (6%, 32%, 2% and 19% of the light comes back), and a photograph shows that already.
+      A leaf's glow needs a beam and pixels of a few hundredths of a millimetre, or a wavelength the leaf does
+      not absorb (the scanner's 940 nm laser, which its colour camera does not see).
+    - On fruit the glow is millimetres wide, ten pixels and more at the scanner's scale, and the assumed changes
+      move it by a factor of 1.4 (softer) to 3 (browned). That is where a laser adds something a photograph does
+      not have. It fits what the fruit photos of (ai) show.
+    - For the crop direction this says: start on fruit. Strawberries tie it to AGAI.
+  - *What this does not show.* Everything of (al)'s last paragraph. The leaf coefficients are my assumptions tied
+    to one reflectance; a measured set for strawberry leaves and fruit at 635 nm would replace them.
+  - *Deviation.* The table's reach is followed to 4 beam radii only, so it gives no number for firm and soft fruit.
+  - *Code and files.* `experiments/e11_tissue_sim/tissue.py`, `tissue_camera.py` (not yet run to the end);
+    `results/e11/tissues.json`.

@@ -112,7 +112,7 @@ def spot(mua, musp, n=1.4, thickness=None, beam_radius=1.0, mm_per_px=0.3, size=
 def glow_radius(mua, musp, n, thickness, beam_radius, level=0.01):
     """distance from the centre (mm) at which the spot of a narrow beam has fallen to `level` of its value at one
     beam radius; a number for how far the glow reaches"""
-    rho = np.linspace(0.02 * beam_radius, 40 * beam_radius, 8000)
+    # the field reaches 4 beam radii each way; a spot that has not fallen to `level` by then is reported as infinite
     img, _ = spot(mua, musp, n, thickness, beam_radius, mm_per_px=beam_radius / 12, size=96, surface=0.10, fine=2)
     c = img.shape[0] // 2
     prof = 0.5 * (img[c, c:] + img[c - 1, c:])

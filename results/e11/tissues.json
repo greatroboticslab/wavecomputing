@@ -1,0 +1,100 @@
+{
+ "fruit flesh, firm": {
+  "mu_a": 0.02,
+  "mu_s_reduced": 1.6,
+  "n": 1.36,
+  "thickness_mm": null,
+  "source": "measured range (apple, pear)",
+  "decay_length_mm": 3.207501495497921,
+  "diffuse_reflectance": 0.5968033312425608,
+  "diffuse_reflectance_if_thick": 0.596803333127193,
+  "radius_at_1_percent_mm": {
+   "beam 1 mm": Infinity,
+   "beam 0.15 mm": Infinity
+  }
+ },
+ "fruit flesh, soft (watery)": {
+  "mu_a": 0.02,
+  "mu_s_reduced": 0.8,
+  "n": 1.36,
+  "thickness_mm": null,
+  "source": "assumed: scattering halved",
+  "decay_length_mm": 4.508348173337161,
+  "diffuse_reflectance": 0.4990602845068315,
+  "diffuse_reflectance_if_thick": 0.49906028642240247,
+  "radius_at_1_percent_mm": {
+   "beam 1 mm": Infinity,
+   "beam 0.15 mm": Infinity
+  }
+ },
+ "fruit flesh, browned": {
+  "mu_a": 0.2,
+  "mu_s_reduced": 1.6,
+  "n": 1.36,
+  "thickness_mm": null,
+  "source": "assumed: absorption ten-fold",
+  "decay_length_mm": 0.9622504486493761,
+  "diffuse_reflectance": 0.27458950786025255,
+  "diffuse_reflectance_if_thick": 0.2745895095751342,
+  "radius_at_1_percent_mm": {
+   "beam 1 mm": 3.375,
+   "beam 0.15 mm": Infinity
+  }
+ },
+ "leaf, green": {
+  "mu_a": 19.0,
+  "mu_s_reduced": 15.0,
+  "n": 1.42,
+  "thickness_mm": 0.2,
+  "source": "reflectance 6%, scattering assumed",
+  "decay_length_mm": 0.02271554252121273,
+  "diffuse_reflectance": 0.060605921981501165,
+  "diffuse_reflectance_if_thick": 0.06060592266835968,
+  "radius_at_1_percent_mm": {
+   "beam 1 mm": 1.875,
+   "beam 0.15 mm": 0.28125
+  }
+ },
+ "leaf, yellowed (chlorotic)": {
+  "mu_a": 1.2,
+  "mu_s_reduced": 15.0,
+  "n": 1.42,
+  "thickness_mm": 0.2,
+  "source": "assumed: reflectance about 35%",
+  "decay_length_mm": 0.13094570021973104,
+  "diffuse_reflectance": 0.31887062928120097,
+  "diffuse_reflectance_if_thick": 0.32331095363052376,
+  "radius_at_1_percent_mm": {
+   "beam 1 mm": 1.875,
+   "beam 0.15 mm": 0.45625
+  }
+ },
+ "leaf, water-soaked": {
+  "mu_a": 19.0,
+  "mu_s_reduced": 5.0,
+  "n": 1.36,
+  "thickness_mm": 0.2,
+  "source": "assumed: air spaces filled, scattering a third",
+  "decay_length_mm": 0.02703690352179376,
+  "diffuse_reflectance": 0.02235520006835425,
+  "diffuse_reflectance_if_thick": 0.022355200727903212,
+  "radius_at_1_percent_mm": {
+   "beam 1 mm": 1.875,
+   "beam 0.15 mm": 0.28125
+  }
+ },
+ "leaf, dead and brown": {
+  "mu_a": 6.0,
+  "mu_s_reduced": 25.0,
+  "n": 1.42,
+  "thickness_mm": 0.15,
+  "source": "assumed",
+  "decay_length_mm": 0.04233337566673017,
+  "diffuse_reflectance": 0.19419830647875252,
+  "diffuse_reflectance_if_thick": 0.19422200545171248,
+  "radius_at_1_percent_mm": {
+   "beam 1 mm": 1.875,
+   "beam 0.15 mm": 0.30624999999999997
+  }
+ }
+}
