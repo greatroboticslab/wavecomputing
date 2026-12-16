@@ -74,6 +74,7 @@ v.update({
     "e06_s3": f2(e06["primary"][2]["shuffled_mean"]),
     "twin0_r1": f2(e06["primary"][0]["twin"]["median"]), "twin0_r2": f2(e06["primary"][1]["twin"]["median"]),
     "w1": f"{e06c['beam_radius_px']['ch1']:.1f}", "w2": f"{e06c['beam_radius_px']['ch2']:.0f}",
+    "w1_old": f"{e06['beam_radius_px']['ch1']:.1f}", "w2_old": f"{e06['beam_radius_px']['ch2']:.1f}",
     "room1": f2(tg["ch1"]["room_light"][1]), "room2": f2(tg["ch2"]["room_light"][1]),
     "snr1": f"{halo['ch1']['outer_ring_over_far_spread'][1]:.1f}", "snr2": f"{halo['ch2']['outer_ring_over_far_spread'][1]:.1f}",
     "asm_dark1": f2(asm["as measured, radius 3.3 px, dark room"]["PM"]["balanced_accuracy"]),
