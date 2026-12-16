@@ -1,0 +1,439 @@
+% Methods and Results of the wave-computing paper, first integrated draft (15 December 2026).
+% Made by make_sections.py from methods_results_template.tex: every number comes from a result file under results/,
+% and the statements made in words are checked there. Edit the template, not methods_results.tex.
+% Needs amsmath, graphicx and booktabs. Citations are written out; they get \cite keys when the paper's .bib is set.
+
+\section{Methods}
+
+\subsection{Rigs and data}
+\paragraph{Scanner.} The lab's 3D scanner carries four lasers (two red at 635\,nm, one green at 530\,nm, one infrared
+at 940\,nm), a fringe projector, and a colour camera whose exposure cannot be set. A scan holds one photograph per
+laser and one with the lasers off. We use the scans published in the scanner's repository, which are 800-pixel JPEG
+previews: <<n_scans_laser>> scans with laser readings, of which <<n_scans>> scans of <<n_objects>> objects in five
+materials enter the material tests (plastic <<n_plastic>>, metal <<n_metal>>, paper <<n_paper>>, cardboard
+<<n_cardboard>>, foam <<n_foam>>). Each red laser gives <<n_spots>> spots that can be analysed.
+
+\paragraph{Robotic arm.} A second rig, a robotic arm with the same laser controller, photographs objects with its
+laser dot on them (1,705 labelled photographs of 33 objects).
+
+\paragraph{Phone photographs.} The lab's data hub holds <<f_photos>> phone photographs of <<f_samples>> fruit samples
+and <<v_photos>> of <<v_samples>> vegetable samples under a hand-held red laser pointer, taken at automatic exposure.
+They are private and are not reproduced here.
+
+\subsection{Ring measurements of a laser spot}
+The laser light of a spot is the photograph with the laser on minus the photograph with the lasers off,
+$D = I_{\text{on}} - I_{\text{off}}$. Around the centre of the spot we draw 13 rings whose radii are counted in beam radii
+(the radius at which the beam has fallen to 13.5\% of its peak) and measure two numbers in every ring $k$
+(Figure~\ref{fig:method}):
+\begin{itemize}
+\item the \emph{ring brightness} $P_k$, the mean of $D$ in the ring. Light that enters a material and leaves it some
+  distance away brightens the outer rings, so the shape of $P_k$ reflects how far light travels inside the material;
+\item the \emph{ring speckle} $K_k^2 = \big\langle (D/T - 1)^2 \big\rangle_k$, where $T$ is the smooth trend of the
+  spot. Laser light reflected at a surface is fully grainy; light that took many different paths inside the material
+  is smoother. $M_k = 1/K_k^2$ counts the independent grain patterns that add up.
+\end{itemize}
+Saturated pixels are left out. The beam radius of a laser is taken from its spots that are not saturated.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_method.png}
+\caption{The measurement. (a) A real spot of the second red laser with rings at 1, 2 and 3 beam radii. (b) The laser
+light in each ring. (c) The speckle number in each ring.}\label{fig:method}
+\end{figure}
+
+\subsection{Material readout and its test}
+A linear classifier (ridge) names the material from the 13 values of $P_k$ and the 13 values of $K_k^2$. Every object
+is predicted by a classifier that never saw it (leave one object out). The score is the accuracy averaged over the
+materials (balanced accuracy), so guessing scores 0.20 for five materials. Each test is repeated with the material
+labels shuffled among the objects. A set of <<n_objects>> objects in classes of <<n_plastic>>, <<n_metal>>,
+<<n_paper>>, <<n_cardboard>> and <<n_foam>> is small and lopsided, so we also draw simulated data sets of exactly
+that shape, 500 times, and score them the same way. We call these the \emph{twin sets}: they say what score to expect
+from a set like ours if its photographs were like the simulated ones.
+
+\subsection{Wave simulation of speckle}
+Simulated spots come from a simulation in three levels. (i) The scalar wave equation is solved exactly for <<fw_n>>
+point scatterers (Foldy--Lax equations). This contains all orders of multiple scattering and all interference, and it
+tests the principle that the field is a sum over paths. (ii) A path Monte Carlo through a half-space of small
+scatterers gives, for the light that leaves towards the camera, its distance from the entry point, its path length
+and its polarization. (iii) For a frame, the field on the object is drawn as a Gaussian random field with the
+covariance that these path statistics give; it passes the lens aperture, is detected as intensity, is integrated on
+pixels, and receives shot noise, read noise and quantisation. The speckle contrast is not put in by hand; it follows
+from the path statistics. With this simulation we made 240 objects in six made-up material classes (bare metal;
+strong, medium and weak volume scatterers; two glossy ones). The classes span strong to weak scattering and are not
+measurements of real materials. Every object gets a random brightness and a random surface print, so that a
+classifier cannot use the object's look.
+
+\subsection{A camera model fitted to the real frames}
+To make simulated frames that resemble the scanner's, the simulated camera is given room light, a glow around the
+spot, sensor noise and long exposures:
+\[
+I_{\text{on}} \;=\; \text{camera}\Big[\; (1-g)\,L \;+\; g\,(L * h) \;+\; A \;\Big], \qquad
+L = e \cdot b \cdot S, \qquad h(r) \propto \big(1 + r^2/r_0^2\big)^{-p/2},
+\]
+where $S$ is the simulated speckle image of the object, $b$ its brightness, $e$ the exposure and $A$ the room light;
+the glow takes a share $g$ of the laser light and spreads it with the wide kernel $h$. ``camera'' adds photon noise,
+saturates, rounds to 8 bits and applies JPEG compression. The eight settings ($g$, $r_0$, $p$, the noise level, and an
+exposure range for each red laser) are fitted so that simulated and real spots agree in numbers that need no labels:
+for every ring, how often it can be measured and the quartiles of its brightness and of its speckle, and how far out
+the centre is saturated. Half of the simulated objects serve the fit and the other half the check.
+
+\subsection{Hybrid frames: simulated laser light on real photographs}
+The colour camera barely records the 940\,nm laser. The 940\,nm photograph of a scan is therefore a second lasers-off
+photograph of the same scene, with its own camera noise and its own JPEG compression. We lay the simulated laser light
+on it:
+\[
+H \;=\; \text{JPEG}\Big[\, B \;+\; c(L) \,\Big], \qquad
+L \;=\; e\,\Big[\,(1-g)\,\rho\,S \;+\; g\,\big((\rho\,S) * h\big)\Big].
+\]
+$B$ is the 940\,nm photograph in linear light. $\rho$ is the surface's own pattern under the spot, its room-light
+brightness divided by its median around the spot. $h$ and $g$ are the camera's stray-light kernel and its share, here
+measured from the real spots (see below). The exposure $e$ is set for every hybrid frame so that, after JPEG, as many
+pixels are saturated as in the real spot at that place. $c(\cdot)$ is the camera's colour response to the red laser,
+measured from the real spots. A hybrid frame is analysed exactly like a real one: the real lasers-off photograph is
+subtracted, rings are drawn, ring brightness and ring speckle are measured.
+
+\paragraph{The white centre.} A real spot has a white centre, because there the red laser saturates the green and the
+blue channel too. In the hybrid frames, where the laser light alone would saturate red, green and blue are set just
+under their ceiling, and to the ceiling in an inner part. The size of that inner part is copied from a real spot of
+similar size on a similarly bright surface of another object, and it is matched after JPEG compression.
+
+\subsection{Telling simulated spots from real ones}
+How close simulated spots are to real ones is measured with a classifier (boosted trees) that receives the ring
+measurements of real and of simulated spots, 28 numbers per spot, and has to say which is which. We report its area
+under the ROC curve: 1 if every simulated spot gives itself away, 0.5 if the classifier cannot tell. A real object's
+spots and the hybrid frames that sit on that object are always kept together, so the classifier cannot learn the
+scene. A harder version adds ten numbers that the rings do not see (the shape of the core, how round the glow is, its
+colour, and whether it follows the surface's pattern).
+
+\subsection{The average real spot and the origin of its glow}
+Every real spot was taken at a different exposure: weakly exposed spots show the core, strongly exposed ones have a
+saturated core but show the far glow. If all spots have one shape $K$ and differ only by an amplitude,
+$D_s(x, y) = a_s\,K(x, y)$, then $K$ and the amplitudes $a_s$ can be solved for together from the unsaturated pixels
+of all spots, by alternating between the two. We did this for the <<n_spots>> spots of each red laser.
+
+To ask whether the glow lies on the object or is made in the camera, we measure how much the laser light follows the
+surface's pattern. In rings around the spot,
+\[
+\frac{D}{\langle D\rangle_{\text{ring}}} - 1 \;=\; m\,\Big(\frac{A}{\langle A\rangle_{\text{ring}}} - 1\Big),
+\]
+where $A$ is the room-light brightness of the surface. Laser light that lies on the object is dimmer where the
+surface is dark, so it gives a large $m$; stray light inside the lens lands on the sensor whatever the surface looks
+like there, so it gives a small $m$. JPEG and noise pull $m$ below 1 in both cases, so $m$ is measured in the same way
+on hybrid frames of both kinds and compared with the real spots.
+
+\subsection{A diffusion model of the spot on plant tissue}
+A narrow beam enters the tissue; inside, the light is scattered many times and part of it is absorbed. For a thick
+tissue the light that comes back out at a distance $\rho$ from the beam is (Farrell, Patterson and Wilson 1992)
+\[
+R(\rho) \;=\; \frac{a'}{4\pi}\Big[\,F(z_0) + F(z_0 + 2 z_b)\,\Big], \qquad
+F(z) \;=\; z\,\Big(\mu_{\text{eff}} + \frac{1}{r}\Big)\,\frac{e^{-\mu_{\text{eff}}\, r}}{r^2}, \qquad r = \sqrt{\rho^2 + z^2},
+\]
+\[
+a' = \frac{\mu_s'}{\mu_a + \mu_s'}, \qquad \mu_{\text{eff}} = \sqrt{3\,\mu_a\,(\mu_a + \mu_s')}, \qquad
+z_0 = \frac{1}{\mu_a + \mu_s'}, \qquad z_b = \frac{2A}{3\,(\mu_a + \mu_s')},
+\]
+where $\mu_a$ is the absorption of the tissue and $\mu_s'$ its reduced scattering, both per millimetre, and $A$
+accounts for light that is turned back at the surface from inside. Far from the beam the glow falls mainly like
+$e^{-\mu_{\text{eff}}\rho}$; we call $1/\mu_{\text{eff}}$ the decay length. A leaf is a thin sheet, and for it the
+formula gets mirror terms for the far side of the sheet (Contini et al.\ 1997). The spot is the beam's own shape, sent
+back by the surface, plus the beam spread out by $R$:
+\[
+S \;=\; s\,B \;+\; (1-s)\,\big(B * R\big),
+\]
+with $B$ the beam and $s$ the share that the surface sends back directly (0.05 to 0.20 in the simulation). As a check,
+$R$ added up over the whole surface must give the total share of light that comes back, for which Farrell et al.\ give
+an exact formula; the code agrees with it within 0.01\% for six pairs of coefficients.
+
+In this model the total share of light that comes back depends on $a'$ only, that is on the ratio of $\mu_a$ to
+$\mu_s'$. A photograph sees that share and cannot separate absorption from scattering. The fall-off of the glow gives
+$\mu_{\text{eff}}$, a second and different combination. Photograph and laser spot together give both coefficients.
+
+\paragraph{Tissue coefficients.} Only the firm fruit flesh rests on measurements: its coefficients lie in the
+published range for apples and pears near 670\,nm (Cubeddu et al.\ 2001). All other tissues are our assumptions: soft
+flesh has half the scattering, browned flesh ten times the absorption; the green leaf's absorption is set so that the
+model returns 6\% of red light, the textbook figure for a green leaf; its scattering and all the changed leaves are
+guesses (Table~\ref{tab:tissues}).
+
+\subsection{Simulated tissue through the scanner's camera}
+Each of the seven tissues is laid, as a hybrid frame with the white centre, on the <<n_spots>> real places of each red
+laser, with the exposure of the real spot at that place (<<n_frames>> frames). Each tissue is a population: its two
+coefficients vary by about 20\% from spot to spot. A classifier then has to tell two tissues apart from their ring
+measurements (area under the ROC curve). Because every tissue sits on the same places, two tissues can also be
+compared at the same place, with the same background and the same exposure. This paired comparison was made after the
+classifier's scores were known and was not planned.
+
+\subsection{Phone photographs of fruit and vegetables}
+In the fruit photographs we fitted how fast the glow falls off with distance from the spot (a decay length, in
+pixels) and measured how well it repeats between photographs of the same fruit (intraclass correlation). The
+vegetable photographs were looked at after the tissue model had been computed, by eye and with one crude size (the
+radius of the area in which red clearly exceeds the other channels). They are an illustration, not a test.
+
+\subsection{Plans, scoring and reporting}
+Every experiment was written into a dated lab notebook with its predictions before it was scored, and every result is
+reported, including the predictions that missed. Analyses made after results were seen are marked as such. A test
+object is never in training. Code, result files and the notebook are public:
+\texttt{github.com/greatroboticslab/wavecomputing}.
+
+\section{Results}
+
+\subsection{The existing laser data do not show the material}
+From the scanner's laser readings alone, the material of an unseen object is named only a little better than chance:
+<<e01_laser>> on <<e01_objects>> objects, where guessing gives 0.20 ($P = <<e01_p>>$ against shuffled labels). A
+plain photograph of the same objects through an image encoder gives <<e01_photo>>. A random split of the scans, which
+lets scans of one object fall on both sides, would have shown <<e01_leaky_laser>> and <<e01_leaky_photo>>.
+
+Trained on the scanner's red-laser spots (<<e02_scanner>> spots) and tested on the robotic arm's photographs
+(<<e02_arm>> spots of <<e02_units>> objects), a classifier is at chance: <<e02_4>> against 0.25 for four materials,
+and <<e02_pm>> against 0.50 for plastic against metal.
+
+The ring measurements give the same answer. The linear readout scores <<e06_r1>> and <<e06_r2>> for the two red
+lasers and <<e06_all>> for three lasers together; with shuffled labels it scores <<e06_s1>>, <<e06_s2>> and
+<<e06_s3>>. The twin sets predicted <<twin0_r1>> and <<twin0_r2>> for the two red lasers, and fewer than 1\% of their
+draws come out as low as the real photographs did (Figure~\ref{fig:twin}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{e06_fig1_real_against_twin.png}
+\caption{Blue: the real photographs. Grey: the same test with shuffled labels. Orange: what simulated sets of the same
+size and shape give.}\label{fig:twin}
+\end{figure}
+
+\subsection{In simulation the ring measurements name the material}
+On simulated frames taken the way a planned capture would take them (zoomed in, three exposures, two frames, room
+dark), the linear readout names the class of objects whose material parameters were never in training <<e05_std>> of
+the time, and boosted trees <<e05_trees>> (six classes, chance <<chance6>>). In the exact wave solution the speckle
+correlations agree with the path formulas within <<fw_diff>>, where the plan had allowed 0.10.
+
+\subsection{How the real frames differ from the simulated ones}
+Measured on the real frames without any labels:
+\begin{enumerate}
+\item \textbf{The room light was on.} With the lasers off, the surroundings of a spot already fill <<room1>> and
+  <<room2>> of the camera's range (median, the two red lasers). The laser light is then a small difference of two
+  bright photographs; in the outermost ring it is only <<snr1>> to <<snr2>> times the pixel noise.
+\item \textbf{The spot is small.} The beam radius is about <<w1>> pixels for the first red laser and at most <<w2>>
+  for the second.
+\item \textbf{One long exposure.} The camera chooses its own exposure, and the core is saturated in <<clip_n>> of
+  <<clip_of>> spots.
+\item \textbf{A glow.} Between 1.5 and 3.4 beam radii the average real spot falls <<fall_1>>-fold (first red laser)
+  and <<fall_2>>-fold (second). The simulated materials, before any camera, fall <<sim_lo>>-fold to <<sim_hi>>-fold
+  there.
+\end{enumerate}
+With the real beam size and a dark room the readout on simulated frames still scores <<asm_dark1>> and <<asm_dark2>>
+(six classes, chance <<chance6>>); with the room light on it drops to <<asm_room1>> and <<asm_room2>>. The room light
+is the largest single factor we found.
+
+\subsection{A simulation fitted to the real frames predicts the failure}
+The fit of the camera model asks for a strong glow ($g = <<g_pct>>\%$ of the laser light, spread almost evenly over
+the window), a noisy sensor, and exposures <<exp_lo>> to <<exp_hi>> times the exposure a planned capture would start
+with. Without a glow the best fit is <<noglow_ratio>> times farther from the real frames. Ring by ring the fitted
+simulation follows the real spots; the mismatch is about a seventh of what it was. For a set of the size and shape of
+ours it predicts <<twin_fit>> (chance 0.20), where the unfitted simulation had promised about 0.5. The real frames
+give <<real_1>> and <<real_2>> with the measured beam radii. So once the simulation is made to look like our
+photographs, it predicts the failure we saw.
+
+In the fitted simulation the cure is how the frames are taken (six classes, chance <<chance6>>):
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & first red laser & second red laser\\
+\midrule
+as the scanner takes its photographs now & <<c_fit1>> & <<c_fit2>>\\
+room light off & <<c_dark1>> & <<c_dark2>>\\
+three exposures instead of one & <<c_br1>> & <<c_br2>>\\
+room light off and three exposures & <<c_both1>> & <<c_both2>>\\
+\quad \ldots and two frames, no JPEG & <<c_two1>> & <<c_two2>>\\
+\quad \ldots and a less noisy sensor & <<c_quiet1>> & <<c_quiet2>>\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Simulated light on real photographs}
+Table~\ref{tab:tell} follows the simulated spots as they take more from the real photographs. A classifier tells the
+fitted simulation from real spots at <<a0_1>> and <<a0_2>>; hybrid frames with the measured stray light and the white
+centre at <<a5_1>> and <<a5_2>>. Two halves of the real spots are told apart at <<fl_1>> and <<fl_2>>, so the hybrid
+frames are closer to the real ones, not identical. With the ten further numbers on shape and colour the classifier
+scores <<x3_1>> and <<x3_2>> before the white-centre rule and <<x5_1>> and <<x5_2>> with it.
+
+\begin{table}[!htb]
+\centering
+\caption{How well a classifier tells simulated spots from real ones (area under the ROC curve; 0.5 = cannot tell).}
+\label{tab:tell}
+\begin{tabular}{llcc}
+\toprule
+simulated spots & what they take from the real photographs & red 1 & red 2\\
+\midrule
+fitted simulation & ring statistics only & <<a0_1>> & <<a0_2>>\\
+hybrid, step 1 & the scene, the camera noise and the exposure & <<a1_1>> & <<a1_2>>\\
+hybrid, step 2 & also the surface's pattern and the colour response & <<a2_1>> & <<a2_2>>\\
+hybrid, step 3 & also the stray light, measured from the real spots & <<a3_1>> & <<a3_2>>\\
+hybrid, step 4 & also the size of the white centre & <<a5_1>> & <<a5_2>>\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The white centre.} In the real spots the white patch has <<wr_1>> and <<wr_2>> of the radius of the
+red-saturated patch around it (median). Before the rule the simulated spots had <<w3_1>> and <<w3_2>>, and on the
+darker half of the surfaces no white centre at all; with the rule they have <<w5_1>> and <<w5_2>>, and on the darker
+half <<w5d_1>> and <<w5d_2>> (real: <<wrd_1>> and <<wrd_2>>). The distance between the simulated and the real
+distribution of this ratio (Kolmogorov--Smirnov) fell from <<ks3_1>> and <<ks3_2>> to <<ks5_1>> and <<ks5_2>>
+(Figure~\ref{fig:gallery}). The rule was reshaped three times with the pictures and the scores in view, so these
+scores describe a repair and not a clean test.
+
+\paragraph{What still gives a simulated spot away.} Real spots are rougher: the variance inside a ring is <<vr_1>>
+and <<vr_2>> times larger than in the hybrid frames. On dark objects the real glow is wider and deeper red, and the
+simulated centre has a ragged edge where the real one is smooth.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{e10_fig1_real_and_simulated_spots.png}
+\caption{Real spots (first row of each block), simulated laser light on a real photograph of the same place (second
+row) and the photograph with the lasers off (third row). The spots are chosen by rank of exposure, not by eye.}
+\label{fig:gallery}
+\end{figure}
+
+\subsection{The glow around the real spots is stray light of the camera}
+The average spot, stacked from <<n_spots>> spots per laser, is the same for two halves of the objects within <<hv_1>>
+and <<hv_2>> (in $\log_{10}$, from 1 to 6 beam radii; Figure~\ref{fig:shape}). The laser light in the glow hardly
+follows the surface's pattern (Table~\ref{tab:pattern}). At every distance and for both lasers the real spots give
+what hybrid frames with a glow made in the lens give, and the value for a glow that lies on the object is outside the
+real interval. As far as this test can see, the glow around our spots is stray light made in the camera, the same
+kernel for every material. One limit: light that travels inside a material under its surface would not follow the
+room-light pattern either.
+
+\begin{table}[!htb]
+\centering
+\caption{How much the laser light follows the surface's pattern (slope $m$; 95\% interval for the real spots).}
+\label{tab:pattern}
+\begin{tabular}{llccc}
+\toprule
+ & distance & real spots & hybrid, glow made & hybrid, glow\\
+ & (beam radii) & & in the lens & on the object\\
+\midrule
+red 1 & 1.5 to 3.5 & <<m1a>> [<<m1a_lo>>, <<m1a_hi>>] & <<l1a>> & <<o1a>>\\
+ & 3.5 to 6 & <<m1b>> [<<m1b_lo>>, <<m1b_hi>>] & <<l1b>> & <<o1b>>\\
+ & 6 to 9 & <<m1c>> [<<m1c_lo>>, <<m1c_hi>>] & <<l1c>> & <<o1c>>\\
+red 2 & 1.5 to 3.5 & <<m2a>> [<<m2a_lo>>, <<m2a_hi>>] & <<l2a>> & <<o2a>>\\
+ & 3.5 to 6 & <<m2b>> [<<m2b_lo>>, <<m2b_hi>>] & <<l2b>> & <<o2b>>\\
+ & 6 to 9 & <<m2c>> [<<m2c_lo>>, <<m2c_hi>>] & <<l2c>> & <<o2c>>\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+If the rings from 1.5 beam radii outwards hold mostly stray light, their brightness tells how strongly a spot was
+exposed and not what the object is made of. With real scenes under the simulated materials the readout scores
+<<ro_1>> and <<ro_2>> on all 240 simulated objects (chance <<chance6>>), and <<tw_1>> and <<tw_2>> in the median for
+sets of the size and shape of ours (chance 0.20). The real frames' <<real_1>> and <<real_2>> lie inside the range of
+those sets (5th to 95th percentile).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{e08_fig2_measured_spot_shape.png}
+\caption{(a, b) The average real spot against distance (blue; thin lines: the two halves of the objects) and the range
+of the simulated materials before any camera (orange). (c, d) The average spot in two dimensions; circles at 2 and 4
+beam radii. (e, f) How much the laser light follows the surface's pattern: real spots with their interval, and hybrid
+frames of both kinds.}\label{fig:shape}
+\end{figure}
+
+\subsection{Plant tissue: fruit glows, a leaf does not}
+Table~\ref{tab:tissues} gives the model's spot for seven tissues at our red wavelength. In firm fruit flesh the glow
+has a decay length of <<dl_ff>>\,mm; the assumed changes move it to <<dl_fs>>\,mm (soft) and <<dl_fb>>\,mm (browned).
+With a beam of 1\,mm radius the glow on fruit is millimetres wide. In a green leaf the decay length is <<dl_lg>>\,mm,
+and at most <<dl_ly>>\,mm in the changed leaves, so at the scale of our scanner (a pixel of about 0.3\,mm, a beam of
+about 1\,mm radius, both assumed) the spot on every leaf is the beam itself (Figure~\ref{fig:tissue}). The leaves
+then differ only in how bright the spot is, which a plain photograph shows already. For leaves a red laser needs a
+beam and pixels of a few hundredths of a millimetre, or a wavelength that the leaf does not absorb.
+
+\begin{table}[!htb]
+\centering
+\caption{Tissues of the simulation at about 635\,nm. Only the firm fruit flesh rests on measurements; the others are
+assumptions.}\label{tab:tissues}
+\begin{tabular}{lcccc}
+\toprule
+tissue & $\mu_a$ (1/mm) & $\mu_s'$ (1/mm) & decay length (mm) & share that comes back\\
+\midrule
+fruit, firm & <<mua_ff>> & <<mus_ff>> & <<dl_ff>> & <<rd_ff>>\\
+fruit, soft and watery & <<mua_fs>> & <<mus_fs>> & <<dl_fs>> & <<rd_fs>>\\
+fruit, browned & <<mua_fb>> & <<mus_fb>> & <<dl_fb>> & <<rd_fb>>\\
+leaf, green & <<mua_lg>> & <<mus_lg>> & <<dl_lg>> & <<rd_lg>>\\
+leaf, yellowed & <<mua_ly>> & <<mus_ly>> & <<dl_ly>> & <<rd_ly>>\\
+leaf, water-soaked & <<mua_lw>> & <<mus_lw>> & <<dl_lw>> & <<rd_lw>>\\
+leaf, dead and brown & <<mua_ld>> & <<mus_ld>> & <<dl_ld>> & <<rd_ld>>\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{e11_fig1_tissue_spots_before_the_camera.png}
+\caption{The laser spot on each tissue before any camera, from the diffusion model. (a) With a beam of 1\,mm radius
+the fruit tissues (solid) glow far beyond the beam; the leaves (dashed) lie on the grey curve of the beam itself.
+(b) With a beam of 0.15\,mm radius the leaves begin to separate.}\label{fig:tissue}
+\end{figure}
+
+\subsection{Through the scanner's camera, browning shows only in part}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+pair (area under the ROC curve) & red 1 & red 2\\
+\midrule
+firm fruit against browned fruit & <<t_fb_1>> & <<t_fb_2>>\\
+firm fruit against soft fruit & <<t_fs_1>> & <<t_fs_2>>\\
+green leaf against yellowed leaf & <<t_ly_1>> & <<t_ly_2>>\\
+green leaf against water-soaked leaf & <<t_lw_1>> & <<t_lw_2>>\\
+\bottomrule
+\end{tabular}
+\end{center}
+The leaf pairs are at chance, as predicted. For both fruit pairs we had predicted 0.80 or more; that prediction
+missed.
+
+At the same place, with the same background and exposure, the rings of browned fruit are <<pb_dim_1>>\% dimmer than
+those of firm fruit, and they are the dimmer ones at <<pb_share_1>>\% of the places (first red laser;
+<<pb_dim_2>>\% and <<pb_share_2>>\% for the second). Soft fruit is <<ps_bright_1>>\% brighter than firm fruit
+(<<ps_bright_2>>\% for the second laser). So the glow does come through the camera. But the rings of one and the same
+tissue change from place to place by a factor of <<sp_lo_1>> to <<sp_hi_1>> (one standard deviation), because every
+spot of the scanner has its own exposure and its own background. That is as much as the browning changes them, or
+more (Figure~\ref{fig:same}). In this simulation it is the way the frames are taken that hides the tissue, as it was
+for the simulated lab objects.
+
+Two limits of this test. The exposure rule gives two tissues at one place the same saturated area, so the test sees
+the shape of the spot and not how much light a tissue returns; with a fixed exposure the returned light is a second
+measurement (firm fruit returns <<rd_ff>> of the light, browned fruit <<rd_fb>>). And on bright surfaces the exposure
+rule makes the simulated spots too weak; how much that lowers the scores was not measured.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_same_place.png}
+\caption{Two tissues at the same place. Lines: ring brightness of the changed tissue divided by that of the healthy
+tissue at the same place (median over places). Grey band: how much the rings of one tissue change from place to
+place. The browned fruit's line lies inside the band.}\label{fig:same}
+\end{figure}
+
+\subsection{What the phone photographs show}
+On fruit the laser light visibly spreads inside the object, which the plastic and metal objects never showed. The
+set cannot measure it. The fall-off of the glow could be fitted in <<f_decay>> of the <<f_photos>> photographs
+(<<f_decay_pct>>\%; we had expected at least 70\%), and where it could, it repeats only moderately between
+photographs of the same fruit (intraclass correlation <<f_icc>>). In the vegetable photographs the spot is a small
+sharp dot on all <<v_leaf>> leaf samples (<<v_leaf_lo>> to <<v_leaf_hi>> pixels in radius) and a white centre in a
+wide glow on all <<v_bulky>> whole vegetables (<<v_bulky_lo>> to <<v_bulky_hi>> pixels; the count stops near 100),
+which is what the model says: a leaf shows the beam, bulky pale tissue glows.
+
+These photographs cannot train a laser model. They are taken at automatic exposure, without a photograph of the same
+scene with the laser off and without a scale; there are one to three fruits per kind; and the fruit carries ripeness
+labels only. The vegetables carry health scores, but these vary on the leaves (<<v_leaf_low>> of the <<v_leaf>> leaf
+samples have score 1 or 2, <<v_leaf_high>> have 4 or 5), where the red laser has nothing to read, and
+<<v_bulky_5>> of the <<v_bulky>> whole vegetables have score 5. No set we have shows healthy and diseased plant
+tissue of one kind under a laser in a way that can be measured.
+
+\subsection{What the next capture needs}
+The results above say what a capture must have before a laser model can be trained and tested:
+\begin{enumerate}
+\item one fixed exposure for all shots, set so that the centre of the spot is not saturated; better two or three
+  fixed exposures, a short one for the centre and a long one for the far glow;
+\item a photograph with the lasers off from the same position;
+\item the same distance and angle for every shot, and a scale in the frame;
+\item room light off or low;
+\item several fruits per kind, each with a healthy place and a changed place, to replace the assumed coefficients
+  with measured ones;
+\item a piece of bare metal in every session: it reflects at its surface only, so its spot measures the camera's own
+  stray light, which can then be subtracted.
+\end{enumerate}

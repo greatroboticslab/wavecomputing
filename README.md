@@ -138,3 +138,6 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   The arm's software can now shoot one position with the lasers off and with each laser alone at a set exposure,
   which is the capture needed. What data exists: [docs/DATA.md](docs/DATA.md). Weekly note for 20 December (E09
   to E11 and this look): [docs/weekly_notes/2026-12-20](docs/weekly_notes/2026-12-20).
+- 2026-12-15: first integrated draft of the paper's Methods and Results, asked for by Dr. Zhang:
+  [docs/paper](docs/paper). `make_sections.py` fills its numbers from the result files of E01 to E11 and checks the
+  statements made in words; nothing new was measured.
