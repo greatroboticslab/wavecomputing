@@ -49,7 +49,7 @@ simulated spots, the crop-disease direction, and the fruit data in the data hub.
 
 \section{The bright centre}
 \paragraph{What was wrong.} A real spot has a white centre: there the red laser is so strong that the green and the
-blue channel of the camera saturate too. In last week's simulated spots green and blue rose with the light that
+blue channel of the camera saturate too. In the last note's simulated spots green and blue rose with the light that
 saturates red \emph{at that pixel}. A dark object saturates red late, so its simulated spot never turned white. On
 the darker half of the surfaces the white centre was missing altogether.
 
@@ -65,19 +65,19 @@ the red-saturated patch around it.
 \toprule
  & red 1 & red 2\\
 \midrule
-\emph{White radius over red radius, median}\\
+\multicolumn{3}{l}{\emph{White radius over red radius, median}}\\
 real spots & <<wr_1>> & <<wr_2>>\\
 simulated, last note & <<w3_1>> & <<w3_2>>\\
 simulated, now & <<w5_1>> & <<w5_2>>\\
-\emph{The same on the darker half of the surfaces}\\
+\multicolumn{3}{l}{\emph{The same on the darker half of the surfaces}}\\
 real spots & <<wrd_1>> & <<wrd_2>>\\
 simulated, last note & <<w3d_1>> & <<w3d_2>>\\
 simulated, now & <<w5d_1>> & <<w5d_2>>\\
-\emph{Spots with no white centre}\\
+\multicolumn{3}{l}{\emph{Spots with no white centre}}\\
 real spots & <<nr_1>>\% & <<nr_2>>\%\\
 simulated, last note & <<n3_1>>\% & <<n3_2>>\%\\
 simulated, now & <<n5_1>>\% & <<n5_2>>\%\\
-\emph{Distance between the simulated and the real distribution (0 = the same)}\\
+\multicolumn{3}{l}{\emph{Distance between the simulated and the real distribution (0 = the same)}}\\
 last note & <<ks3_1>> & <<ks3_2>>\\
 now & <<ks5_1>> & <<ks5_2>>\\
 \bottomrule
@@ -128,17 +128,17 @@ is absorbed. What comes back out at a distance $\rho$ from the beam is, for a th
 Wilson 1992),
 \[
 R(\rho) \;=\; \frac{a'}{4\pi}\Big[\,F(z_0) + F(z_0 + 2 z_b)\,\Big], \qquad
-F(z) \;=\; z\,\Big(\mu_\text{eff} + \frac{1}{r}\Big)\,\frac{e^{-\mu_\text{eff}\, r}}{r^2}, \qquad r = \sqrt{\rho^2 + z^2},
+F(z) \;=\; z\,\Big(\mu_{\text{eff}} + \frac{1}{r}\Big)\,\frac{e^{-\mu_{\text{eff}}\, r}}{r^2}, \qquad r = \sqrt{\rho^2 + z^2},
 \]
 with
 \[
-a' = \frac{\mu_s'}{\mu_a + \mu_s'}, \qquad \mu_\text{eff} = \sqrt{3\,\mu_a\,(\mu_a + \mu_s')}, \qquad
+a' = \frac{\mu_s'}{\mu_a + \mu_s'}, \qquad \mu_{\text{eff}} = \sqrt{3\,\mu_a\,(\mu_a + \mu_s')}, \qquad
 z_0 = \frac{1}{\mu_a + \mu_s'}, \qquad z_b = \frac{2A}{3\,(\mu_a + \mu_s')}.
 \]
 \begin{itemize}
 \item $\mu_a$ is the absorption of the tissue and $\mu_s'$ its scattering, both per millimetre. These two numbers
   are the tissue, as far as red light is concerned.
-\item Far from the beam the glow falls mainly like $e^{-\mu_\text{eff}\rho}$. I call $1/\mu_\text{eff}$ the decay
+\item Far from the beam the glow falls mainly like $e^{-\mu_{\text{eff}}\rho}$. I call $1/\mu_{\text{eff}}$ the decay
   length: the distance over which this factor falls to about a third.
 \item $A$ comes from the refractive index and accounts for light that is turned back at the surface from inside.
 \item A leaf is a thin sheet, not a thick block. For it the formula gets mirror terms for the far side of the sheet
@@ -156,18 +156,19 @@ which Farrell has an exact formula. My code agrees with it within 0.01\% for six
 
 \paragraph{What a photo sees and what the laser adds.} In this model the total share of light that comes back
 depends on $a'$ only, that is on the ratio of $\mu_a$ to $\mu_s'$. A photo sees this share and nothing else, so it
-cannot separate absorption from scattering. The fall-off of the glow gives $\mu_\text{eff}$, a second and different combination of
-the two. Photo and laser spot together give both numbers. That is the case for adding a laser to AGAI's photos.
+cannot separate absorption from scattering. The fall-off of the glow gives $\mu_{\text{eff}}$, a second and
+different combination of the two. Photo and laser spot together give both numbers. That is the case for adding a
+laser to AGAI's photos.
 
 \paragraph{The tissues} (at our red wavelength, about 635\,nm).
 \begin{center}
 \begin{tabular}{lcccc}
 \toprule
-tissue & $\mu_a$ (1/mm) & $\mu_s'$ (1/mm) & decay length (mm) & light that comes back\\
+tissue & $\mu_a$ (1/mm) & $\mu_s'$ (1/mm) & decay length (mm) & comes back\\
 \midrule
-fruit flesh, firm & <<mua_ff>> & <<mus_ff>> & <<dl_ff>> & <<rd_ff>>\\
-fruit flesh, soft and watery & <<mua_fs>> & <<mus_fs>> & <<dl_fs>> & <<rd_fs>>\\
-fruit flesh, browned & <<mua_fb>> & <<mus_fb>> & <<dl_fb>> & <<rd_fb>>\\
+fruit, firm & <<mua_ff>> & <<mus_ff>> & <<dl_ff>> & <<rd_ff>>\\
+fruit, soft and watery & <<mua_fs>> & <<mus_fs>> & <<dl_fs>> & <<rd_fs>>\\
+fruit, browned & <<mua_fb>> & <<mus_fb>> & <<dl_fb>> & <<rd_fb>>\\
 leaf, green & <<mua_lg>> & <<mus_lg>> & <<dl_lg>> & <<rd_lg>>\\
 leaf, yellowed & <<mua_ly>> & <<mus_ly>> & <<dl_ly>> & <<rd_ly>>\\
 leaf, water-soaked & <<mua_lw>> & <<mus_lw>> & <<dl_lw>> & <<rd_lw>>\\
@@ -220,7 +221,8 @@ test.
 \item On all <<v_leaf>> leaf samples (zucchini, squash, lettuce and eggplant leaves) the laser spot is a small sharp
   red dot with no glow around it: <<v_leaf_lo>> to <<v_leaf_hi>> pixels in radius.
 \item On all <<v_bulky>> whole vegetables (broccoli, cauliflower, peas, potatoes, onion) it is a white centre in a
-  wide red glow: <<v_bulky_lo>> to <<v_bulky_hi>> pixels in radius, in photos of about the same size.
+  wide red glow: <<v_bulky_lo>> to <<v_bulky_hi>> pixels in radius (my count stops near <<v_bulky_hi>>), in photos
+  of about the same size.
 \end{itemize}
 That is what the model says: a leaf shows the beam, bulky pale tissue glows.
 
@@ -276,17 +278,22 @@ sits on the same places, so two tissues can be compared at the same place, with 
   <<sp_hi_1>> (one standard deviation), because every spot of our scanner has its own exposure and its own
   background. That is as much as the browning changes them, or more.
 \end{itemize}
-So the reason is the same as for the lab objects: it is how the frames are taken, not the tissue. One limit of this
-test: the exposure rule gives two tissues at one place the same saturated area, so the test sees the shape of the
-spot and not how much light a tissue returns. With a fixed exposure the amount of returned light is a second
-measurement (firm fruit returns <<rd_ff>> of the light, browned fruit <<rd_fb>>).
+So in this simulation it is the way the frames are taken that hides the tissue. The note of 29 November found the
+same for the simulated lab objects. Two limits of this test:
+\begin{itemize}
+\item The exposure rule gives two tissues at one place the same saturated area, so the test sees the shape of the
+  spot and not how much light a tissue returns. With a fixed exposure the amount of returned light is a second
+  measurement (firm fruit returns <<rd_ff>> of the light, browned fruit <<rd_fb>>).
+\item On bright surfaces my exposure rule makes the simulated spots too weak (Figure~\ref{fig:through}, third and
+  fifth place). How much that lowers the scores was not measured.
+\end{itemize}
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.60\textwidth]{e11_fig2_tissue_spots_through_the_camera.png}
 \caption{Simulated tissue spots as our scanner's camera would record them, at five real places. Top row: the real
 spot at that place. At the third and the fifth place (bright surfaces) the simulated spots are much weaker than the
-real one; that is a fault of my exposure rule on bright surfaces.}
+real one.}
 \label{fig:through}
 \end{figure}
 
@@ -316,7 +323,7 @@ frames.}
 \paragraph{The robotic arm can take it.} The arm's software was updated on 12 December with \emph{laser passes}:
 the arm visits every saved position once per pass, and a pass sets which lasers are on and a manual exposure for
 each camera. A pass with no laser is the lasers-off photo, and a test button shows how many pixels are saturated.
-That is items 1 to 3 of the list. I have read this in the arm's code and manual and have not tried it. The manual
+That covers items 1 to 3 of the list. I have read this in the arm's code and manual and have not tried it. The manual
 says that some webcams ignore a manual exposure, so that is the first thing to check on the arm's camera.
 
 \section{From there to a laser model}
@@ -362,7 +369,7 @@ says that some webcams ignore a manual exposure, so that is the first thing to c
 \begin{description}[leftmargin=1.6em,itemsep=1pt]
 \item[Glow] the laser light around the centre of a spot. On fruit it is light that went into the tissue and came
   back out beside the beam.
-\item[Decay length] the distance over which the glow falls to about a third ($1/\mu_\text{eff}$).
+\item[Decay length] the distance over which the glow falls to about a third ($1/\mu_{\text{eff}}$).
 \item[Saturated] brighter than the camera can record.
 \item[Beam radius] the radius at which the laser beam has fallen to 13.5\% of its peak.
 \item[Rings] circles around the centre of a spot, a quarter of a beam radius apart; the brightness in each ring is
