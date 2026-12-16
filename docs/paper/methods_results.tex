@@ -121,9 +121,11 @@ surface is dark, so it gives a large $m$; stray light inside the lens lands on t
 like there, so it gives a small $m$. JPEG and noise pull $m$ below 1 in both cases, so $m$ is measured in the same way
 on hybrid frames of both kinds and compared with the real spots.
 
-\subsection{A diffusion model of the spot on plant tissue}
-A narrow beam enters the tissue; inside, the light is scattered many times and part of it is absorbed. For a thick
-tissue the light that comes back out at a distance $\rho$ from the beam is (Farrell, Patterson and Wilson 1992)
+\subsection{A light-diffusion model of the spot on plant tissue}
+A narrow beam enters the tissue; inside, the light is scattered many times and part of it is absorbed. We describe
+this with the diffusion theory of light transport. It is physics, and it is unrelated to the generative ``diffusion
+models'' of machine learning. For a thick tissue the light that comes back out at a distance $\rho$ from the beam is
+(Farrell, Patterson and Wilson 1992)
 \[
 R(\rho) \;=\; \frac{a'}{4\pi}\Big[\,F(z_0) + F(z_0 + 2 z_b)\,\Big], \qquad
 F(z) \;=\; z\,\Big(\mu_{\text{eff}} + \frac{1}{r}\Big)\,\frac{e^{-\mu_{\text{eff}}\, r}}{r^2}, \qquad r = \sqrt{\rho^2 + z^2},
@@ -367,7 +369,7 @@ leaf, dead and brown & 6 & 25 & 0.042 & 0.19\\
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{e11_fig1_tissue_spots_before_the_camera.png}
-\caption{The laser spot on each tissue before any camera, from the diffusion model. (a) With a beam of 1\,mm radius
+\caption{The laser spot on each tissue before any camera, from the light-diffusion model. (a) With a beam of 1\,mm radius
 the fruit tissues (solid) glow far beyond the beam; the leaves (dashed) lie on the grey curve of the beam itself.
 (b) With a beam of 0.15\,mm radius the leaves begin to separate.}\label{fig:tissue}
 \end{figure}
