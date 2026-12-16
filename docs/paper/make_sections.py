@@ -203,6 +203,11 @@ h = leaf["health_scores"]
 v["v_leaf_low"], v["v_leaf_high"] = str(h.get("1", 0) + h.get("2", 0)), str(h.get("4", 0) + h.get("5", 0))
 v["v_bulky_5"] = str(bulky["health_scores"].get("5", 0))
 assert leaf["red_excess_px"]["max"] * 5 < bulky["red_excess_px"]["min"]                        # a small dot against a wide glow
+# the paper's fig6 and fig7 carry example photographs of the lab's private data hub (make_paper_figs.py --insets);
+# the figures in this repository are drawn without them
+v["inset_caption"] = ("Insets: phone photographs from the lab's data hub of a red laser pointer on a zucchini leaf, an "
+                      "orange and a sweet potato. They are examples only; the curves are the model and are not fitted to "
+                      "these photographs.")
 assert F9["decay_measured"] / F9["photos"] < 0.70                                              # the expectation that missed
 
 t = open(os.path.join(here, "methods_results_template.tex"), encoding="utf-8").read()
@@ -214,12 +219,5 @@ for k in used:
 assert "<<" not in t
 with open(os.path.join(here, "methods_results.tex"), "w", encoding="utf-8", newline="\n") as f:
     f.write(t)
-figs = os.path.join(here, "paper_figs")
-os.makedirs(figs, exist_ok=True)
-notes = os.path.join(root, "docs", "weekly_notes")
-for date, name in (("2026-11-29", "fig_method.png"), ("2026-11-29", "e06_fig1_real_against_twin.png"),
-                   ("2026-12-06", "e08_fig2_measured_spot_shape.png"), ("2026-12-20", "e10_fig1_real_and_simulated_spots.png"),
-                   ("2026-12-20", "e11_fig1_tissue_spots_before_the_camera.png"), ("2026-12-20", "fig_same_place.png")):
-    shutil.copyfile(os.path.join(notes, date, "weekly_note_figs", name), os.path.join(figs, name))
-print("filled", len(used), "numbers; not used:", sorted(unused))
+print("filled", len(used), "numbers; not used:", sorted(unused))        # the figures: make_paper_figs.py
 print({k: v[k] for k in sorted(used)})

@@ -140,4 +140,6 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   to E11 and this look): [docs/weekly_notes/2026-12-20](docs/weekly_notes/2026-12-20).
 - 2026-12-15: first integrated draft of the paper's Methods and Results, asked for by Dr. Zhang:
   [docs/paper](docs/paper). `make_sections.py` fills its numbers from the result files of E01 to E11 and checks the
-  statements made in words; nothing new was measured.
+  statements made in words; nothing new was measured. Second draft the same evening, after Dr. Zhang's comments: the
+  Methods follow one pipeline with a diagram, the wave simulation is described step by step, and the seven figures
+  are redrawn at their printed size in large type (`make_paper_figs.py`).

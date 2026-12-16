@@ -1,9 +1,40 @@
-% Methods and Results of the wave-computing paper, first integrated draft (15 December 2026).
+% Methods and Results of the wave-computing paper, second integrated draft (15 December 2026, late evening).
 % Made by make_sections.py from methods_results_template.tex: every number comes from a result file under results/,
 % and the statements made in words are checked there. Edit the template, not methods_results.tex.
 % Needs amsmath, graphicx and booktabs. Citations are written out; they get \cite keys when the paper's .bib is set.
 
 \section{Methods}
+
+\subsection{Overview: one pipeline}
+All experiments use one pipeline with five stages (Figure~\ref{fig:pipeline}).
+\begin{enumerate}
+\item \textbf{The object.} A lab material or a plant tissue is described by a few optical numbers: how strongly it
+  scatters light, how strongly it absorbs it, and what share of the beam its surface sends straight back.
+\item \textbf{Light in the object.} A model of light transport turns these numbers into the laser spot on the
+  object's surface, before any camera. For the lab materials this is a wave simulation, which also gives the grain of
+  laser light (speckle). For plant tissue it is the diffusion theory of light transport, which gives a smooth glow.
+\item \textbf{The camera.} The simulated spot is turned into a photograph of our scanner. It is laid on a real
+  lasers-off photograph, with the exposure of a real spot, the camera's measured stray light and colour response, a
+  white centre, and JPEG compression. We call the result a \emph{hybrid frame}.
+\item \textbf{Ring measurements.} Every photograph, real or simulated, is read in the same way: brightness and
+  speckle in 13 rings around the spot.
+\item \textbf{Tests.} A classifier names the material or the tissue of objects it has never seen. A second
+  classifier tries to tell simulated photographs from real ones; its score says how close the simulation is to the
+  real photographs.
+\end{enumerate}
+Real photographs enter at stage 4 directly. They also supply stage 3 with everything it needs: the scene, the
+exposure, the stray light and the colour response, all measured without labels. The subsections below follow the
+stages in this order.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig1_pipeline.png}
+\caption{The pipeline. Stages 1 to 3 make a simulated photograph: the object's optical numbers, the light in the
+object (a wave simulation for lab materials, light-diffusion theory for plant tissue), and the camera. Real
+photographs of the scanner (blue) supply the camera stage with its scene, exposure, stray light and colours, and they
+are read by the same ring measurements (stage 4) and the same tests (stage 5) as the simulated ones (orange).}
+\label{fig:pipeline}
+\end{figure}
 
 \subsection{Rigs and data}
 \paragraph{Scanner.} The lab's 3D scanner carries four lasers (two red at 635\,nm, one green at 530\,nm, one infrared
@@ -18,113 +49,69 @@ laser dot on them (1,705 labelled photographs of 33 objects).
 
 \paragraph{Phone photographs.} The lab's data hub holds <<f_photos>> phone photographs of <<f_samples>> fruit samples
 and <<v_photos>> of <<v_samples>> vegetable samples under a hand-held red laser pointer, taken at automatic exposure.
-They are private and are not reproduced here.
 
-\subsection{Ring measurements of a laser spot}
-The laser light of a spot is the photograph with the laser on minus the photograph with the lasers off,
-$D = I_{\text{on}} - I_{\text{off}}$. Around the centre of the spot we draw 13 rings whose radii are counted in beam radii
-(the radius at which the beam has fallen to 13.5\% of its peak) and measure two numbers in every ring $k$
-(Figure~\ref{fig:method}):
-\begin{itemize}
-\item the \emph{ring brightness} $P_k$, the mean of $D$ in the ring. Light that enters a material and leaves it some
-  distance away brightens the outer rings, so the shape of $P_k$ reflects how far light travels inside the material;
-\item the \emph{ring speckle} $K_k^2 = \big\langle (D/T - 1)^2 \big\rangle_k$, where $T$ is the smooth trend of the
-  spot. Laser light reflected at a surface is fully grainy; light that took many different paths inside the material
-  is smoother. $M_k = 1/K_k^2$ counts the independent grain patterns that add up.
-\end{itemize}
-Saturated pixels are left out. The beam radius of a laser is taken from its spots that are not saturated.
+\subsection{Stages 1 and 2 for lab materials: the wave simulation}
+\paragraph{What is simulated.} A laser beam hits a material. A share of the light is reflected at the surface. The
+rest enters, is scattered many times by small particles, and leaves the surface some distance from where it entered,
+after paths of different lengths. Laser light is coherent, so light that reaches one camera pixel by different paths
+interferes. That interference makes the grain of a laser spot, the speckle. For every distance from the beam the
+simulation therefore has to give two things: how much light comes out there, and how grainy it is.
 
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\textwidth]{fig_method.png}
-\caption{The measurement. (a) A real spot of the second red laser with rings at 1, 2 and 3 beam radii. (b) The laser
-light in each ring. (c) The speckle number in each ring.}\label{fig:method}
-\end{figure}
+\paragraph{The object (stage 1).} A simulated material has three numbers: its transport length (the distance over
+which light loses its direction), its absorption, and the share of light that its surface reflects. We made 240
+objects in six made-up classes: bare metal (surface light only); strong, medium and weak volume scatterers (transport
+lengths of 0.05 or 0.08\,mm, 0.2 or 0.3\,mm, and 0.8 or 1.2\,mm, each at two absorptions, with 0 to 15\% surface
+light); and a strong and a medium glossy class (the same with 30 to 50\% surface light). The classes span strong to
+weak scattering and are not measurements of real materials. Every object also gets its own look, drawn independently
+of its class: a brightness, an amount of stray light and a surface print. A test always leaves out a whole
+combination of transport length and absorption, so a classifier is tested on material parameters it has never seen.
 
-\subsection{Material readout and its test}
-A linear classifier (ridge) names the material from the 13 values of $P_k$ and the 13 values of $K_k^2$. Every object
-is predicted by a classifier that never saw it (leave one object out). The score is the accuracy averaged over the
-materials (balanced accuracy), so guessing scores 0.20 for five materials. Each test is repeated with the material
-labels shuffled among the objects. A set of <<n_objects>> objects in classes of <<n_plastic>>, <<n_metal>>,
-<<n_paper>>, <<n_cardboard>> and <<n_foam>> is small and lopsided, so we also draw simulated data sets of exactly
-that shape, 500 times, and score them the same way. We call these the \emph{twin sets}: they say what score to expect
-from a set like ours if its photographs were like the simulated ones.
+\paragraph{Step 1: the paths of the light.} A Monte Carlo simulation follows three million light paths through a
+half-space of small scatterers. At every scattering event the new direction is drawn from the dipole pattern, and the
+path carries its polarization along. For the light that leaves towards the camera it records the distance $\rho$
+from the entry point, the path length $s$ and the polarization. Lengths are counted in scattering mean free paths, so
+one run serves every scattering strength, and absorption is applied afterwards as the factor $e^{-\mu_a s}$. The run
+is checked against the exact textbook result for a half-space (Chandrasekhar).
 
-\subsection{Wave simulation of speckle}
-Simulated spots come from a simulation in three levels. (i) The scalar wave equation is solved exactly for <<fw_n>>
-point scatterers (Foldy--Lax equations). This contains all orders of multiple scattering and all interference, and it
-tests the principle that the field is a sum over paths. (ii) A path Monte Carlo through a half-space of small
-scatterers gives, for the light that leaves towards the camera, its distance from the entry point, its path length
-and its polarization. (iii) For a frame, the field on the object is drawn as a Gaussian random field with the
-covariance that these path statistics give; it passes the lens aperture, is detected as intensity, is integrated on
-pixels, and receives shot noise, read noise and quantisation. The speckle contrast is not put in by hand; it follows
-from the path statistics. With this simulation we made 240 objects in six made-up material classes (bare metal;
-strong, medium and weak volume scatterers; two glossy ones). The classes span strong to weak scattering and are not
-measurements of real materials. Every object gets a random brightness and a random surface print, so that a
-classifier cannot use the object's look.
-
-\subsection{A camera model fitted to the real frames}
-To make simulated frames that resemble the scanner's, the simulated camera is given room light, a glow around the
-spot, sensor noise and long exposures:
+\paragraph{Step 2: from paths to speckle.} Let $W(\rho, s)$ be the light that leaves at distance $\rho$ after a
+path of length $s$ (a $2 \times 2$ matrix over the two polarizations), and let $\gamma(\Delta)$ be the laser's
+coherence at a path difference $\Delta$. One resolution cell of the lens collects very many paths with unrelated
+phases, so the field in the image is a complex Gaussian random field, and its statistics follow from $W$ alone. The
+speckle contrast $K = \sigma_I / \langle I \rangle$ at distance $\rho$ is
 \[
-I_{\text{on}} \;=\; \text{camera}\Big[\; (1-g)\,L \;+\; g\,(L * h) \;+\; A \;\Big], \qquad
-L = e \cdot b \cdot S, \qquad h(r) \propto \big(1 + r^2/r_0^2\big)^{-p/2},
+K^2(\rho) \;=\; \frac{\displaystyle\iint \operatorname{tr}\big[W(\rho, s)\,W(\rho, s')\big]\,
+\big|\gamma\big(n\,(s - s')\big)\big|^2\, ds\, ds'}{\Big(\displaystyle\int \operatorname{tr} W(\rho, s)\, ds\Big)^2},
+\qquad M = \frac{1}{K^2},
 \]
-where $S$ is the simulated speckle image of the object, $b$ its brightness, $e$ the exposure and $A$ the room light;
-the glow takes a share $g$ of the laser light and spreads it with the wide kernel $h$. ``camera'' adds photon noise,
-saturates, rounds to 8 bits and applies JPEG compression. The eight settings ($g$, $r_0$, $p$, the noise level, and an
-exposure range for each red laser) are fitted so that simulated and real spots agree in numbers that need no labels:
-for every ring, how often it can be measured and the quartiles of its brightness and of its speckle, and how far out
-the centre is saturated. Half of the simulated objects serve the fit and the other half the check.
+with $n$ the refractive index. $M$ counts the independent speckle patterns that add up. Light reflected at the
+surface is polarized and has a single path length, so $M = 1$ and the grain is at its fullest. Light from inside the
+material is depolarized, which gives $M = 2$, and where its path lengths differ by more than the laser's coherence
+length $M$ grows further and the grain washes out. This is how the grain in a ring reports how far light travelled
+inside the material, and it is the reason for measuring speckle ring by ring.
 
-\subsection{Hybrid frames: simulated laser light on real photographs}
-The colour camera barely records the 940\,nm laser. The 940\,nm photograph of a scan is therefore a second lasers-off
-photograph of the same scene, with its own camera noise and its own JPEG compression. We lay the simulated laser light
-on it:
-\[
-H \;=\; \text{JPEG}\Big[\, B \;+\; c(L) \,\Big], \qquad
-L \;=\; e\,\Big[\,(1-g)\,\rho\,S \;+\; g\,\big((\rho\,S) * h\big)\Big].
-\]
-$B$ is the 940\,nm photograph in linear light. $\rho$ is the surface's own pattern under the spot, its room-light
-brightness divided by its median around the spot. $h$ and $g$ are the camera's stray-light kernel and its share, here
-measured from the real spots (see below). The exposure $e$ is set for every hybrid frame so that, after JPEG, as many
-pixels are saturated as in the real spot at that place. $c(\cdot)$ is the camera's colour response to the red laser,
-measured from the real spots. A hybrid frame is analysed exactly like a real one: the real lasers-off photograph is
-subtracted, rings are drawn, ring brightness and ring speckle are measured.
+\paragraph{Step 3: the spot image.} For one object the field on the surface is drawn as a Gaussian random field with
+exactly this covariance, for every laser line and both polarizations. It passes the lens aperture, which sets the
+size of the grains, is detected as intensity, summed over polarizations and laser lines, and integrated on the
+camera's pixels. The result is the speckle image $S$ of the object: the spot as an ideal camera would record it. Its
+brightness falls off with distance as the paths of Step 1 dictate, and its grain is that of Step 2; neither is put in
+by hand. $S$ is what stage 3 receives.
 
-\paragraph{The white centre.} A real spot has a white centre, because there the red laser saturates the green and the
-blue channel too. In the hybrid frames, where the laser light alone would saturate red, green and blue are set just
-under their ceiling, and to the ceiling in an inner part. The size of that inner part is copied from a real spot of
-similar size on a similarly bright surface of another object, and it is matched after JPEG compression.
+\paragraph{The check against the wave equation.} Step 2 rests on the statement that the field is a sum over paths.
+We tested it on a case small enough to solve exactly: the scalar wave equation for <<fw_n>> point scatterers
+(Foldy--Lax equations), which contains every order of multiple scattering and all interference, for 16 random
+samples, 25 wavelengths and 9 beam tilts. The speckle correlations of the exact solution agree with the path formulas
+within <<fw_diff>>, where the plan had allowed 0.10.
 
-\subsection{Telling simulated spots from real ones}
-How close simulated spots are to real ones is measured with a classifier (boosted trees) that receives the ring
-measurements of real and of simulated spots, 28 numbers per spot, and has to say which is which. We report its area
-under the ROC curve: 1 if every simulated spot gives itself away, 0.5 if the classifier cannot tell. A real object's
-spots and the hybrid frames that sit on that object are always kept together, so the classifier cannot learn the
-scene. A harder version adds ten numbers that the rings do not see (the shape of the core, how round the glow is, its
-colour, and whether it follows the surface's pattern).
+\paragraph{A test inside the simulation.} Before any real camera is involved, the simulation can be asked whether the
+ring measurements name the material at all. For this test only, $S$ goes through a simple simulated camera of the
+kind a planned capture would use: shot noise and read noise, three bracketed exposures, two frames per setting, a
+dark room, and a spot of 20 pixels in radius.
 
-\subsection{The average real spot and the origin of its glow}
-Every real spot was taken at a different exposure: weakly exposed spots show the core, strongly exposed ones have a
-saturated core but show the far glow. If all spots have one shape $K$ and differ only by an amplitude,
-$D_s(x, y) = a_s\,K(x, y)$, then $K$ and the amplitudes $a_s$ can be solved for together from the unsaturated pixels
-of all spots, by alternating between the two. We did this for the <<n_spots>> spots of each red laser.
-
-To ask whether the glow lies on the object or is made in the camera, we measure how much the laser light follows the
-surface's pattern. In rings around the spot,
-\[
-\frac{D}{\langle D\rangle_{\text{ring}}} - 1 \;=\; m\,\Big(\frac{A}{\langle A\rangle_{\text{ring}}} - 1\Big),
-\]
-where $A$ is the room-light brightness of the surface. Laser light that lies on the object is dimmer where the
-surface is dark, so it gives a large $m$; stray light inside the lens lands on the sensor whatever the surface looks
-like there, so it gives a small $m$. JPEG and noise pull $m$ below 1 in both cases, so $m$ is measured in the same way
-on hybrid frames of both kinds and compared with the real spots.
-
-\subsection{A light-diffusion model of the spot on plant tissue}
+\subsection{Stages 1 and 2 for plant tissue: a light-diffusion model}
 A narrow beam enters the tissue; inside, the light is scattered many times and part of it is absorbed. We describe
 this with the diffusion theory of light transport. It is physics, and it is unrelated to the generative ``diffusion
-models'' of machine learning. For a thick tissue the light that comes back out at a distance $\rho$ from the beam is
+models'' of machine learning. The tissue has two numbers (stage 1): its absorption $\mu_a$ and its reduced scattering
+$\mu_s'$, both per millimetre. For a thick tissue the light that comes back out at a distance $\rho$ from the beam is
 (Farrell, Patterson and Wilson 1992)
 \[
 R(\rho) \;=\; \frac{a'}{4\pi}\Big[\,F(z_0) + F(z_0 + 2 z_b)\,\Big], \qquad
@@ -134,17 +121,17 @@ F(z) \;=\; z\,\Big(\mu_{\text{eff}} + \frac{1}{r}\Big)\,\frac{e^{-\mu_{\text{eff
 a' = \frac{\mu_s'}{\mu_a + \mu_s'}, \qquad \mu_{\text{eff}} = \sqrt{3\,\mu_a\,(\mu_a + \mu_s')}, \qquad
 z_0 = \frac{1}{\mu_a + \mu_s'}, \qquad z_b = \frac{2A}{3\,(\mu_a + \mu_s')},
 \]
-where $\mu_a$ is the absorption of the tissue and $\mu_s'$ its reduced scattering, both per millimetre, and $A$
-accounts for light that is turned back at the surface from inside. Far from the beam the glow falls mainly like
-$e^{-\mu_{\text{eff}}\rho}$; we call $1/\mu_{\text{eff}}$ the decay length. A leaf is a thin sheet, and for it the
-formula gets mirror terms for the far side of the sheet (Contini et al.\ 1997). The spot is the beam's own shape, sent
-back by the surface, plus the beam spread out by $R$:
+where $A$ accounts for light that is turned back at the surface from inside. Far from the beam the glow falls mainly
+like $e^{-\mu_{\text{eff}}\rho}$; we call $1/\mu_{\text{eff}}$ the decay length. A leaf is a thin sheet, and for it
+the formula gets mirror terms for the far side of the sheet (Contini et al.\ 1997). The spot (stage 2) is the beam's
+own shape, sent back by the surface, plus the beam spread out by $R$:
 \[
 S \;=\; s\,B \;+\; (1-s)\,\big(B * R\big),
 \]
-with $B$ the beam and $s$ the share that the surface sends back directly (0.05 to 0.20 in the simulation). As a check,
-$R$ added up over the whole surface must give the total share of light that comes back, for which Farrell et al.\ give
-an exact formula; the code agrees with it within 0.01\% for six pairs of coefficients.
+with $B$ the beam and $s$ the share that the surface sends back directly (0.05 to 0.20 in the simulation). This spot
+is smooth: the tissue simulation carries no speckle. As a check, $R$ added up over the whole surface must give the
+total share of light that comes back, for which Farrell et al.\ give an exact formula; the code agrees with it within
+0.01\% for six pairs of coefficients.
 
 In this model the total share of light that comes back depends on $a'$ only, that is on the ratio of $\mu_a$ to
 $\mu_s'$. A photograph sees that share and cannot separate absorption from scattering. The fall-off of the glow gives
@@ -156,13 +143,105 @@ flesh has half the scattering, browned flesh ten times the absorption; the green
 model returns 6\% of red light, the textbook figure for a green leaf; its scattering and all the changed leaves are
 guesses (Table~\ref{tab:tissues}).
 
-\subsection{Simulated tissue through the scanner's camera}
-Each of the seven tissues is laid, as a hybrid frame with the white centre, on the <<n_spots>> real places of each red
-laser, with the exposure of the real spot at that place (<<n_frames>> frames). Each tissue is a population: its two
-coefficients vary by about 20\% from spot to spot. A classifier then has to tell two tissues apart from their ring
-measurements (area under the ROC curve). Because every tissue sits on the same places, two tissues can also be
-compared at the same place, with the same background and the same exposure. This paired comparison was made after the
-classifier's scores were known and was not planned.
+\subsection{Stage 3: from the spot to a photograph}
+\paragraph{Hybrid frames.} The colour camera barely records the 940\,nm laser. The 940\,nm photograph of a scan is
+therefore a second lasers-off photograph of the same scene, with its own camera noise and its own JPEG compression.
+The simulated spot $S$ of stage 2 (a speckle image for a lab material, a smooth spot for a tissue) is laid on it:
+\[
+H \;=\; \text{JPEG}\Big[\, B \;+\; c(L) \,\Big], \qquad
+L \;=\; e\,\Big[\,(1-g)\,\rho\,S \;+\; g\,\big((\rho\,S) * h\big)\Big].
+\]
+Everything in this formula except $S$ comes from the real photographs, without any label:
+\begin{itemize}
+\item \textbf{The scene $B$} is the 940\,nm photograph in linear light. The simulated light is placed where a real
+  spot sits in that scan.
+\item \textbf{The surface's pattern $\rho$} is the room-light brightness of the surface under the spot, divided by
+  its median around the spot. A dark stripe returns less laser light than a white one.
+\item \textbf{The exposure $e$} is set for every hybrid frame so that, after JPEG, as many pixels are saturated as in
+  the real spot at that place.
+\item \textbf{The stray light, $h$ and its share $g$,} is the glow that the lens and the sensor spread around a
+  bright point. It is measured from the real spots. Every real spot was taken at a different exposure: weakly exposed
+  spots show the core, strongly exposed ones have a saturated core but show the far glow. If all spots have one shape
+  $K$ and differ only by an amplitude, $D_s(x, y) = a_s\,K(x, y)$, then $K$ and the amplitudes $a_s$ can be solved for
+  together from the unsaturated pixels of all <<n_spots>> spots of a laser, by alternating between the two.
+\item \textbf{The colour response $c(\cdot)$} says how the camera's green and blue channels answer the red laser. It
+  is measured from the real spots.
+\item \textbf{The white centre.} A real spot has a white centre, because there the red laser saturates green and
+  blue too. Where the laser light alone would saturate red, green and blue are set just under their ceiling, and to
+  the ceiling in an inner part. The size of that inner part is copied from a real spot of similar size on a similarly
+  bright surface of another object, and it is matched after JPEG compression.
+\item \textbf{JPEG.} The frame is compressed with the compression tables of the scanner's own files.
+\end{itemize}
+What is measured or fitted for one half of the real objects always comes from the other half.
+
+\paragraph{An earlier version of this stage.} Before the hybrid frames, stage 3 was a fully simulated camera with no
+real scene:
+\[
+I_{\text{on}} \;=\; \text{camera}\Big[\; (1-g)\,L \;+\; g\,(L * h) \;+\; A \;\Big], \qquad
+L = e \cdot b \cdot S, \qquad h(r) \propto \big(1 + r^2/r_0^2\big)^{-p/2},
+\]
+with $b$ the object's brightness, $A$ an even room light, and ``camera'' adding photon noise, saturation, rounding to
+8 bits and JPEG. Its eight settings ($g$, $r_0$, $p$, the noise level, and an exposure range for each red laser) were
+fitted so that simulated and real spots agree in numbers that need no labels: for every ring, how often it can be
+measured and the quartiles of its brightness and of its speckle, and how far out the centre is saturated. Half of the
+simulated objects served the fit and the other half the check. We keep this version for two results: it predicted
+the failure on the real photographs, and it says which changes to the capture would help. The hybrid frames replaced
+it because a simulated spot on an even ground is easy to tell from a real one.
+
+\subsection{Stage 4: ring measurements}
+The laser light of a spot is the photograph with the laser on minus the photograph with the lasers off,
+$D = I_{\text{on}} - I_{\text{off}}$. Around the centre of the spot we draw 13 rings whose radii are counted in beam radii
+(the radius at which the beam has fallen to 13.5\% of its peak) and measure two numbers in every ring $k$
+(Figure~\ref{fig:method}):
+\begin{itemize}
+\item the \emph{ring brightness} $P_k$, the mean of $D$ in the ring. Light that enters a material and leaves it some
+  distance away brightens the outer rings, so the shape of $P_k$ reflects how far light travels inside the material;
+\item the \emph{ring speckle} $K_k^2 = \big\langle (D/T - 1)^2 \big\rangle_k$, where $T$ is the smooth trend of the
+  spot. This is the measured counterpart of $K^2(\rho)$ in the simulation.
+\end{itemize}
+Saturated pixels are left out. The beam radius of a laser is taken from its spots that are not saturated. A hybrid
+frame is measured exactly like a real photograph, against the scan's real lasers-off photograph.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig2_ring_measurement.png}
+\caption{Stage 4, the measurement. (a) A real spot of the second red laser with rings at 1, 2 and 3 beam radii.
+(b) The laser light in each ring (1 = the camera's ceiling). (c) The speckle in each ring.}\label{fig:method}
+\end{figure}
+
+\subsection{Stage 5: tests}
+\paragraph{Naming the material.} A linear classifier (ridge) names the material from the 13 values of $P_k$ and the
+13 values of $K_k^2$. Every object is predicted by a classifier that never saw it (leave one object out). The score
+is the accuracy averaged over the materials (balanced accuracy), so guessing scores 0.20 for five materials. Each
+test is repeated with the material labels shuffled among the objects. A set of <<n_objects>> objects in classes of
+<<n_plastic>>, <<n_metal>>, <<n_paper>>, <<n_cardboard>> and <<n_foam>> is small and lopsided, so we also draw
+simulated data sets of exactly that shape, 500 times, and score them the same way. We call these the \emph{twin
+sets}: they say what score to expect from a set like ours if its photographs were like the simulated ones.
+
+\paragraph{Telling simulated from real.} How close simulated photographs are to real ones is measured with a
+classifier (boosted trees) that receives the ring measurements of real and of simulated spots, 28 numbers per spot,
+and has to say which is which. We report its area under the ROC curve: 1 if every simulated spot gives itself away,
+0.5 if the classifier cannot tell. A real object's spots and the hybrid frames that sit on that object are always
+kept together, so the classifier cannot learn the scene. A harder version adds ten numbers that the rings do not see
+(the shape of the core, how round the glow is, its colour, and whether it follows the surface's pattern).
+
+\paragraph{Telling two tissues apart.} Each of the seven tissues is laid, as a hybrid frame, on the <<n_spots>> real
+places of each red laser, with the exposure of the real spot at that place (<<n_frames>> frames). Each tissue is a
+population: its two coefficients vary by about 20\% from spot to spot. A classifier then has to tell two tissues
+apart from their ring measurements (area under the ROC curve). Because every tissue sits on the same places, two
+tissues can also be compared at the same place, with the same background and the same exposure. This paired
+comparison was made after the classifier's scores were known and was not planned.
+
+\subsection{Where the glow is made: a test on the real photographs}
+To ask whether the glow around a real spot lies on the object or is made in the camera, we measure how much the laser
+light follows the surface's pattern. In rings around the spot,
+\[
+\frac{D}{\langle D\rangle_{\text{ring}}} - 1 \;=\; m\,\Big(\frac{A}{\langle A\rangle_{\text{ring}}} - 1\Big),
+\]
+where $A$ is the room-light brightness of the surface. Laser light that lies on the object is dimmer where the
+surface is dark, so it gives a large $m$; stray light inside the lens lands on the sensor whatever the surface looks
+like there, so it gives a small $m$. JPEG and noise pull $m$ below 1 in both cases, so $m$ is measured in the same way
+on hybrid frames of both kinds and compared with the real spots.
 
 \subsection{Phone photographs of fruit and vegetables}
 In the fruit photographs we fitted how fast the glow falls off with distance from the spot (a decay length, in
@@ -197,16 +276,16 @@ radii we first assumed (<<w1_old>> and <<w2_old>> pixels); with the radii measur
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.92\textwidth]{e06_fig1_real_against_twin.png}
-\caption{Blue: the real photographs. Grey: the same test with shuffled labels. Orange: what simulated sets of the same
-size and shape give.}\label{fig:twin}
+\includegraphics[width=\textwidth]{fig3_real_against_twin.png}
+\caption{Naming the material from the ring measurements. Blue: the real photographs. Grey: the same test with
+shuffled labels. Orange: what simulated sets of the same size and shape give (median and 5th to 95th percentile). The
+dashed line is chance.}\label{fig:twin}
 \end{figure}
 
 \subsection{In simulation the ring measurements name the material}
 On simulated frames taken the way a planned capture would take them (zoomed in, three exposures, two frames, room
 dark), the linear readout names the class of objects whose material parameters were never in training <<e05_std>> of
-the time, and boosted trees <<e05_trees>> (six classes, chance <<chance6>>). In the exact wave solution the speckle
-correlations agree with the path formulas within <<fw_diff>>, where the plan had allowed 0.10.
+the time, and boosted trees <<e05_trees>> (six classes, chance <<chance6>>).
 
 \subsection{How the real frames differ from the simulated ones}
 Measured on the real frames without any labels:
@@ -220,20 +299,20 @@ Measured on the real frames without any labels:
   <<clip_of>> spots.
 \item \textbf{A glow.} Between 1.5 and 3.4 beam radii the average real spot falls <<fall_1>>-fold (first red laser)
   and <<fall_2>>-fold (second). The simulated materials, before any camera, fall <<sim_lo>>-fold to <<sim_hi>>-fold
-  there.
+  there (Figure~\ref{fig:shape}, a and b).
 \end{enumerate}
 With the real beam size and a dark room the readout on simulated frames still scores <<asm_dark1>> and <<asm_dark2>>
 (six classes, chance <<chance6>>); with the room light on it drops to <<asm_room1>> and <<asm_room2>>. The room light
 is the largest single factor we found.
 
-\subsection{A simulation fitted to the real frames predicts the failure}
-The fit of the camera model asks for a strong glow ($g = <<g_pct>>\%$ of the laser light, spread almost evenly over
-the window), a noisy sensor, and exposures <<exp_lo>> to <<exp_hi>> times the exposure a planned capture would start
-with. Without a glow the best fit is <<noglow_ratio>> times farther from the real frames. Ring by ring the fitted
-simulation follows the real spots; the mismatch is about a seventh of what it was. For a set of the size and shape of
-ours it predicts <<twin_fit>> (chance 0.20), where the unfitted simulation had promised about 0.5. The real frames
-give <<real_1>> and <<real_2>> with the measured beam radii. So once the simulation is made to look like our
-photographs, it predicts the failure we saw.
+\subsection{A simulated camera fitted to the real frames predicts the failure}
+The fit of the earlier, fully simulated camera of stage 3 asks for a strong glow ($g = <<g_pct>>\%$ of the laser
+light, spread almost evenly over the window), a noisy sensor, and exposures <<exp_lo>> to <<exp_hi>> times the
+exposure a planned capture would start with. Without a glow the best fit is <<noglow_ratio>> times farther from the
+real frames. Ring by ring the fitted simulation follows the real spots; the mismatch is about a seventh of what it
+was. For a set of the size and shape of ours it predicts <<twin_fit>> (chance 0.20), where the unfitted simulation had
+promised about 0.5. The real frames give <<real_1>> and <<real_2>> with the measured beam radii. So once the
+simulation is made to look like our photographs, it predicts the failure we saw.
 
 In the fitted simulation the cure is how the frames are taken (six classes, chance <<chance6>>):
 \begin{center}
@@ -252,11 +331,12 @@ room light off and three exposures & <<c_both1>> & <<c_both2>>\\
 \end{center}
 
 \subsection{Simulated light on real photographs}
-Table~\ref{tab:tell} follows the simulated spots as they take more from the real photographs. A classifier tells the
-fitted simulation from real spots at <<a0_1>> and <<a0_2>>; hybrid frames with the measured stray light and the white
-centre at <<a5_1>> and <<a5_2>>. Two halves of the real spots are told apart at <<fl_1>> and <<fl_2>>, so the hybrid
-frames are closer to the real ones, not identical. With the ten further numbers on shape and colour the classifier
-scores <<x3_1>> and <<x3_2>> before the white-centre rule and <<x5_1>> and <<x5_2>> with it.
+Table~\ref{tab:tell} follows the simulated photographs as stage 3 takes more from the real ones. A classifier tells
+the fully simulated camera from real spots at <<a0_1>> and <<a0_2>>; hybrid frames with the measured stray light and
+the white centre at <<a5_1>> and <<a5_2>>. Two halves of the real spots are told apart at <<fl_1>> and <<fl_2>>, so
+the hybrid frames are closer to the real ones, not identical (Figure~\ref{fig:gallery}). With the ten further numbers
+on shape and colour the classifier scores <<x3_1>> and <<x3_2>> before the white-centre rule and <<x5_1>> and
+<<x5_2>> with it.
 
 \begin{table}[!htb]
 \centering
@@ -264,45 +344,45 @@ scores <<x3_1>> and <<x3_2>> before the white-centre rule and <<x5_1>> and <<x5_
 \label{tab:tell}
 \begin{tabular}{llcc}
 \toprule
-simulated spots & what they take from the real photographs & red 1 & red 2\\
+stage 3 & what it takes from the real photographs & red 1 & red 2\\
 \midrule
-fitted simulation & ring statistics only & <<a0_1>> & <<a0_2>>\\
-hybrid, step 1 & the scene, the camera noise and the exposure & <<a1_1>> & <<a1_2>>\\
-hybrid, step 2 & also the surface's pattern and the colour response & <<a2_1>> & <<a2_2>>\\
-hybrid, step 3 & also the stray light, measured from the real spots & <<a3_1>> & <<a3_2>>\\
-hybrid, step 4 & also the size of the white centre & <<a5_1>> & <<a5_2>>\\
+fully simulated camera & ring statistics only & <<a0_1>> & <<a0_2>>\\
+hybrid frame, step 1 & the scene, the camera noise and the exposure & <<a1_1>> & <<a1_2>>\\
+hybrid frame, step 2 & also the surface's pattern and the colour response & <<a2_1>> & <<a2_2>>\\
+hybrid frame, step 3 & also the stray light, measured from the real spots & <<a3_1>> & <<a3_2>>\\
+hybrid frame, step 4 & also the size of the white centre & <<a5_1>> & <<a5_2>>\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig4_real_and_simulated_spots.png}
+\caption{Real spots (first row of each block), the hybrid frame at the same place of the same scan (second row) and
+the photograph with the lasers off (third row). The spots are chosen by rank of exposure, not by eye.}
+\label{fig:gallery}
+\end{figure}
 
 \paragraph{The white centre.} In the real spots the white patch has <<wr_1>> and <<wr_2>> of the radius of the
 red-saturated patch around it (median). Before the rule the simulated spots had <<w3_1>> and <<w3_2>>, and on the
 darker half of the surfaces no white centre at all; with the rule they have <<w5_1>> and <<w5_2>>, and on the darker
 half <<w5d_1>> and <<w5d_2>> (real: <<wrd_1>> and <<wrd_2>>). The distance between the simulated and the real
-distribution of this ratio (Kolmogorov--Smirnov) fell from <<ks3_1>> and <<ks3_2>> to <<ks5_1>> and <<ks5_2>>
-(Figure~\ref{fig:gallery}). The rule was reshaped three times with the pictures and the scores in view, so these
-scores describe a repair and not a clean test.
+distribution of this ratio (Kolmogorov--Smirnov) fell from <<ks3_1>> and <<ks3_2>> to <<ks5_1>> and <<ks5_2>>. The
+rule was reshaped three times with the pictures and the scores in view, so these scores describe a repair and not a
+clean test.
 
 \paragraph{What still gives a simulated spot away.} Real spots are rougher: the variance inside a ring is <<vr_1>>
 and <<vr_2>> times larger than in the hybrid frames. On dark objects the real glow is wider and deeper red, and the
 simulated centre has a ragged edge where the real one is smooth.
 
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.92\textwidth]{e10_fig1_real_and_simulated_spots.png}
-\caption{Real spots (first row of each block), simulated laser light on a real photograph of the same place (second
-row) and the photograph with the lasers off (third row). The spots are chosen by rank of exposure, not by eye.}
-\label{fig:gallery}
-\end{figure}
-
 \subsection{The glow around the real spots is stray light of the camera}
 The average spot, stacked from <<n_spots>> spots per laser, is the same for two halves of the objects within <<hv_1>>
-and <<hv_2>> (in $\log_{10}$, from 1 to 6 beam radii; Figure~\ref{fig:shape}). The laser light in the glow hardly
-follows the surface's pattern (Table~\ref{tab:pattern}). At every distance and for both lasers the real spots give
-what hybrid frames with a glow made in the lens give, and the value for a glow that lies on the object is outside the
-real interval. As far as this test can see, the glow around our spots is stray light made in the camera, the same
-kernel for every material. One limit: light that travels inside a material under its surface would not follow the
-room-light pattern either.
+and <<hv_2>> (in $\log_{10}$, from 1 to 6 beam radii). The laser light in the glow hardly follows the surface's
+pattern (Table~\ref{tab:pattern}; Figure~\ref{fig:shape}, c and d). At every distance and for both lasers the real
+spots give what hybrid frames with a glow made in the lens give, and the value for a glow that lies on the object is
+outside the real interval. As far as this test can see, the glow around our spots is stray light made in the camera,
+the same kernel for every material. One limit: light that travels inside a material under its surface would not
+follow the room-light pattern either.
 
 \begin{table}[!htb]
 \centering
@@ -331,11 +411,10 @@ those sets (5th to 95th percentile).
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{e08_fig2_measured_spot_shape.png}
-\caption{(a, b) The average real spot against distance (blue; thin lines: the two halves of the objects) and the range
-of the simulated materials before any camera (orange). (c, d) The average spot in two dimensions; circles at 2 and 4
-beam radii. (e, f) How much the laser light follows the surface's pattern: real spots with their interval, and hybrid
-frames of both kinds.}\label{fig:shape}
+\includegraphics[width=\textwidth]{fig5_average_spot_and_glow.png}
+\caption{(a, b) The average real spot against distance (blue) and the range of the simulated materials before any
+camera (orange). (c, d) How much the laser light follows the surface's pattern: real spots with their 95\% interval,
+and hybrid frames whose glow is made in the lens or lies on the object.}\label{fig:shape}
 \end{figure}
 
 \subsection{Plant tissue: fruit glows, a leaf does not}
@@ -368,10 +447,10 @@ leaf, dead and brown & <<mua_ld>> & <<mus_ld>> & <<dl_ld>> & <<rd_ld>>\\
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{e11_fig1_tissue_spots_before_the_camera.png}
-\caption{The laser spot on each tissue before any camera, from the light-diffusion model. (a) With a beam of 1\,mm radius
-the fruit tissues (solid) glow far beyond the beam; the leaves (dashed) lie on the grey curve of the beam itself.
-(b) With a beam of 0.15\,mm radius the leaves begin to separate.}\label{fig:tissue}
+\includegraphics[width=\textwidth]{fig6_tissue_spots.png}
+\caption{The laser spot on each tissue before any camera, from the light-diffusion model. (a) With a beam of 1\,mm
+radius the fruit tissues (solid) glow far beyond the beam; the leaves (dashed) lie on the grey curve of the beam
+itself. (b) With a beam of 0.15\,mm radius the leaves begin to separate. <<inset_caption>>}\label{fig:tissue}
 \end{figure}
 
 \subsection{Through the scanner's camera, browning shows only in part}
@@ -406,10 +485,11 @@ rule makes the simulated spots too weak; how much that lowers the scores was not
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{fig_same_place.png}
-\caption{Two tissues at the same place. Lines: ring brightness of the changed tissue divided by that of the healthy
-tissue at the same place (median over places). Grey band: how much the rings of one tissue change from place to
-place. The browned fruit's line lies inside the band.}\label{fig:same}
+\includegraphics[width=\textwidth]{fig7_same_place.png}
+\caption{Two simulated tissues at the same real place. Lines: ring brightness of the changed tissue divided by that
+of the healthy tissue at the same place (median over places). Grey band: how much the rings of one tissue change from
+place to place. The browned fruit's line lies inside the band. The two photographs (an orange and a zucchini leaf
+under a laser pointer) only mark which lines belong to fruit and which to leaves.}\label{fig:same}
 \end{figure}
 
 \subsection{What the phone photographs show}
