@@ -1,0 +1,376 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[section]{placeins}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\graphicspath{{weekly_note_figs/}}
+
+\title{Weekly note, 20 December 2026\\[2pt]
+\large Wave computing: the bright centre, and a first laser model of fruit and leaves}
+\author{William Starks}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\emph{Written on 15 December; the week is not over and I will add to this note. There was no note for 13
+December (final exams). This note answers Dr.\ Zhang's messages of 2 to 12 December: the missing bright centre of the
+simulated spots, the crop-disease direction, and the fruit data in the data hub.}
+
+\section*{In short}
+\begin{enumerate}
+\item \textbf{The bright centre is back.} Dr.\ Zhang saw that my simulated spots had no bright centre. He was right:
+  on dark objects their centre came out pink. With a new rule the simulated spots have a white centre of the real
+  size, on dark and on bright surfaces (Figure~\ref{fig:centre}). A program still tells simulated from real spots
+  0.76 and 0.72 of the time for the two red lasers (last note: 0.78 and 0.75; 1 = always, 0.5 =
+  cannot tell). Closer again, not identical.
+\item \textbf{The crop direction: the solver of the diagram is built.} I programmed the diffusion model that the
+  diagram names (Farrell 1992) and checked it against its exact formula. It gives the laser spot on fruit flesh and
+  on leaves (Figure~\ref{fig:before}).
+\item \textbf{Fruit glows, a leaf does not.} In fruit flesh red light travels millimetres before it is absorbed. In
+  a green leaf it is absorbed within a few hundredths of a millimetre, so at our scanner's scale the spot on a leaf
+  is the beam itself and nothing more.
+\item \textbf{Our own photos show the same.} In the data hub's vegetable photos the red spot is a small sharp dot on
+  all 22 leaves and a wide glow on all 9 whole vegetables. On fruit the glow is there too.
+\item \textbf{Through our scanner's camera} (simulated) healthy and changed leaves cannot be told apart. Browned
+  fruit is told from firm fruit in part (0.77 and 0.64). I had predicted 0.80 or more, so that
+  prediction missed. The difference is in the frames, but our frames differ from spot to spot by as much as the
+  tissues differ, or more.
+\item \textbf{The photos we have cannot train a laser model, and the disease numbers of the simulation are
+  assumptions.} What is needed is a small capture of fruit taken the same way every time. The robotic arm can take
+  it: since 12 December its software can shoot the same position with the lasers off and with each laser alone, at
+  a set exposure.
+\end{enumerate}
+
+\section{The bright centre}
+\paragraph{What was wrong.} A real spot has a white centre: there the red laser is so strong that the green and the
+blue channel of the camera saturate too. In last week's simulated spots green and blue rose with the light that
+saturates red \emph{at that pixel}. A dark object saturates red late, so its simulated spot never turned white. On
+the darker half of the surfaces the white centre was missing altogether.
+
+\paragraph{The new rule.} Where the laser light alone would saturate red, green and blue now jump to just under
+their ceiling, and in the inner part they are at the ceiling. How large that inner part is, is copied from a real
+spot of similar size on a similarly bright surface, always a spot on another object. It is matched after JPEG
+compression, because the compression changes the count of saturated pixels.
+
+\paragraph{The result} (Figure~\ref{fig:centre}). I measure the radius of the white patch divided by the radius of
+the red-saturated patch around it.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & red 1 & red 2\\
+\midrule
+\emph{White radius over red radius, median}\\
+real spots & 0.45 & 0.40\\
+simulated, last note & 0.46 & 0.26\\
+simulated, now & 0.38 & 0.39\\
+\emph{The same on the darker half of the surfaces}\\
+real spots & 0.47 & 0.47\\
+simulated, last note & 0.00 & 0.00\\
+simulated, now & 0.35 & 0.46\\
+\emph{Spots with no white centre}\\
+real spots & 19\% & 3\%\\
+simulated, last note & 41\% & 32\%\\
+simulated, now & 25\% & 6\%\\
+\emph{Distance between the simulated and the real distribution (0 = the same)}\\
+last note & 0.21 & 0.57\\
+now & 0.12 & 0.09\\
+\bottomrule
+\end{tabular}
+\end{center}
+Dr.\ Zhang asked that the simulation match the real photos as a distribution. For the size of the white centre it
+now does, within 0.12 and 0.09 (Kolmogorov-Smirnov distance).
+
+\paragraph{How close are the spots as a whole?} The test of the last note: a classifier gets the ring measurements
+of real and of simulated spots and has to say which is which. It now scores 0.76 and 0.72 (last note
+0.78 and 0.75). With ten more numbers on shape and colour it scores 0.91 and 0.85 (last note
+0.95 and 0.92). What still gives a simulated spot away: on dark objects the real glow is wider and deeper
+red, and the simulated centre has a ragged edge where the real one is smooth.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{e10_fig1_real_and_simulated_spots.png}
+\caption{Real spots (first row of each block), simulated laser light on a real photo of the same place (second row)
+and the photo with the lasers off (third row). The spots are chosen by rank of exposure, not by eye.}
+\label{fig:centre}
+\end{figure}
+
+\section{The crop direction: what the diagram needs}
+The diagram \emph{Simulating Laser Scattering from Crop Disease Images} has five stages. This is where each stands.
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+stage of the diagram & where it stands\\
+\midrule
+1. Lesion map from a field photo & AGAI names the disease of a photo and puts boxes around plant parts. A map of
+  the lesion pixel by pixel would be a new model.\\[3pt]
+2. Optical numbers for every pixel & A photo cannot give them. It fixes one number per pixel and colour, the share
+  of the light that comes back, and that depends only on the ratio of absorption to scattering
+  (Section~\ref{sec:model}). The numbers per disease in the diagram are typed in. They have to be measured
+  (Section~\ref{sec:capture}).\\[3pt]
+3. Diffusion solver & Done this week (Section~\ref{sec:model}).\\[3pt]
+4. Simulated spots per tissue & Done for seven tissues, also as our camera would record them
+  (Sections~\ref{sec:model} and \ref{sec:camera}).\\[3pt]
+5. Train a laser model on the spots & Possible now, but the model would learn my assumed numbers. The capture comes
+  first.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The model: a laser spot on plant tissue}\label{sec:model}
+\paragraph{The formula.} A narrow beam enters the tissue. Inside, the light is scattered many times and part of it
+is absorbed. What comes back out at a distance $\rho$ from the beam is, for a thick tissue (Farrell, Patterson and
+Wilson 1992),
+\[
+R(\rho) \;=\; \frac{a'}{4\pi}\Big[\,F(z_0) + F(z_0 + 2 z_b)\,\Big], \qquad
+F(z) \;=\; z\,\Big(\mu_\text{eff} + \frac{1}{r}\Big)\,\frac{e^{-\mu_\text{eff}\, r}}{r^2}, \qquad r = \sqrt{\rho^2 + z^2},
+\]
+with
+\[
+a' = \frac{\mu_s'}{\mu_a + \mu_s'}, \qquad \mu_\text{eff} = \sqrt{3\,\mu_a\,(\mu_a + \mu_s')}, \qquad
+z_0 = \frac{1}{\mu_a + \mu_s'}, \qquad z_b = \frac{2A}{3\,(\mu_a + \mu_s')}.
+\]
+\begin{itemize}
+\item $\mu_a$ is the absorption of the tissue and $\mu_s'$ its scattering, both per millimetre. These two numbers
+  are the tissue, as far as red light is concerned.
+\item Far from the beam the glow falls mainly like $e^{-\mu_\text{eff}\rho}$. I call $1/\mu_\text{eff}$ the decay
+  length: the distance over which this factor falls to about a third.
+\item $A$ comes from the refractive index and accounts for light that is turned back at the surface from inside.
+\item A leaf is a thin sheet, not a thick block. For it the formula gets mirror terms for the far side of the sheet
+  (Contini et al.\ 1997).
+\end{itemize}
+The spot the camera sees is the beam's own shape, sent back by the surface, plus the beam spread out by $R$:
+\[
+S \;=\; s\,B \;+\; (1-s)\,\big(B * R\big),
+\]
+where $B$ is the beam, $*$ means that every point of the beam spreads its light by $R$, and $s$ is the share the
+surface sends back directly (0.05 to 0.20 in the simulation).
+
+\paragraph{The check.} Added up over the whole surface, $R$ must give the total share of light that comes back, for
+which Farrell has an exact formula. My code agrees with it within 0.01\% for six pairs of coefficients.
+
+\paragraph{What a photo sees and what the laser adds.} In this model the total share of light that comes back
+depends on $a'$ only, that is on the ratio of $\mu_a$ to $\mu_s'$. A photo sees this share and nothing else, so it
+cannot separate absorption from scattering. The fall-off of the glow gives $\mu_\text{eff}$, a second and different combination of
+the two. Photo and laser spot together give both numbers. That is the case for adding a laser to AGAI's photos.
+
+\paragraph{The tissues} (at our red wavelength, about 635\,nm).
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+tissue & $\mu_a$ (1/mm) & $\mu_s'$ (1/mm) & decay length (mm) & light that comes back\\
+\midrule
+fruit flesh, firm & 0.02 & 1.6 & 3.2 & 0.60\\
+fruit flesh, soft and watery & 0.02 & 0.8 & 4.5 & 0.50\\
+fruit flesh, browned & 0.2 & 1.6 & 0.96 & 0.27\\
+leaf, green & 19 & 15 & 0.023 & 0.06\\
+leaf, yellowed & 1.2 & 15 & 0.13 & 0.32\\
+leaf, water-soaked & 19 & 5 & 0.027 & 0.02\\
+leaf, dead and brown & 6 & 25 & 0.042 & 0.19\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Measured:} only the firm fruit flesh. Its numbers are in the published range for apples and pears
+  (Cubeddu et al.\ 2001, near 670\,nm).
+\item \textbf{Assumed by me:} everything else. Soft flesh has half the scattering, browned flesh ten times the
+  absorption. The green leaf's absorption is set so that the model returns 6\% of red light, the textbook figure
+  for a green leaf; its scattering and all the changed leaves are my guesses.
+\end{itemize}
+
+\paragraph{What it says} (Figure~\ref{fig:before}).
+\begin{itemize}
+\item \textbf{Fruit:} the glow has a decay length of 3.2\,mm in firm flesh. The assumed changes move it to
+  4.5\,mm (soft) and 0.96\,mm (browned). With a beam of 1\,mm radius the glow is many pixels wide.
+\item \textbf{Leaf:} the decay length is 0.023\,mm for a green leaf and at most 0.13\,mm for the changed
+  ones. Our scanner's pixel is about 0.3\,mm and its beam about 1\,mm in radius (assumed), so on every leaf the spot
+  is the beam itself. The leaves differ only in how bright the spot is, and a plain photo shows that already.
+\item \textbf{For leaves} a red laser needs a beam and pixels of a few hundredths of a millimetre (panel b), or a
+  wavelength that the leaf does not absorb. Our 940\,nm laser is one, but the colour camera does not see it.
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{e11_fig1_tissue_spots_before_the_camera.png}
+\caption{The laser spot on each tissue before any camera, from the diffusion model. (a) With a beam of 1\,mm radius
+the fruit tissues (solid) glow far beyond the beam; the leaves (dashed) lie on the grey curve of the beam itself.
+(b) With a beam of 0.15\,mm radius the leaves begin to separate.}
+\label{fig:before}
+\end{figure}
+
+\section{What our own photos show}\label{sec:photos}
+The photos of this section are in the lab's private data hub (4DAI) and are not copied here.
+
+\paragraph{Fruit photos} (119 phone photos of 28 fruit samples, a hand-held red laser pointer,
+room light). The laser light visibly spreads inside the fruit: on a pear or a honeydew the glow covers most of the
+fruit, on a banana it stays small. This is the first material in the project on which that can be seen. I measured
+how fast the glow falls off with distance. The measurement worked for 58 of the 119 photos
+(49\%; I had expected at least 70\%). Where it worked it repeats moderately between photos of the same
+fruit (agreement 0.56, where 1 is perfect).
+
+\paragraph{Vegetable photos} (99 phone photos of 41 samples, each with a health score from 1
+to 5). I looked at these after the model was computed, by eye and with one crude size, so this is a look and not a
+test.
+\begin{itemize}
+\item On all 22 leaf samples (zucchini, squash, lettuce and eggplant leaves) the laser spot is a small sharp
+  red dot with no glow around it: 3 to 9 pixels in radius.
+\item On all 9 whole vegetables (broccoli, cauliflower, peas, potatoes, onion) it is a white centre in a
+  wide red glow: 50 to 100 pixels in radius, in photos of about the same size.
+\end{itemize}
+That is what the model says: a leaf shows the beam, bulky pale tissue glows.
+
+\paragraph{Why these photos cannot train a laser model.}
+\begin{itemize}
+\item They are phone photos at automatic exposure, with no photo of the same scene without the laser and no scale.
+  The centre of nearly every spot on fruit is saturated. So the glow can be seen but not measured.
+\item One to three fruits per kind. A model would learn the fruit from its look, not from the laser.
+\item The health scores vary on the leaves (13 of the 22 leaf samples have score 1 or 2,
+  8 have 4 or 5), where the red laser has nothing to read. Of the 9 whole vegetables, where
+  it glows, 7 have score 5.
+\end{itemize}
+The scanner's scans and the robotic arm's photos are of lab objects, and AGAI's strawberry photos have no laser. So
+no set we have shows healthy and diseased plant tissue under a laser in a way that can be measured.
+
+\section{Simulated tissue through our scanner's camera}\label{sec:camera}
+\paragraph{The question.} If our scanner photographed these tissues as it photographed the lab objects, could the
+ring measurements tell a changed tissue from a healthy one?
+
+\paragraph{How.} Every tissue is laid on the 79 real places of each red laser, as simulated light on the
+real lasers-off photo (the method of the last note, with the new white centre). Each frame gets the exposure of the
+real spot at its place. That makes 1,106 frames (Figure~\ref{fig:through}). Each tissue is a population: its
+two coefficients vary by about 20\% from spot to spot. A classifier then has to tell two tissues apart from their
+rings; 0.5 means it cannot.
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+pair & red 1 & red 2\\
+\midrule
+firm fruit against browned fruit & 0.77 & 0.64\\
+firm fruit against soft fruit & 0.55 & 0.53\\
+green leaf against yellowed leaf & 0.49 & 0.47\\
+green leaf against water-soaked leaf & 0.50 & 0.47\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Leaves:} at chance, as predicted.
+\item \textbf{Fruit:} I had predicted 0.80 or more for both pairs. Missed.
+\end{itemize}
+
+\paragraph{Why the fruit pairs are low} (not planned; I made this comparison after seeing the table). Every tissue
+sits on the same places, so two tissues can be compared at the same place, with the same background and exposure
+(Figure~\ref{fig:same}).
+\begin{itemize}
+\item At the same place the rings of browned fruit are 31\% dimmer than those of firm fruit, and they are
+  the dimmer ones at 96\% of the places (first red laser; 8\% and 70\% for the
+  second). So the glow does come through the camera.
+\item Soft fruit is 8\% brighter than firm fruit (2\% for the second laser). A capture
+  must be good to a few percent to see that.
+\item But the rings of one and the same tissue change from place to place by a factor of 1.4 to
+  1.8 (one standard deviation), because every spot of our scanner has its own exposure and its own
+  background. That is as much as the browning changes them, or more.
+\end{itemize}
+So the reason is the same as for the lab objects: it is how the frames are taken, not the tissue. One limit of this
+test: the exposure rule gives two tissues at one place the same saturated area, so the test sees the shape of the
+spot and not how much light a tissue returns. With a fixed exposure the amount of returned light is a second
+measurement (firm fruit returns 0.60 of the light, browned fruit 0.27).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.60\textwidth]{e11_fig2_tissue_spots_through_the_camera.png}
+\caption{Simulated tissue spots as our scanner's camera would record them, at five real places. Top row: the real
+spot at that place. At the third and the fifth place (bright surfaces) the simulated spots are much weaker than the
+real one; that is a fault of my exposure rule on bright surfaces.}
+\label{fig:through}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_same_place.png}
+\caption{Two tissues at the same place. Lines: ring brightness of the changed tissue divided by that of the healthy
+tissue at the same place (median over places). Grey band: how much the rings of one tissue change from place to
+place. The browned fruit's line lies inside the band: the difference is real but smaller than the scatter of our
+frames.}
+\label{fig:same}
+\end{figure}
+
+\section{The capture we need, and who can take it}\label{sec:capture}
+\paragraph{What it must have.}
+\begin{enumerate}
+\item One fixed exposure for all shots, set so that the centre of the spot is not saturated. Better: two or three
+  fixed exposures, a short one for the centre and a long one for the far glow.
+\item A photo with the lasers off from the same position, so that the fruit itself can be subtracted.
+\item The same distance and angle for every shot, and a ruler in the frame once, for the scale in millimetres.
+\item Room light off or low.
+\item Several fruits per kind, each with a healthy place and a changed place (a bruise, a browned cut, a soft
+  spot). Strawberries would connect it to AGAI.
+\item A piece of bare metal in the session, as in the last note: it measures the camera's own stray light.
+\end{enumerate}
+
+\paragraph{The robotic arm can take it.} The arm's software was updated on 12 December with \emph{laser passes}:
+the arm visits every saved position once per pass, and a pass sets which lasers are on and a manual exposure for
+each camera. A pass with no laser is the lasers-off photo, and a test button shows how many pixels are saturated.
+That is items 1 to 3 of the list. I have read this in the arm's code and manual and have not tried it. The manual
+says that some webcams ignore a manual exposure, so that is the first thing to check on the arm's camera.
+
+\section{From there to a laser model}
+\begin{enumerate}
+\item \textbf{Fit the two numbers.} From every unsaturated spot, fit $\mu_a$ and $\mu_s'$ with the formula of
+  Section~\ref{sec:model}. Fitting a diffusion model to the spot is an established way to read fruit with a laser
+  (review: Mollazade et al.\ 2012). Checks from the earlier notes: the two red lasers must agree, and repeated
+  shots must agree.
+\item \textbf{Simulate with measured numbers.} Replace my assumed numbers by the fitted ranges for healthy and
+  changed tissue, and simulate as many training spots as needed, through the measured camera.
+\item \textbf{Train and test as in AGAI.} Test fruits are never in training. The baseline is the plain photo of the
+  same place: the laser model has to beat it, otherwise the laser adds nothing. Every plan is written down before
+  it is scored.
+\end{enumerate}
+
+\section{What I got wrong this week, and what is not a clean test}
+\begin{itemize}
+\item \textbf{Fruit through the camera:} predicted 0.80 or more, measured 0.77 and 0.64 (browned) and
+  0.55 and 0.53 (soft).
+\item \textbf{Fruit photos:} I expected the fall-off of the glow to be measurable in at least 70\% of the photos. It
+  was 49\%.
+\item \textbf{The white centre:} of four predictions one held, one held in part and two missed. The rule I had
+  planned did not work on dark objects. The rule that works was reshaped three times with the pictures and the
+  scores in view, so its scores are a repair, not a clean test.
+\item \textbf{Not planned in advance:} the comparison at the same place (Figure~\ref{fig:same}) and the look at the
+  vegetable photos. Both were made after I had seen results.
+\item \textbf{The changed tissues are assumptions.} Nothing in this note shows that diseased tissue has these
+  numbers.
+\end{itemize}
+
+\section{Next}
+\begin{enumerate}
+\item \textbf{The fruit capture on the robotic arm,} with the list of Section~\ref{sec:capture}. A first session of
+  about ten fruits is enough to fit the two numbers and to check the model.
+\item \textbf{Simulate that capture first} (fixed exposure, dark room, the fruit as its own background), to say how
+  many fruits and which exposures it needs.
+\item \textbf{A planned measurement of the glow} in the data hub's fruit and vegetable photos. So far it is a look.
+\item \textbf{Leaves later:} a close-up with a much narrower beam, or the 940\,nm laser with a camera that sees it.
+\end{enumerate}
+
+\appendix
+\section*{Words used}
+\begin{description}[leftmargin=1.6em,itemsep=1pt]
+\item[Glow] the laser light around the centre of a spot. On fruit it is light that went into the tissue and came
+  back out beside the beam.
+\item[Decay length] the distance over which the glow falls to about a third ($1/\mu_\text{eff}$).
+\item[Saturated] brighter than the camera can record.
+\item[Beam radius] the radius at which the laser beam has fallen to 13.5\% of its peak.
+\item[Rings] circles around the centre of a spot, a quarter of a beam radius apart; the brightness in each ring is
+  what the classifier gets.
+\end{description}
+\medskip\noindent Code, results and the dated lab notebook:\par
+\noindent\url{https://github.com/greatroboticslab/wavecomputing}\par
+\noindent\texttt{experiments/e09\_fruit\_photos}, \texttt{e10\_white\_centre}, \texttt{e11\_tissue\_sim};
+\texttt{EXPERIMENT\_LOG.md}, entries (ah) to (ao).
+
+\end{document}

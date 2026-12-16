@@ -1863,3 +1863,52 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *Code and files.* `experiments/e11_tissue_sim/tissue_camera.py` (steps `render`, `test`, `paired`, `figure`);
     `results/e11/camera_test.json`, `camera_paired.json`, `figs/`; the frame table `data/e11/tissue_frames.npz`
     is not in the repository.
+
+- **2026-12-15, 18:34 CST. (ao) A look at the data hub's vegetable photos and at the arm's new capture code. Not an experiment: no
+  plan, by eye and with one crude size. On every leaf the laser spot is a small sharp dot, on every whole vegetable a
+  wide glow, as (am) computed; the health scores vary where the laser shows nothing.** (`results/e09`.)
+  - *Why.* The question of what data exists for the crop direction of (al), asked after (an). (ah) had set the
+    Vegetable category aside.
+  - *The category* (the download of (ah), commit 6058ef2a8c62; the photos stay outside this repository). 99 phone
+    photos of 41 samples, 19 June to 13 September 2026: a hand-held red laser pointer, room light, no lasers-off
+    photo, no scale. Every sample has a health score from 1 to 5 (one says "Healthy"). By name and by what the
+    photos show:
+    - 22 samples are single leaves (zucchini 10, squash 4, Boston lettuce 4, eggplant 4; 361 by 482 pixels). Notes
+      of 12 of them and paper labels in the photos name a light treatment (none, white, blue, combo; after four or
+      eight days).
+    - 9 are whole vegetables (broccoli 2, cauliflower, sugar snap peas, red potatoes 2, sweet potato 2, white
+      onion; 408 by 544 pixels).
+    - 10 are radish plants (roots, stems and leaves; 704 by 528 pixels).
+  - *Looked at.* Contact sheets of all 99 photos. For the first photo of every sample, a crop of 96 pixels around
+    the spot at full resolution (`vegetable_look.py`). The laser spot is inside all 41 crops: in the centre on the
+    leaves and the radishes, and on the whole vegetables the crop's centre lies in the glow beside the white core.
+  - *What the photos show.*
+    - Leaves, all 22: a compact red dot with a sharp edge. It is not washed out to white and has no glow around it.
+    - Whole vegetables, all 9: a white centre inside a red glow that fills the crop.
+    - Radish: small spots with a white centre on roots and stems, and a narrow halo.
+  - *One crude size* (radius of the area near the spot where red exceeds the larger of green and blue by more than
+    60 of 255 counts; chosen after the photos had been seen).
+    - leaves: 2.9 to 8.8 pixels, median 5.3
+    - whole vegetables: 50 to 100 pixels, median 80. The area is counted inside a disc of 102 pixels, and four of
+      the nine nearly fill it, so their size is a lower bound.
+    - radish: 0 to 9 pixels, not meaningful: the measure reads zero on a spot that is washed out to white.
+  - *Reading.*
+    - This is what (am) computed before these photos were looked at: on a leaf the spot is the beam, and pale bulky
+      tissue glows over many beam widths. It is a look, not a test. The sizes depend on the photo's size, the
+      distance and the phone's exposure, the leaves and the whole vegetables come from different sessions, and
+      nothing was written down in advance for this set.
+    - The health scores vary on the leaves (3, 10, 1, 7 and 1 samples with scores 1 to 5) and on the radish plants.
+      Of the 9 whole vegetables 7 have score 5 and 2 have score 3. So the hub has health labels where a red laser
+      has nothing to read at this scale, and a glow where there is almost a single health score.
+    - No set in the hub is a capture in the sense of (ai) and (an): one fixed exposure, an unclipped centre, a
+      lasers-off frame from the same position, a scale.
+  - *The arm.* The robotic arm's repository (commit e0bbf12, 12 December) now has "laser passes": a photo tour
+    visits every saved arm position once per pass; a pass is the set of lasers that are on plus a manual exposure
+    per camera; a pass without lasers is the lasers-off photo; a test button reports the share of clipped pixels.
+    Read in its README and code, not tried. The README says the exposure setting is best effort and that many
+    webcams ignore it. This is the capture that (ai) and (an) ask for, on a rig that exists.
+  - *Correction.* (am) and (an) give 0.28 for the share of the light that browned fruit flesh sends back. The file
+    has 0.2746, so 0.27.
+  - *Code and files.* `experiments/e09_fruit_photos/vegetable_look.py`; `results/e09/vegetable_look.csv`,
+    `vegetable_look.json`. The photos and the sheet of crops are not in the repository. The weekly note for 20
+    December (`docs/weekly_notes/2026-12-20`) covers (ah) to (ao).

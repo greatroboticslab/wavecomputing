@@ -58,6 +58,13 @@ and RF-DETR models detect the object the laser points at.
   (22 October) is its latest (versions 1 to 3: 1,210, 1,443 and 1,609 images). `laser_labeler/` in that repo is an
   assisted labelling tool; `dataset/dataset_build_report.txt` proposes 21 renames from the AI answers in
   `pdf_for_labels/` (mostly spacing and colour text, a few materials), none applied.
+- Update, commit e0bbf12 (2026-12-12): no new images in the repository, but the arm's software now has **laser
+  passes**. A photo tour visits every saved arm position once per pass; a pass is the set of lasers that are on plus
+  a manual exposure per camera; a pass with no laser is the lasers-off photo; a test button reports the share of
+  saturated pixels; every photo records its pass, its lasers and the exposure asked for and reported. Read in the
+  README and code, not tried. The README says the exposure setting is best effort and that many webcams ignore it.
+  This is the capture the wave methods need (one fixed exposure, an unsaturated centre, a lasers-off frame from the
+  same position), on a rig that exists.
 
 ## Other laser data (not used yet)
 
@@ -67,4 +74,24 @@ and RF-DETR models detect the object the laser points at.
   on the lab Google Drive.
 - Irrigation-Laser-Yolo2, lasermoisturerecognition: camera images of a soil-moisture probe and soil, labelled by
   moisture level.
-- The 4DAI data hub: 3DAI scans can be pushed to it (integration added 2026-11-06); its contents have not been checked.
+- The 4DAI data hub: see the next section.
+
+## Data hub (4DAI)
+
+`greatroboticslab/4DAI`, private, commit 6058ef2 (2026-12-14, an automated backup). 3DAI scans can be pushed to it
+(integration added 2026-11-06). Its photos are never copied into this repository; numbers and code only.
+`Server/images/<category>/<sample>/<photo>.jpg`, with one table per category (`Backup/bin_outside/<category>.parquet`:
+sample id, date, the fields of the upload form).
+
+- **Fruits:** 119 phone photos (408 by 544 pixels) of 28 samples, 27 of them in the table, 6 to 13 September 2026.
+  A hand-held red laser pointer on the fruit, room light. Fields: fruit type, ripeness (13 ripe, 13 overripe, 1
+  unripe), primary colour. One to three samples per type. Looked at in E09 (notebook (ah), (ai)).
+- **Vegetable:** 99 phone photos of 41 samples, 19 June to 13 September 2026, each with a health score from 1 to 5.
+  22 samples are single leaves (zucchini, squash, Boston lettuce, eggplant), 9 are whole vegetables (broccoli,
+  cauliflower, sugar snap peas, potatoes, onion), 10 are radish plants. Same kind of laser pointer. Looked at in
+  notebook (ao): on the leaves the spot is a small sharp dot, on the whole vegetables a wide glow; the health scores
+  vary on the leaves and radishes, and 7 of the 9 whole vegetables have score 5.
+- **Soil** (2,371 images) and **Weed** (80), and a few test uploads (plastic 20, cloth 1, testing 1). Not looked at.
+- What both laser categories lack for a measurement: a fixed exposure (the phone sets its own, and the spot's centre
+  is saturated on fruit), a photo of the same scene with the laser off, a scale, and more than a few samples per
+  kind. No category shows healthy and diseased tissue of one kind under a laser.

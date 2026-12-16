@@ -132,3 +132,9 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   rings are dimmer at 96% of places, so the glow comes through the camera; but in the scanner's frames exposure and
   background change one tissue's rings from spot to spot by as much. A fruit capture needs one fixed exposure, an
   unclipped centre, a lasers-off frame, and real healthy and diseased fruit to replace the assumed coefficients.
+- 2026-12-15: a look at the data hub's vegetable photos and at the robotic arm's new capture code (entry (ao); not
+  an experiment). On all 22 leaf samples the laser spot is a small sharp dot, on all 9 whole vegetables a wide glow,
+  as E11's model says. The health scores vary on the leaves, where a red laser has nothing to read at this scale.
+  The arm's software can now shoot one position with the lasers off and with each laser alone at a set exposure,
+  which is the capture needed. What data exists: [docs/DATA.md](docs/DATA.md). Weekly note for 20 December (E09
+  to E11 and this look): [docs/weekly_notes/2026-12-20](docs/weekly_notes/2026-12-20).
