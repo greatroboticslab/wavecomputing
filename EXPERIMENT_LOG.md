@@ -2062,3 +2062,56 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *Code and files.* `experiments/e12_real_pilot/first_look.py` (about 2.5 minutes on one core), `summarise.py`;
     `results/e12/first_look.json`, `summary.json`, `figs/fig1_glow_profiles.png`. The photos, the rig's tables and
     its preview pictures are not in the repository.
+
+- **2026-12-22, 18:49 CST. (aq) Plan for E13: is the changing speckle pattern the laser or the piece, and what
+  does it measure?** Written before any of the comparisons below was run on a real photo
+  (`experiments/e13_changing_pattern`).
+  - *Why.* (ap) found that the two photos of a setting, 0.3 s apart, show the same speckle pattern on steel but not in
+    a glow, and named the laser's wavelength moving after switch-on as the likely cause, untested. Nobody will be at
+    the scanner for about a month, so the question has to be put to the photos that exist. It matters for two
+    reasons. The pair product of E05 fails where the pattern changes. And if the cause is the wavelength, the change
+    is a measurement: how fast a speckle pattern changes with wavelength tells how far the light has travelled inside
+    the piece. That is an established method with a tunable laser (Webster, Webb and Weiner, J. Opt. Soc. Am. A 20,
+    2003; Rojas et al., Eur. Phys. J. Special Topics 199, 167, 2011, on Teflon slabs). Here it would come free with a
+    cheap laser that warms up.
+  - *The test the capture contains by accident.* Each laser was switched on anew for every exposure: on, 0.4 s, photo
+    1, about 0.3 s, photo 2, off; the same laser came on again 5 to 6 s later for the next exposure. So photos of one
+    spot can be compared "within" one switch-on (0.3 s apart), at the "same delay" after two switch-ons (1 with 1,
+    2 with 2), and "crossed" (1 with 2, 2 with 1). Same delay and crossed use the same four photos, the same pixels
+    and the same two exposures; only the delay differs.
+    - The laser warms up the same way every time: same delay is the most alike, above within, and crossed is not.
+    - The piece moves or settles, or the laser comes on at a random wavelength: same delay and crossed are equally
+      alike, and both less alike than within.
+  - *Measure.* Correlation of (light / neighbourhood mean - 1) over the pixels where the neighbourhood mean at the
+    longer exposure lies between light 2 and 5 of 16, 12 to 250 px from the centre; exposures 2 and 3, and 3 and 4
+    (normal format). Divided by the square root of the product of the two within values, which takes out camera noise
+    and the dark floor. Errors by leaving out one twelfth of the turn at a time.
+  - *Seen before this entry.* (ap)'s tables: how alike the two photos of a setting are, per piece, and on the solid
+    white block at three distances per laser. Of the photos below: light levels only. The estimator was run on
+    synthetic photos (four worlds, the measured tone curve, 8 bits, noise): it returns the true ratios within 0.05
+    and gives a difference of 0.00 (spread 0.02) when the delay does not matter (`results/e13/selftest.json`).
+  - *Test 1, the main one: same delay against crossed.* On the solid white block (rigid; 2 poses, 3 lasers, 6 spots).
+    - "Laser" if same delay is more alike than crossed on all 6 spots (1 chance in 64 if the delay does not matter)
+      and the median of same delay / within is above 1.
+    - "Piece, or a random laser" if the median of same delay / within is below 0.9, the median difference between
+      same delay and crossed is under 0.05, and its signs are mixed.
+    - Anything else: not settled. The other pieces are reported beside it. Steel is the control: all ratios near 1.
+  - *Test 2: a laser that stays on.* Before the session the rig photographed the white table with each laser on for
+    about 6 s without a break (the format test: 7 settings of 3 photos in the compressed format, one setting about
+    every 0.5 s), and table and steel in a second series (one photo at each of five exposures, about 1 s apart). If
+    the laser warms up, the change from one setting to the next gets smaller with time. Rule, format test: the mean
+    change over the last three steps is less than half of that over the first three, on at least 2 of the 3 lasers,
+    provided the first three steps change the pattern by more than 0.1. Whether the table glows at all is not known,
+    so this test may say nothing.
+  - *Test 3: does it measure the path of the light?* (a) Lasers 1 and 2 have the same colour. If the change belongs to
+    the laser, the same one of the two changes more on every piece: at least 7 of the 8 captures of the four glowing
+    pieces (hollow and solid block, two foams), at the same distances. (b) On the solid block: diffusion theory gives
+    the brightness by distance and, with the absorption replaced by absorption + i times (2 pi n / wavelength^2) x
+    (change of wavelength), the match by distance. Scattering, absorption and the share of glow are fitted to the
+    brightness (12 to 130 px, the steel's spot as beam and lens), then ONE number per laser and pose, the change of
+    wavelength in 0.3 s, to the match. Expected: the match is met within 0.1 rms, and the two poses agree within a
+    factor of 1.5. Not blind: three points per laser of that curve are in (ap).
+  - *Guess before the run.* Laser, 2 to 1. A diffusion estimate says that a shift of about 3 picometres is enough for
+    light that travelled 15 mm in plastic; a red diode moves 100 to 200 picometres per degree, so a few hundredths of
+    a degree in 0.3 s would do it. Heating of the plastic by the beam is some hundred times too weak at a few
+    milliwatts (my estimate; the lasers' power was not measured).

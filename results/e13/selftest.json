@@ -1,0 +1,78 @@
+{
+ "still": {
+  "true": {
+   "within": 1.0,
+   "same_delay": 1.0,
+   "crossed": 1.0
+  },
+  "measured": {
+   "within_short": 0.9909437850450696,
+   "within_long": 0.9994990071955083,
+   "same_delay": 0.9842425490654684,
+   "crossed": 0.984262227285865,
+   "difference": -1.9678220396575814e-05,
+   "same_delay_over_within": 0.9889776949677165,
+   "crossed_over_within": 0.9889974770891361,
+   "pixels": 2785.3333333333335,
+   "err": 3.536560431566723e-05
+  },
+  "spread_of_the_difference": 6.073675371814952e-05
+ },
+ "laser warms up": {
+  "true": {
+   "within": 0.3499999999999997,
+   "same_delay": 0.8999999999999997,
+   "crossed": 0.34999999999999987
+  },
+  "measured": {
+   "within_short": 0.3499540152883764,
+   "within_long": 0.33404128793822435,
+   "same_delay": 0.8890558285956517,
+   "crossed": 0.33962972181853734,
+   "difference": 0.5494261067771143,
+   "same_delay_over_within": 2.6212816921564595,
+   "crossed_over_within": 0.9957170002507706,
+   "pixels": 2772.8333333333335,
+   "err": 0.04245636676815021
+  },
+  "spread_of_the_difference": 0.022730955887103832
+ },
+ "piece moves": {
+  "true": {
+   "within": 0.599999999999999,
+   "same_delay": 0.29999999999999993,
+   "crossed": 0.29999999999999993
+  },
+  "measured": {
+   "within_short": 0.5750986929874503,
+   "within_long": 0.5912326649320537,
+   "same_delay": 0.27238922214316225,
+   "crossed": 0.2805927627501477,
+   "difference": -0.008203540606985535,
+   "same_delay_over_within": 0.46626492464239994,
+   "crossed_over_within": 0.48044265320763485,
+   "pixels": 2520.5,
+   "err": 0.019953137034862563
+  },
+  "spread_of_the_difference": 0.024438335843034294
+ },
+ "random wavelength": {
+  "true": {
+   "within": 0.6000000000000005,
+   "same_delay": 0.04999999999999991,
+   "crossed": 0.04999999999999993
+  },
+  "measured": {
+   "within_short": 0.5822365765688736,
+   "within_long": 0.6005206018014948,
+   "same_delay": 0.036569059377721064,
+   "crossed": 0.040650197528983446,
+   "difference": -0.004081138151262387,
+   "same_delay_over_within": 0.06268555120052433,
+   "crossed_over_within": 0.06925262201881775,
+   "pixels": 2686.8333333333335,
+   "err": 0.02083427262326416
+  },
+  "spread_of_the_difference": 0.013914917026354532
+ }
+}
