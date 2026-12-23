@@ -2183,3 +2183,52 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
       with photo 1 of the later (the laser goes on where it stopped), not the other way round: at least 7 of 8.
     - If P1 fails, a single moving wavelength is not the explanation.
     - Test of the fit itself on synthetic patterns with known numbers first.
+
+- **2026-12-22, 19:25 CST. (as) E13, test 4: the pattern goes on where it stopped. One hidden number per photo
+  describes almost every match on the white blocks; the planned limit for that was too strict and is not met. And the
+  plan for test 5, laser or piece.** (`one_number.py`, `results/e13/one_number*.json`.)
+  - *The fit on photos with a known answer, before any real pair was fitted* (commit 44d35e1). It finds the true
+    numbers. It also shows that P1's limit is badly chosen: of 72 synthetic sets that do have one number per photo,
+    only 35 stay within 1.25 times the misfit of "free" (which has six numbers more and only about 34 values to
+    fit). Of 24 sets with two numbers per photo, none does. P2's limit is good: 46 of 48 sets that go back pass it, 0
+    of 24 that only drift.
+  - *P1, the line is enough (needed: 9 of 12): NOT MET, 4 of 11* (one spot has too few usable pairs). Read against the
+    self-test, one number per photo would give about 5 of 11 and two numbers 0 of 11. In absolute terms the line
+    describes the matches, which run from 0 to 0.95, within 0.011 to 0.043 (rms) on ten of the eleven spots. The
+    eleventh is laser 1 on the solid block, pose 2: 0.083.
+  - *P2, going back is needed (needed: 6 of 12): MET, 7 of 11.*
+  - *P3, laser 2 goes on where it stopped (needed: 7 of 8): MET, 8 of 8.* Photo 2 of one switch-on and photo 1 of the
+    next, 5 to 6 s later, match by 0.74 to 0.88. Photos 1 and 1: 0.26 to 0.41, photos 2 and 2: 0.24 to 0.39, photo 1
+    and the later photo 2: 0.02 to 0.30. So the pattern moves while the laser is on and stands still, or creeps
+    back a little, while it is off. That is why two photos 0.3 s apart can be less alike than two photos 5 s apart.
+  - *The course of laser 2 is the same everywhere.* Its six numbers as a share of the last one (photos 1 and 2 of
+    exposures 2, 3, 4):
+
+        hollow block, pose 1     0    0.32    0.37  0.76    0.68  1
+        hollow block, pose 2     0    0.40    0.40  0.75    0.68  1
+        solid block, pose 1      0    0.24    0.40  0.74    0.69  1
+        solid block, pose 2      0    0.35    0.45  0.73    0.69  1
+
+    Laser 1 has the same colour and hits the blocks only 65 to 80 pixels (2 to 3 mm) away. On the hollow block it does
+    the same in pose 2 (0, 0.42, 0.40, 0.74, 0.68, 1), but in pose 1 it starts again at every switch-on (0, 0.82,
+    0.42, 1.08, 0.34, 1). The laser changed there, not the block.
+  - *What is left open.* A laser that warms up while it is on, and cools slowly while it is off, does all this. So
+    could a piece that the light itself warms, or changes in some other way, where it falls. Against the piece: the
+    two red lasers on one block (above), and laser 4's returns while it stays on (test 2). Neither was a planned test.
+  - *Plan for test 5, laser or piece.* Seen before: how the change grows with distance on every spot. Not computed
+    yet: what the two explanations predict.
+    - A change of wavelength acts along the whole path of the light, so its effect grows with the length of the path,
+      and with distance. A change of the piece by the light sits where the light is strong, within a millimetre or two
+      of the beam. All light that comes out further away has crossed that zone in much the same way, so the effect
+      should level off with distance.
+    - Computed with a random walk of photons that scores both on the same paths. The change of the piece is taken in
+      proportion to the absorbed light, spread by heat conduction (0.55 s, 0.08 mm2/s) or not spread. Media:
+      scattering 0.6, 1, 1.6 and 3 per mm, absorption 0.003, 0.03 and 0.1 per mm, beam radius 0.5 mm.
+    - Growth Q = the mean of -ln(match) over 150 to 250 px, divided by its mean over 70 to 110 px, with the size of
+      the change set so that the match in the near zone is the measured one. Green laser, the only one that is
+      bright enough out to 250 px (8 mm); the fitted c(ring) of the three green spots of test 4.
+    - Rule: if the largest Q that a change of the piece reaches in any of these media is below the smallest measured
+      Q, the piece is out. If it reaches the measured values, the piece stays in. The same number is given for the
+      wavelength; if that does not reach the measured values either, neither picture is good enough.
+    - And the power: how many milliwatts would have to enter the plastic to warm it enough, with the most favourable
+      constants (2.5e-4 per degree for the optical path, 2.2e-3 J per mm3 and degree). Above 50 mW, warming is out.
