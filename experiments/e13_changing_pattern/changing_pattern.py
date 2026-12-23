@@ -4,6 +4,8 @@ r"""E13: why does the speckle pattern change inside a glow? Plan: lab notebook e
     python -P changing_pattern.py switch <folder wave_pilot> --out ...      test 1: same delay against crossed delay
     python -P changing_pattern.py stay <folder wave_pilot> --out ...        test 2: a laser that stays on
     python -P changing_pattern.py rings <folder wave_pilot> --out ...       for test 3: the match by distance from the centre
+    python -P changing_pattern.py cache <folder wave_pilot> --cache <dir>   the patterns, cut out around each spot (private, outside the repo)
+    python -P changing_pattern.py null --cache <dir> --out ...              photos of different pieces: what the measure gives for no match
 
 The photos are private lab data and stay outside this repository; numbers only are written.
 
@@ -26,6 +28,7 @@ import glob
 import json
 import os
 import sys
+from multiprocessing import Pool
 
 import numpy as np
 
@@ -287,6 +290,103 @@ def rings(a):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# the patterns of every photo, cut out around the spot's centre and kept outside the repository; and the empirical zero
+
+HALF = 250
+
+
+def cut(cap, ch, root):
+    """residuals and neighbourhood means of all photos of one spot, on a common grid centred on the spot (whole pixels)"""
+    lut = fl.luts(root)
+    light, r, phi = spot(cap, ch, lut)
+    prof = profile(light, r)
+    y0, x0 = np.unravel_index(np.argmin(r), r.shape)
+    ys, xs = slice(max(y0 - HALF, 0), y0 + HALF + 1), slice(max(x0 - HALF, 0), x0 + HALF + 1)
+    off = (HALF - (y0 - ys.start), HALF - (x0 - xs.start))
+    res, mean = {}, {}
+    for i, e in enumerate(cap["exposures"]):
+        for f in (1, 2):
+            q, m = residual(lut[e["fourcc"]]["table"][fl.grey(cap, ch, i, f)], prof, sigma_of(cap["session_group"]))
+            for store, img in ((res, q), (mean, m)):
+                big = np.full((2 * HALF + 1, 2 * HALF + 1), np.nan, np.float32)
+                c = img[ys, xs]
+                big[off[0]:off[0] + c.shape[0], off[1]:off[1] + c.shape[1]] = c
+                store["%d%d" % (i + 1, f)] = big
+    return res, mean
+
+
+def cache_one(job):
+    cap, ch, root, folder = job
+    res, mean = cut(cap, ch, root)
+    np.savez(os.path.join(folder, "%s_L%d.npz" % (cap["id"], ch)), **{"r" + k: v.astype(np.float16) for k, v in res.items()},
+             **{"m" + k: v.astype(np.float16) for k, v in mean.items()})
+    return cap["id"], ch
+
+
+def cache(a):
+    os.makedirs(a.cache, exist_ok=True)
+    caps = fl.captures(a.root)
+    with Pool(a.jobs) as p:
+        done = p.map(cache_one, [(c, ch, a.root, a.cache) for c in caps for ch in c["channels"]])
+    with open(os.path.join(a.cache, "index.json"), "w", encoding="utf-8") as fh:
+        json.dump([{"id": c["id"], "object": c["object"], "group": c["session_group"], "pose": c["pose"], "laser": ch, "started": c["started"],
+                    "light": [e["relative_light_measured"] for e in c["exposures"]]} for c in caps for ch in c["channels"]], fh)
+    print(len(done), "spots cut out into", a.cache)
+
+
+def load(folder, q):
+    with np.load(os.path.join(folder, "%s_L%d.npz" % (q["id"], q["laser"]))) as z:
+        return {k: z[k].astype(np.float32) for k in z.files}
+
+
+def grid():
+    ax = np.arange(2 * HALF + 1) - HALF
+    return np.hypot(*np.meshgrid(ax, ax))
+
+
+def null_one(job):
+    """photo 1 of one piece against photo 1 of another, same laser and group, centres on top of each other, pixels where both have a
+    neighbourhood mean between light 0.6 and 5; every pair of normal-format exposures"""
+    folder, p, q = job
+    P, Q, r = load(folder, p), load(folder, q), grid()
+    out = []
+    for i in "234":
+        for j in "234":
+            mp, mq = P["m%s1" % i], Q["m%s1" % j]
+            reg = (mp >= 0.6) & (mp <= 5) & (mq >= 0.6) & (mq <= 5) & (r >= R_MIN) & (r < R_MAX)
+            if reg.sum() >= 1000:
+                out.append({"a": p["id"], "b": q["id"], "laser": p["laser"], "pixels": int(reg.sum()), "radius": float(r[reg].mean()),
+                            "match": corr(P["r%s1" % i][reg], Q["r%s1" % j][reg])})
+    return out
+
+
+def null(a):
+    with open(os.path.join(a.cache, "index.json"), encoding="utf-8") as fh:
+        idx = json.load(fh)
+    jobs = [(a.cache, p, q) for n, p in enumerate(idx) for q in idx[n + 1:]
+            if p["laser"] == q["laser"] and p["group"] == q["group"] and p["object"] != q["object"]]
+    with Pool(a.jobs) as pool:
+        rows = sum(pool.map(null_one, jobs, chunksize=4), [])
+    names = {q["id"]: q["object"] for q in idx}
+    compact = ("bare stainless steel 01", "dark plastic 01")
+    out = {"rows": len(rows)}
+    for label, keep in (("both pieces glow", lambda q: names[q["a"]] in GLOWING and names[q["b"]] in GLOWING),
+                        ("one or none glows", lambda q: not (names[q["a"]] in GLOWING and names[q["b"]] in GLOWING)),
+                        ("steel or dark plastic, both", lambda q: names[q["a"]] in compact and names[q["b"]] in compact)):
+        v = np.array([q["match"] for q in rows if keep(q)])
+        if len(v):
+            out[label] = {"pairs": len(v), "median": float(np.median(v)), "from": float(np.quantile(v, 0.05)), "to": float(np.quantile(v, 0.95))}
+            print("%-30s %5d pairs   match median %+.3f, 5%% to 95%%: %+.3f to %+.3f" % (label, len(v), np.median(v), np.quantile(v, 0.05), np.quantile(v, 0.95)))
+    v = [q for q in rows]
+    for lo, hi in ((12, 25), (25, 40), (40, 70), (70, 250)):
+        w = np.array([q["match"] for q in v if lo <= q["radius"] < hi])
+        if len(w):
+            out["mean radius %d to %d px" % (lo, hi)] = {"pairs": len(w), "median": float(np.median(w)), "from": float(np.quantile(w, 0.05)), "to": float(np.quantile(w, 0.95))}
+            print("mean radius %3d to %3d px        %5d pairs   match median %+.3f, 5%% to 95%%: %+.3f to %+.3f" % (lo, hi, len(w), np.median(w), np.quantile(w, 0.05), np.quantile(w, 0.95)))
+    write(a.out, "null.json", out)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # self-test: photos made with a known answer
 
 
@@ -359,9 +459,11 @@ def write(folder, name, d):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("step", choices=["selftest", "switch", "stay", "rings"])
+    p.add_argument("step", choices=["selftest", "switch", "stay", "rings", "cache", "null"])
     p.add_argument("root", nargs="?", help="the unpacked folder wave_pilot (outside this repository)")
     p.add_argument("--out", default="../../results/e13")
     p.add_argument("--reps", type=int, default=8)
+    p.add_argument("--cache", help="folder for the cut-out patterns (private: outside this repository)")
+    p.add_argument("--jobs", type=int, default=5)
     a_ = p.parse_args()
-    {"selftest": selftest, "switch": switch, "stay": stay, "rings": rings}[a_.step](a_)
+    {"selftest": selftest, "switch": switch, "stay": stay, "rings": rings, "cache": cache, "null": null}[a_.step](a_)

@@ -2115,3 +2115,71 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     light that travelled 15 mm in plastic; a red diode moves 100 to 200 picometres per degree, so a few hundredths of
     a degree in 0.3 s would do it. Heating of the plastic by the beam is some hundred times too weak at a few
     milliwatts (my estimate; the lasers' power was not measured).
+
+- **2026-12-22, 19:11 CST. (ar) E13, tests 1 to 3 of (aq): the main test comes out "not settled" by its rule. The
+  delay after switch-on clearly matters on the rigid blocks and never on steel, but the sign depends on the laser.
+  And a correction to (ap): several of its "same pattern" numbers were too high.** (`results/e13`.)
+  - *Correction to (ap).* Its speckle measure divided the light by a blurred copy of itself. Where a spot falls off
+    steeply, what is left over is the slope of the spot, the same in both photos, and it counted as pattern. On
+    synthetic photos with nothing in common that measure gives a match of 0.97 on a narrow spot (and 0.00 on a wide
+    one); with the spot's radial profile divided out first it gives 0.00 on both (`recheck_e12.py`). Measured again
+    in the same pixels, "same pattern" (old, new):
+    - unchanged in what it says: steel 0.99 to 1.00, now 0.95 to 0.99; dark plastic red 0.98 to 1.00, now 0.95 to
+      0.98; green leaf red 0.97 to 0.99, now 0.89 to 0.92; the white blocks and the white foam within 0.2
+    - too high in (ap): under green, cardboard 0.76 to 0.77, now 0.58; dead leaf 0.56, now 0.22; green leaf 0.68,
+      now 0.16; wood 0.81, now 0.58; dark plastic 0.80 to 0.89, now 0.31 to 0.37; paper 0.72 to 0.80, now 0.44 to
+      0.53; pink foam 0.31 to 0.51, now 0.14 to 0.22; under red, dead leaf 0.85 to 0.87, now 0.60 to 0.66; paper
+      0.85 to 0.93, now 0.37 to 0.83
+    - the contrast K moves too: steel red 0.78 to 0.82, now 1.04 to 1.14, green 0.71 to 0.75, now 0.88 to 0.97.
+      Both versions are biased on such narrow spots (synthetic: 0.83 and 0.81 for a true 0.71), so K on compact
+      spots should not be used. K in the wide glows is good to 0.05.
+    The sentence of (ap) that the pattern holds still on steel and changes in a glow stands. That it also holds still
+    on dark plastic and wood is true for red light only.
+  - *The zero of the new measure.* Photos of two different glowing pieces, laid on top of each other: match +0.01 in
+    the median (5 to 95%: -0.09 to +0.13, 97 pairs). For steel and dark plastic +0.18: they share the shape of the
+    beam and the lens's star. Numbers on compact spots are too high by up to that much.
+  - *Test 1, same delay against crossed.* On the solid white block the difference is above zero on 3 of 6 spots,
+    median -0.05; median of same delay / within 1.05. Neither rule is met: NOT SETTLED. What is behind it: the
+    differences are not small. On the two rigid white blocks 19 of 24 comparisons differ from zero by more than 3
+    errors, up to +0.57 (same delay 0.85, crossed 0.28) and down to -0.27; on steel 0 of 13, none above 0.01. The
+    sign goes with the laser: laser 2 is negative on all 8 comparisons, laser 4 positive on 6 of 8, laser 1 on 5
+    of 8. My rule assumed that a laser starts from the same point at every switch-on. If it starts a little further
+    each time, because it is still warm, the crossed pair can be the closer one.
+    - What it does exclude: a piece that settles or creeps one way. Such a change makes the difference negative, or
+      at most +0.10 (a smooth drift of just the right size; computed for match = exp(-d^e), e up to 2). It is above
+      +0.10 by more than 3 errors in 5 of the 24, on both blocks: the pattern went back.
+    - On the foams the difference is small (5 of 20 above 3 errors) and photos 5 s apart are less alike than photos
+      0.3 s apart (ratio 0.7): the foams also move.
+  - *Test 2, the laser that stays on.* Rule not met: the change in the last three steps is 1.3, 0.51 and 1.9 times
+    that of the first three (lasers 1, 2, 4; needed: under 0.5 on two). The tables of all pairs show why. Laser 2
+    changes steadily and ever more slowly (0.80, 0.88, 0.87, 0.89, 0.93, 0.95 from one setting to the next). Laser 1
+    stands nearly still, makes one jump between settings 4 and 5 (0.67), and stands nearly still again (0.95, 0.93).
+    Laser 4 goes back and forth: setting 6 is closer to setting 3 (0.74) than 4 or 5 are (0.59, 0.43). Jumps and
+    returns are what a laser does that hops between its modes; a table does not do that.
+  - *Test 3a.* Laser 2 changes more than laser 1 at the same distances on 7 of the 8 captures of the glowing pieces:
+    the rule (7 of 8) is met, barely. On the other pieces it is mixed.
+  - *Test 3b, the diffusion law on the solid block: FAILS.* The theory code agrees with an independent random walk of
+    150,000 photons (match 0.21 against 0.18 at 4 to 6 mm for 5 pm, 0.58 against 0.53 at 2 to 3 mm). But a uniform
+    half-space does not describe the brightness of the solid block (off by 25 to 31%: a steep part, then a long flat
+    tail), so scattering and absorption are not determined and the change of wavelength comes out anywhere between
+    0.3 and 118 pm. "Solid" may mean walls with a sparse filling, as 3D prints often are; not checked. The hollow
+    block and the foams, not planned: the law describes the hollow block's brightness within 5 to 12%, and there the
+    two poses agree on the change of wavelength in 0.3 s (laser 1: 18 and 23 pm, laser 2: 18 and 19, laser 4: 3.2
+    and 4.3); on the white foam too (3.8 and 3.9, 9.3 and 10.1, 0.8 and 0.6), but not with the hollow block. The size
+    is that of a diode warming by a few hundredths to tenths of a degree. The numbers themselves are not to be used.
+  - *What I think now.* The laser, with a start that moves, and jumps. That is a reading after the fact, so it gets
+    its own test.
+  - *Plan for test 4: is one hidden number per photo enough?* Written before any single crossed pair was looked at
+    (only their averages, above). If the laser's wavelength is the cause, each photo has one number x, and the match
+    of two photos at a given distance depends only on how far apart their numbers are. For each spot on the two
+    white blocks (2 poses, 3 lasers, 12 spots): the 6 photos of the normal format, every pair at the same or
+    neighbouring exposures (11 pairs), every ring in which both photos have a mean light between 0.35 and 5.
+    -ln(match / a) = c(ring) x D(pair)^p, with a = the loss between two exposures (one number per step, 0.8 to 1),
+    p between 0.5 and 2. Three versions of D: "free", one number for each of the 11 pairs; "line", D = |x_k - x_l|, 5
+    numbers; "one way", the same with x never going back, 5 numbers, which is what a settling piece gives.
+    - P1: the line is enough: its misfit is within 1.25 times that of "free" on at least 9 of the 12 spots.
+    - P2: going back is needed: "one way" misses by at least 1.5 times as much as "line" on at least 6 of the 12.
+    - P3: for laser 2, whose crossed pairs are the more alike ones, it is photo 2 of the earlier switch-on that goes
+      with photo 1 of the later (the laser goes on where it stopped), not the other way round: at least 7 of 8.
+    - If P1 fails, a single moving wavelength is not the explanation.
+    - Test of the fit itself on synthetic patterns with known numbers first.
