@@ -22,8 +22,65 @@ is most of what the rings hold. So the bare-metal reference is not optional: tak
 zoom and focus as the objects, and keep the lens clean and shaded from the room. With the three exposures the core of
 the metal spot is not saturated, and its glow can be subtracted from every other spot.
 
-[`wave_pilot_capture.py`](wave_pilot_capture.py) takes the frames. It has been tested with a simulated camera and relay
-board only, not yet on the rig.
+[`wave_pilot_capture.py`](wave_pilot_capture.py) takes the frames. Since 22 December 2026 it is the copy that was
+corrected at the rig during the first session; what changed and what that session taught is in the next section.
+
+## The first session (22 December 2026)
+
+The capture was taken at the scanner with its side camera: 20 captures of 11 pieces, 40 photos each (lab notebook
+(ap), [`experiments/e12_real_pilot`](../experiments/e12_real_pilot)). The photos are private lab data and are not in
+this repository. Read this section before the next session; the older text below is the plan as it was written
+before the rig was seen.
+
+What changed in `wave_pilot_capture.py` (it now needs [`laser_board.py`](laser_board.py) beside it):
+
+1. Two real reads throw away old frames before each photo. Before, the first photo of a laser could still show the
+   laser before it.
+2. An exposure number below -100 means the camera's compressed format (-113 is the compressed format at -13), whose
+   exposures are about 8 times shorter on the side camera.
+3. With a measured light scale (`--scale`, written by `exposure_scale.py` and `laser_scale.py`) the number in the file
+   names is log2 of the true light, and the measurement is copied into `capture.json`. The analysis takes 2 to the
+   power of the difference of two numbers as the light ratio, so it reads these names unchanged.
+4. `--lit-gain` sets a separate gain for the room-light photos.
+5. The laser board is checked before a laser comes on and has to confirm at the end that all lasers are off
+   (`lasers_off_confirmed` in `capture.json`).
+6. The run stops if the camera does not take an exposure, gain or format, or if a laser does not confirm that it is
+   off.
+7. Only lasers 1 to 4 can be named.
+8. `check` takes a list of exposures (`--steps`).
+
+Helper scripts written at the rig, as they were used there (their folders are those of the scanner PC):
+
+| Script | What it does |
+|---|---|
+| [`laser_board.py`](laser_board.py) | opens the relay board with the scanner's driver, checks it, switches everything off and reads the state back |
+| [`exposure_scale.py`](exposure_scale.py), [`laser_scale.py`](laser_scale.py) | measure the true light of each exposure number and the camera's tone curve (room light, then the laser photos) |
+| [`iris_gauge.py`](iris_gauge.py) | measures the f-number of an aperture ring that has no numbers |
+| [`aim_preview.py`](aim_preview.py) | live picture with the spot measured, for aiming, zooming and focusing |
+| [`check_window.py`](check_window.py), [`format_window.py`](format_window.py) | find the exposures; test the compressed format as the short exposure |
+| [`session_window.py`](session_window.py) | the session in one window: asks for each object, takes both poses, checks every photo |
+| [`watch_board.py`](watch_board.py) | waits for the board's USB cable to be plugged in again and asks its state |
+
+What the session taught:
+
+- **The side camera's exposure numbers are not a doubling scale** (-6 is darker than -7). Measure the scale first.
+  The bracket used was `--exposures=-113,-13,-7,0` at gain 16 (the lowest): light 0.12, 1, 5.9 and 40. Four
+  exposures instead of three, because the steps are uneven.
+- **The camera returns exactly zero below a threshold** (about 1% of its range). A dim spot hides light there: on the
+  steel up to a quarter of the spot's light, on a green leaf under red as much as the photo shows. So the steel
+  reference did not measure the lens's own glow, it only bounded it. Next time give the steel (and any dark piece)
+  longer exposures than the bright pieces need, until its rings out to 5 mm are above the threshold.
+- **Laser 4 (green) gives the brightest spot** and clipped at the shortest exposure in four captures. A grey filter,
+  or one more short exposure for that laser.
+- **The camera was bumped after the tenth capture and the aperture ring moved** (about f/15 to about f/27), which
+  split the session into two groups that cannot be compared. Tape the ring and the zoom.
+- **Pieces higher than about 10 mm were out of focus.** Bring every surface to the same height.
+- **In a glow the speckle pattern changes between the two photos of a setting** (0.3 s apart), on steel it does not.
+  The likely cause, not tested, is the laser's wavelength drifting after switch-on. Next time leave each laser on for
+  some seconds before its first photo (`--settle`) and take three or more photos per setting (`--frames`).
+- Lasers 2 and 4 were re-aimed by hand to meet laser 1. The scanner's next ordinary scan sees their dots in new
+  places.
+- No fruit was taken. A healthy and a changed place on each fruit is the capture the crop direction needs.
 
 ## What you need
 
@@ -42,9 +99,9 @@ board only, not yet on the rig.
 
 ## Commands (on the scanner PC)
 
-Copy `wave_pilot_capture.py` to the scanner PC (download it from this repository; any folder will do). It finds the
-scanner's laser driver in `C:\Users\Robotics_Lab\3DAI\3DAI`; pass `--repo` if the 3DAI folder is elsewhere, and
-`--port` if the relay board is not on COM3.
+Copy `wave_pilot_capture.py` and `laser_board.py` to the scanner PC (download them from this repository; any folder
+will do, both in the same one). It finds the scanner's laser driver in `C:\Users\Robotics_Lab\3DAI\3DAI`; pass
+`--repo` if the 3DAI folder is elsewhere, and `--port` if the relay board is not on COM3.
 
 ```bat
 C:\KinectEnv\Scripts\python.exe wave_pilot_capture.py list
@@ -55,9 +112,11 @@ C:\KinectEnv\Scripts\python.exe wave_pilot_capture.py capture --cam 1 --exposure
 
 - `list` shows the camera indexes. `check` switches one laser on, steps through exposures and prints how many pixels
   clip at each; it ends with the bracket to use, for example `--exposures=-12,-9,-6`. Use that bracket for every object.
-- `capture` takes, for each of the three exposures, two frames with the lasers off and two frames under each laser
-  (24 PNG files and a `capture.json`), then switches all lasers off. It warns if the shortest exposure still clips.
-- With `--lit` it then asks you to switch the room light on and takes six more frames of the surface without lasers.
+- `capture` takes, for each exposure, two frames with the lasers off and two frames under each laser (24 PNG files
+  with three exposures, 32 with the four used at the rig, and a `capture.json`), then switches all lasers off. It
+  warns if the shortest exposure still clips.
+- With `--lit` it then asks you to switch the room light on and takes two more frames per exposure of the surface
+  without lasers.
   The analysis divides the surface's print, grain or labels out with them. Use it for every object; switch the light
   off again afterwards.
 - If the camera ignores exposure commands, set the exposure on the camera itself and run `capture` three times with
@@ -81,7 +140,11 @@ the speckle contrast and the brightness ring by ring, as M against the bare-meta
 python -P experiments/e05_synthetic_pilot/analyze_pilot.py D:/wave_pilot --out results/pilot --reference "bare metal 01"
 ```
 
-It has been run on simulated captures in this file layout (E05), not yet on real frames. The checks (two red lasers
-agree, two poses agree, does not follow the look) and the surface-plus-subsurface fit come on top of its ring table.
+It was written for simulated captures in this file layout (E05). At the rig it ran on the real folders unchanged,
+once per aperture group. The first look at the real photos is E12's own script
+([`experiments/e12_real_pilot`](../experiments/e12_real_pilot)), for two reasons found there: the analysis multiplies
+the two photos of a setting to remove camera noise, which reads too low where the pattern changes between them, and
+it does not count the light a dim spot hides below the camera's threshold. The checks (two red lasers agree, two
+poses agree, does not follow the look) and the surface-plus-subsurface fit come on top of its ring table.
 Optional while there: the export of the old scans for their fringe stacks,
 `python -m scanner_system.export_bundle out.zip --include-arrays`.

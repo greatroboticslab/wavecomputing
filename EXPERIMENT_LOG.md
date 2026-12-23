@@ -1912,3 +1912,153 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *Code and files.* `experiments/e09_fruit_photos/vegetable_look.py`; `results/e09/vegetable_look.csv`,
     `vegetable_look.json`. The photos and the sheet of crops are not in the repository. The weekly note for 20
     December (`docs/weekly_notes/2026-12-20`) covers (ah) to (ao).
+
+- **2026-12-22, 18:29 CST. (ap) E12: the first real pilot capture. Checks and a first look, not a test. With a dark
+  room, a fixed exposure and a steel reference the glow around the spot depends on the material: the foams and a
+  hollow white block put 7 to 42 times the steel's share of light beyond 1.3 mm, and 2.5 to 7 times the most the
+  lens could put there; a green leaf shows no glow in red and a clear one in green; the speckle pattern holds still
+  on surfaces and changes within 0.3 s in a glow.** (`results/e12`.)
+  - *Why.* The capture that (ai), (an) and `capture/README.md` ask for exists since this afternoon. This entry checks
+    it and takes the first numbers. Nothing was planned beyond the four questions of `capture/README.md` (two red
+    lasers agree, two poses agree, metal reads as surface light, the materials come out in a sensible order).
+  - *The capture* (22 December 2026, 16:26 to 17:29, at the 3D scanner; William at the rig, a Claude session on the
+    scanner PC ran the capture script; the photos are private lab data and stay outside this repository).
+    - Camera: the scanner's side camera, a black-and-white global-shutter USB camera, 1280 by 800 pixels, lowest
+      gain, everything automatic off; a 5 to 50 mm zoom lens about 45 cm from the table, looking down at a slant;
+      about 31 pixels per mm (from a printed page of dots whose true size was not checked).
+    - Lasers 1 and 2 (red, 635 nm) and 4 (green, 530 nm) of the scanner, one at a time. The room was dark.
+    - Per capture 40 photos: lasers off, laser 1, 2 and 4 at four exposures, two photos each 0.3 s apart, then the
+      surface under room light. The camera's exposure numbers are not a doubling scale; the light of each was measured
+      at the rig: 0.12, 1, 5.9 and 40. The shortest is taken in the camera's compressed format.
+    - 20 captures of 11 pieces. Group 1 (10 captures, aperture about f/15): bare stainless steel (2 poses),
+      cardboard (2), a dead leaf, a green leaf, a hollow white 3D-printed block (2), a solid one (2). Group 2 (10
+      captures, about f/27, after the camera was bumped at 16:57): a wood plank, a dark plastic plate (2), a pink
+      and a white packing foam (2 each), a stack of paper (2), the steel again. No fruit, no glossy plastic.
+    - The capture came with a guide, a session log, tables and a loader written at the rig. The numbers below are
+      computed here from the photos, the records and the camera's measured light scale; the rig's tables were not
+      read by the script, and their glow shares agree with these.
+  - *Checks.*
+    - Files: 20 captures, 40 photos each, 1280 by 800. In the normal format the three colour planes are equal. In
+      the compressed format red and blue sit 1 to 2 levels above green, so that format is read from the blue plane,
+      on which its light scale was measured (the rig's loader reads a mix and is one level low there, under 1% of
+      the light where that format is used).
+    - Dark: every pixel of all 160 lasers-off photos is at black.
+    - Clipping at the shortest exposure: none under the red lasers; under laser 4, 4, 50, 170 and 214 pixels in four
+      captures (steel pose 2, cardboard pose 1, the solid white block twice).
+    - Stale photos (the fault found and fixed at the rig: the first photo of a laser showed the laser before it):
+      in the 53 of 60 spots that have an unclipped pair, the spot's place differs by at most 10 pixels between the
+      two photos; two lasers' spots are 48 pixels or more apart.
+    - Exposure scale: the same area measured at two neighbouring exposures, as light at the longer over light at
+      the shorter, each divided by its measured exposure. Where the test is clean (at most 15% of the area's pixels
+      at black in the shorter exposure, at most 1% clipped in the longer): 0.98 in the median (0.92 to 1.13, 15
+      spots) from the second to the third exposure and 1.06 (0.95 to 1.11, 16 spots) from the third to the fourth.
+      The step from the compressed to the normal format has no clean area. Pixels picked in the longer exposure
+      give 1.26 there and pixels picked in the shorter 0.87: opposite signs, the mark of a pattern that changes
+      between the two exposures and not of a wrong scale.
+    - The camera returns exactly zero below a threshold (about 1% of its range). A dim spot can therefore hide
+      light: the most a photo could hide is the threshold times the number of its pixels at black.
+  - *What the photos show.* "Beyond 40 px": share of the spot's light further than 40 pixels (about 1.3 mm) from
+    its centre, out of the light inside 250 pixels; "hidden": the most the photo could hide, as a share of that
+    light. K: speckle contrast in single photos, in the part of each normal-format photo whose neighbourhood mean
+    lies between grey levels 57 and 120, against that mean. "Same pattern": the product of the two photos of a
+    setting over the single-photo value (1 = both photos show the same pattern). Ranges over poses and lasers.
+
+    | Group | Piece | Beyond 40 px, red (%) | green (%) | Hidden, red (%) | green (%) |
+    |---|---|---|---|---|---|
+    | 1 | bare steel | 3 to 5 | 3 to 4 | 16 to 24 | 6 to 8 |
+    | 1 | cardboard | 4 to 6 | 5 to 7 | 8 to 9 | 1 to 2 |
+    | 1 | dead leaf | 5 to 6 | 10 | 22 to 23 | 5 |
+    | 1 | green leaf | 1 to 2 | 16 | 51 to 129 | 4 |
+    | 1 | white block, hollow | 50 to 53 | 41 to 46 | 0 to 1 | 0 |
+    | 1 | white block, solid | 18 to 21 | 13 to 14 | 0 | 0 |
+    | 2 | wood plank | 8 to 9 | 8 | 22 to 23 | 6 |
+    | 2 | dark plastic | 2 to 3 | 4 to 5 | 82 to 125 | 24 to 26 |
+    | 2 | pink foam | 73 to 79 | 28 to 35 | 0 to 2 | 6 to 9 |
+    | 2 | white foam | 54 to 71 | 58 to 66 | 0 to 1 | 0 |
+    | 2 | paper stack | 6 to 12 | 7 to 10 | 11 to 17 | 1 to 2 |
+    | 2 | bare steel | 2 to 4 | 4 | 154 to 181 | 19 |
+
+    | Group | Piece | K red | K green | Same pattern, red | green |
+    |---|---|---|---|---|---|
+    | 1 | bare steel | 0.78 to 0.82 | 0.71 to 0.75 | 0.99 to 1.00 | 0.99 |
+    | 1 | cardboard | 0.74 to 0.76 | 0.58 | 0.93 to 0.98 | 0.76 to 0.77 |
+    | 1 | dead leaf | 0.66 to 0.70 | 0.60 | 0.85 to 0.87 | 0.56 |
+    | 1 | green leaf | 0.72 to 0.76 | 0.41 | 0.97 to 0.99 | 0.68 |
+    | 1 | white block, hollow | 0.48 to 0.74 | 0.57 to 0.58 | 0.23 to 0.43 | 0.58 to 0.60 |
+    | 1 | white block, solid | 0.54 to 0.61 | 0.60 | 0.30 to 0.50 | 0.19 to 0.21 |
+    | 2 | wood plank | 0.68 to 0.75 | 0.70 | 0.96 to 0.97 | 0.81 |
+    | 2 | dark plastic | 0.72 to 0.80 | 0.71 to 0.77 | 0.98 to 1.00 | 0.80 to 0.89 |
+    | 2 | pink foam | 0.44 to 0.66 | 0.51 to 0.55 | 0.29 to 0.65 | 0.31 to 0.51 |
+    | 2 | white foam | 0.45 to 0.64 | 0.54 to 0.55 | 0.47 to 0.76 | 0.53 to 0.60 |
+    | 2 | paper stack | 0.61 to 0.69 | 0.52 to 0.78 | 0.85 to 0.93 | 0.72 to 0.80 |
+    | 2 | bare steel | 0.94 | 0.77 | 1.00 | 1.00 |
+
+  - *Reading.*
+    - The glow belongs to the material. As the camera saw it, the share beyond 40 px is 11 to 20 times the steel's
+      on the hollow white block, 7 to 42 times on the foams and 4 to 8 times on the solid white block; cardboard,
+      the dark plastic and the dead leaf in red lie between 0.5 and 2.6 times the steel. Ring by ring the comparison
+      holds only near the centre. At 42 to 48 pixels, where 72% or more of the steel's pixels in group 1 are above
+      the camera's threshold, the brightness per total light is 7 to 11 times the steel's on the hollow block, 2 to
+      3 times on the solid one and 1.0 to 1.7 times on cardboard. Further out the steel's rings drop below the
+      threshold (under the red lasers 57% or more of their pixels from 60 pixels on) while the white blocks' stay
+      above it, so the gap that `fig1_glow_profiles.png` shows there (ten times and more from 4 mm on) is an upper
+      limit. In the scanner's old frames the glow was stray light of the camera, the same for every material
+      ((ag)). A dark room, a fixed exposure, an unclipped centre and a lasers-off photo were what was missing.
+    - How much the lens does by itself is not pinned down. The steel's 3 to 5% is what the camera saw; the steel
+      spot is dim, and up to 24% more could lie below the threshold. The lens's own spread is in every photo, so
+      every spot bounds it by its own share plus its own hidden light. The strictest bound in group 1 is 13% in red
+      and 6.5% in green (both from cardboard), in group 2 21% and 8.7% (paper). Against these bounds the hollow
+      block and the foams are 2.5 to 7 times higher, the solid white block 1.4 times in red and 2.0 times in green,
+      the green leaf in green 2.6 times. Cardboard, wood, paper, the dark plastic and the dead leaf in red are not
+      separated from the lens by this capture.
+    - The hollow block is not a material reading: the light went through its wall and filled the inside.
+    - The leaves. Green leaf under red: 0.6 and 2.3% beyond 40 px, less than the steel, with up to 129 and 51%
+      hidden; the spot is so dim that nothing but its centre is above the threshold. So "no glow in red" means not
+      seen, which is what (am) computed for a leaf (red is absorbed within hundredths of a millimetre) and what the
+      hub's leaf photos showed ((ao)). Under green the same leaf has 16.5% beyond 40 px at a spot as bright as the
+      steel's. The dead leaf has 5 to 6% in red and 10% in green. One leaf of each, one place each.
+    - Speckle. On steel K is about 0.8 in every exposure and both poses, and the two photos of a setting show the
+      same pattern. In the glowing pieces K in a single photo is 0.44 to 0.74, and the two photos, 0.3 s apart,
+      share only 0.19 to 0.76 of it. On the solid white block the shared part falls with the distance from the
+      centre: under the red lasers 0.82 to 0.93 at 26 pixels and 0.15 to 0.35 at 67 to 76 pixels, under the green
+      laser 0.96 at 41 pixels and 0.15 at 154 pixels. The block is rigid, and on steel the same lasers and camera
+      give a still pattern, so the likely cause is the laser's wavelength drifting after switch-on (the lasers come
+      on 0.4 s before the first photo): light that travelled far inside a material is sensitive to it, light from a
+      surface is not. This was not tested. Two consequences. (1) E05's analysis multiplies the two photos to remove
+      camera noise; in a glow that product reads too low, and at these grey levels a single photo is the better
+      measure. (2) How fast the pattern changes may itself separate surface light from volume light, but soft or
+      loose pieces (foam, paper) also move, and nothing here tells the two apart.
+    - The four questions. Two red lasers: the shares beyond 40 px differ by a factor 1.25 in the median (worst 3.9,
+      the green leaf, where the light is hidden) and K by 0.04 (worst 0.22, the hollow block). Two poses: a factor
+      1.10 in the median (worst 1.8, the dark plastic, between shares of 2 and 4%) and K by 0.02 (worst 0.26, the
+      paper under laser 4). Steel reads as surface light: a compact spot, the highest K, a still pattern. The
+      order is the expected one: steel and dark plastic, then cardboard, wood and paper, then solid white plastic,
+      then the foams.
+  - *Limits.*
+    - A look. 11 pieces, one session, one or two places each; only the four questions were written down before. The
+      40 pixels, the grey-level window of K and the bounds were chosen with the photos in view.
+    - The two groups differ in aperture (speckle about 1.7 times coarser in group 2 by the rig's measure, not
+      rechecked here) and are compared only within themselves. Group 2's steel is too dim to be a reference for
+      its glow (hidden light above 100% in red).
+    - Height and focus: the hollow block, the plank and the pink foam stand 19 to 38 mm above the table and are out
+      of focus. The millimetre scale rests on the unchecked dot page.
+    - The camera smooths its pictures (it cannot be switched off), so K is low everywhere by an unknown amount; the
+      values compare pieces and are not absolute. Laser power and wavelength over the hour were not measured.
+    - The exposure scale is good to about 13% per step where it could be tested; the shortest exposure could not be
+      tested.
+  - *For the next capture.*
+    - Fruit, at a healthy and at a changed place on each piece: the session that did not happen.
+    - The steel with longer exposures than the pieces (or a brighter reference), so that the lens's spread is
+      measured down to a hundredth of what the glowing pieces show, not bounded.
+    - A grey filter or a shorter exposure for laser 4. The aperture ring taped. Pieces at table height.
+    - The lasers on for some seconds before the first photo, and three or more photos per setting, to see whether
+      the changing pattern is the laser warming up.
+  - *The capture script.* The copy edited at the rig replaces `capture/wave_pilot_capture.py`, with the rig's helper
+    scripts beside it. The changes: two real reads before each photo (the stale-photo fault), the camera's
+    compressed format as a shorter exposure, file names that carry the measured light, a separate gain for the
+    room-light photos, the laser board checked before a laser comes on and confirmed off at the end, a stop when
+    the camera does not take a setting, only lasers 1 to 4. Read here and run in its simulation mode (30 photos and
+    a record, lasers confirmed off); not run by me on the rig.
+  - *Code and files.* `experiments/e12_real_pilot/first_look.py` (about 2.5 minutes on one core), `summarise.py`;
+    `results/e12/first_look.json`, `summary.json`, `figs/fig1_glow_profiles.png`. The photos, the rig's tables and
+    its preview pictures are not in the repository.

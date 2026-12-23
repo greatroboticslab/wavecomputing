@@ -143,3 +143,15 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   statements made in words; nothing new was measured. Second draft the same evening, after Dr. Zhang's comments: the
   Methods follow one pipeline with a diagram, the wave simulation is described step by step, and the seven figures
   are redrawn at their printed size in large type (`make_paper_figs.py`).
+- 2026-12-22: E12, the first real pilot capture (entry (ap);
+  [experiments/e12_real_pilot](experiments/e12_real_pilot)). The capture that [capture/README.md](capture/README.md)
+  asks for was taken at the scanner with its side camera: a dark room, a lasers-off photo, each laser alone at four
+  fixed exposures, bare steel as the reference; 20 captures of 11 pieces (steel, cardboard, a dead and a green leaf,
+  white plastic, wood, dark plastic, packing foam, paper), no fruit yet. The photos are private lab data and are not
+  here; numbers and code only. The capture passes its checks. The glow now depends on the material: the share of a
+  spot's light beyond 1.3 mm is 3 to 5% on steel, 13 to 21% on solid white plastic and 28 to 79% on the foams, where
+  the scanner's old frames showed the same glow on everything (E08). The green leaf shows no glow the camera can see
+  under red and 16.5% under green. Two limits found: the camera returns zero below a threshold, so a dim spot hides
+  light and the lens's own share is bounded (13% red, 6.5% green), not measured; and in a glow the speckle pattern
+  changes between two photos 0.3 s apart, so the two-photo product of E05's analysis reads too low there. A look at
+  11 pieces, not a test. The capture script is now the copy corrected at the rig, with what the session taught.
