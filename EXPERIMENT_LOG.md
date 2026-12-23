@@ -2232,3 +2232,39 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
       wavelength; if that does not reach the measured values either, neither picture is good enough.
     - And the power: how many milliwatts would have to enter the plastic to warm it enough, with the most favourable
       constants (2.5e-4 per degree for the optical path, 2.2e-3 J per mm3 and degree). Above 50 mW, warming is out.
+
+- **2026-12-22, 19:30 CST. (at) E13, test 5 of (as): it is the laser. A change made by the light where it falls
+  levels off with distance; the measured change keeps growing. The solid block fits a change of the wavelength, the
+  hollow block grows faster than any thick block could.** (`laser_or_piece.py`, `results/e13/laser_or_piece.json`.)
+  - 120,000 photons for each of the four scattering values; light out plus light absorbed = light in to 0.1% where the
+    absorption is 0.03 or 0.1 per mm. The match for a change of 5 pm against the diffusion formula: 0.21 and 0.21,
+    0.17 and 0.11, 0.12 and 0.09, 0.05 and 0.05 at 4 to 6 mm.
+  - *Growth Q of -ln(match) from 70 to 110 px out to 150 to 250 px, green laser:*
+
+        measured            hollow block, pose 1   6.88 +- 0.47
+                            solid block, pose 1    2.23 +- 0.18
+                            solid block, pose 2    2.38 +- 0.15
+        change of the piece where the light is absorbed, all media     0.89 to 1.07
+        the same with the heat of 20 s behind it                       0.89 to 1.28
+        change of the wavelength, all media                            1.95 to 3.21
+
+    The 20 s line was added after the first run, because earlier switch-ons can leave heat that has spread further.
+  - *By the rule the piece is out*: its largest growth, 1.28, is below the smallest measured one, 2.23. The solid block
+    lies inside the range of the wavelength in both poses. The hollow block lies outside both, so for that block a
+    thick medium is not a good enough picture.
+  - *The power does not decide it, and I had it wrong.* In (aq) I guessed that warming by the beam is some hundred
+    times too weak. With the most favourable constants the plastic needs 8 mW if it absorbs 0.1 per mm, 14 to 60 mW at
+    0.03 per mm and 100 mW or more at 0.003. The limit of the plan (50 mW) is not met for the darker media. What rules
+    the piece out is the distance, not the power.
+  - *What the whole of E13 says.* On rigid pieces the pattern changes while the laser is on and stands still while it
+    is off (test 4); the course is the laser's, not the block's (laser 2 the same on four placements, laser 1
+    different on the same block); laser 4 jumps and returns while it stays on (test 2); the change grows with
+    distance as a change of the wavelength does and a change of the piece cannot (this test); and steel, where no
+    light travels inside, shows none of it. The lasers' wavelength moves by a few picometres in the 0.3 s between two
+    photos, and the glow is what makes that visible. The foams move as well; that part is theirs.
+  - *Next, a check with nothing left to adjust: the hollow block as it is.* It is 19 mm high (session log), "the light
+    went through the wall and filled the inside". Model: wall, air, wall; 19 mm in all. The thickness of the wall (0.8
+    to 3.2 mm), its scattering and absorption are chosen by the BRIGHTNESS of the green spot alone (40 to 250 px).
+    Then the growth Q is computed with the size of the change set in the near zone as before. Rule: the picture holds
+    if the wavelength gives Q between 5.2 and 8.6 (measured 6.88, plus or minus a quarter) and a change of the piece
+    does not. Seen so far: the brightness of the block and its Q. Not computed: anything for this geometry.
