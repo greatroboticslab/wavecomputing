@@ -76,8 +76,11 @@ What the session taught:
   split the session into two groups that cannot be compared. Tape the ring and the zoom.
 - **Pieces higher than about 10 mm were out of focus.** Bring every surface to the same height.
 - **In a glow the speckle pattern changes between the two photos of a setting** (0.3 s apart), on steel it does not.
-  The likely cause, not tested, is the laser's wavelength drifting after switch-on. Next time leave each laser on for
-  some seconds before its first photo (`--settle`) and take three or more photos per setting (`--frames`).
+  The cause is the laser, not the piece: its wavelength moves by a few picometres while it is on
+  ([E13](../experiments/e13_changing_pattern)). For the brightness this is welcome, because a pattern that changes
+  averages out: take more photos per setting (`--frames 6` or more). To read the pattern itself, put a block of
+  uniform white plastic of known thickness into every series. A minute's test that is still missing: laser on for five
+  minutes behind a card, take the card away, photograph every 0.3 s for 10 s.
 - Lasers 2 and 4 were re-aimed by hand to meet laser 1. The scanner's next ordinary scan sees their dots in new
   places.
 - No fruit was taken. A healthy and a changed place on each fruit is the capture the crop direction needs.

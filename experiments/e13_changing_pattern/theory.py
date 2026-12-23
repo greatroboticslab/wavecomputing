@@ -14,18 +14,17 @@ replaced by mu_a + i kappa, kappa = 2 pi n dl / l^2 (as for the frequency respon
 import argparse
 import json
 import os
+import sys
 from multiprocessing import Pool
 
 import numpy as np
 from scipy.optimize import least_squares, minimize_scalar
 
-import changing_pattern as cp
-from changing_pattern import fl
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import changing_pattern as cp  # noqa: E402
+from changing_pattern import fl  # noqa: E402
 
-sys_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e11_tissue_sim")
-import sys  # noqa: E402
-
-sys.path.insert(0, sys_path)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "e11_tissue_sim"))
 import tissue  # noqa: E402
 
 PX_PER_MM = 29.5             # 31 along one direction of the picture and 28 along the other (slant); their geometric mean

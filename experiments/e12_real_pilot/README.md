@@ -44,12 +44,14 @@ the light inside 250 pixels.
   plastic are not separated from the lens.
 - **The green leaf.** Red light: no glow that the camera can see (0.6 and 2.3%, with up to 129 and 51% hidden, so
   not measured). Green light: 16.5% beyond 40 px. The dead leaf: 5 to 6% in red, 10% in green. One leaf of each.
-- **Speckle.** In single photos at the same grey levels, the contrast is 0.78 to 0.82 on steel (red) and 0.44 to
-  0.74 in the glowing pieces. On steel, dark plastic and the leaf in red the two photos of a setting show the same
-  pattern (shared part 0.97 to 1.00); in the glowing pieces they do not (0.19 to 0.76), and on the solid white
-  plastic the shared part falls with the distance from the centre (red lasers: 0.82 to 0.93 at 26 pixels, 0.15 to
-  0.35 at 67 to 76 pixels; green laser: 0.96 at 41 pixels, 0.15 at 154 pixels). The product of two photos, which
-  E05's analysis uses to remove camera noise, therefore reads too low in a glow.
+- **Speckle.** On steel the two photos of a setting show the same pattern, in the glowing pieces they do not, and on
+  the solid white plastic they differ more the further out one looks. The product of two photos, which E05's analysis
+  uses to remove camera noise, therefore reads too low in a glow. **The numbers were corrected in
+  [E13](../e13_changing_pattern)** (`recheck_e12.py`, notebook (ar)): the measure used here counted the slope of a
+  narrow spot as pattern. Corrected share of the pattern that the two photos have in common: steel 0.95 to 0.99, dark
+  plastic (red) 0.95 to 0.98, green leaf (red) 0.89 to 0.92, solid white plastic 0.16 to 0.31. The speckle contrast on
+  narrow spots (steel, leaves, cardboard, wood, dark plastic) should not be used; in the wide glows it is good to 0.05.
+  E13 also found the cause: the lasers' wavelength moves while they are on.
 - **The pilot's questions.** The two red lasers: shares beyond 40 px differ by a factor 1.25 in the median (worst
   3.9, the green leaf, where the light is hidden), contrast by 0.04. Two poses: factor 1.10 in the median (worst
   1.8), contrast by 0.02. Steel reads as surface light: a compact spot, the highest contrast, a pattern that holds

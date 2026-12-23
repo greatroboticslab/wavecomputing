@@ -155,3 +155,12 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   light and the lens's own share is bounded (13% red, 6.5% green), not measured; and in a glow the speckle pattern
   changes between two photos 0.3 s apart, so the two-photo product of E05's analysis reads too low there. A look at
   11 pieces, not a test. The capture script is now the copy corrected at the rig, with what the session taught.
+- 2026-12-22: E13, why the speckle pattern changes inside a glow (entries (aq) to (au);
+  [experiments/e13_changing_pattern](experiments/e13_changing_pattern)), from the same photos. It is the laser, not
+  the piece: its wavelength moves by a few picometres while it is on. Under the second red laser, photo 2 of one
+  switch-on and photo 1 of the next, 5 to 6 s later, are the most alike (0.81 on average; two photos 0.3 s apart
+  0.35); that laser runs the same course on both white blocks in every pose; and the change keeps growing with the
+  distance from the beam, which a change of the piece made by the light itself cannot do (random walk of photons: at
+  most 1.28-fold from about 3 to 7 mm; measured 2.2 to 6.9-fold). Several of the planned rules were not met on the way, and a hollow block is not yet
+  explained. It also corrects E12's pattern numbers on narrow spots. The change of the pattern carries the length of the
+  light's path, which brightness does not; to use it, a reference block has to go into every series.

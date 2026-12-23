@@ -12,12 +12,14 @@ common; real gives both versions for every piece, in the same pixels.
 import argparse
 import json
 import os
+import sys
 from multiprocessing import Pool
 
 import numpy as np
 
-import changing_pattern as cp
-from changing_pattern import fl
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import changing_pattern as cp  # noqa: E402
+from changing_pattern import fl  # noqa: E402
 
 LO, HI = 1.5, 3.5             # the window of E12: mean light of the neighbourhood in that exposure
 

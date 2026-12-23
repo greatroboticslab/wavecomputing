@@ -35,6 +35,7 @@ INDEX, BEAM = 1.46, 0.5                                                  # refra
 HEAT = [float(np.sqrt(2 * 0.08 * t)) for t in (0.0, 0.55, 20.0)]         # mm: heat conduction at 0.08 mm2/s for t seconds
 PIECE = ("piece", "piece, heat spread", "piece, heat of 20 s")
 NEAR, FAR = ((65, 80), (80, 95), (95, 110)), ((150, 175), (175, 200), (200, 230), (230, 250))
+ALL = NEAR + ((110, 130), (130, 150)) + FAR
 LONGEST, CELL, CELLS, SUB = 200.0, 0.1, 150, 4                            # mm; mm; cells each way; points per flight
 PATH_PER_DEGREE, HEAT_CAPACITY, TIME = 2.5e-4, 2.2e-3, 0.3                # 1/K (upper limit), J/(mm3 K), s between the two photos
 GREEN = 530e-6                                                           # mm
@@ -127,7 +128,7 @@ def one(job):
     i, r, L, stay = walk(musp, photons, seed, along)                      # the same photons again
     J = J[:, :, i]
     res = {"scattering": musp, "still_inside": stay, "light_out": outside, "light_absorbed": absorbed, "media": []}
-    ring = {z: (r * PX >= z[0]) & (r * PX < z[1]) for z in NEAR + FAR}
+    ring = {z: (r * PX >= z[0]) & (r * PX < z[1]) for z in ALL}
 
     def change(phase, w, zones):
         return float(np.mean([-np.log(np.abs((w[ring[z]] * np.exp(1j * phase[ring[z]])).sum() / w[ring[z]].sum()) ** 2) for z in zones]))
@@ -160,7 +161,7 @@ def one(job):
                     continue
                 a = np.exp(brentq(f, grid[k], grid[k + 1], xtol=1e-3))
                 scale = float(a / np.average(x, weights=w))
-                e = {"Q": change(a * unit, w, FAR) / near}
+                e = {"Q": change(a * unit, w, FAR) / near, "by_ring": [change(a * unit, w, (z,)) for z in ALL]}
                 if name == "wavelength":
                     e["pm"] = theory.picometres(scale, GREEN, INDEX)
                 else:
@@ -229,7 +230,7 @@ def main(a):
                         "Q_piece": [min(e["Q"] for n in PIECE for e in best[n]), max(e["Q"] for n in PIECE for e in best[n])],
                         "least_milliwatts": min(e["milliwatts"] for e in best["piece, heat spread"])})
         print(json.dumps(verdict[-1]))
-    cp.write(a.out, "laser_or_piece.json", {"measured": rows, "walk": res, "verdict": verdict, "photons": a.photons})
+    cp.write(a.out, "laser_or_piece.json", {"measured": rows, "walk": res, "verdict": verdict, "photons": a.photons, "rings": ALL})
 
 
 if __name__ == "__main__":

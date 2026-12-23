@@ -2268,3 +2268,25 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     Then the growth Q is computed with the size of the change set in the near zone as before. Rule: the picture holds
     if the wavelength gives Q between 5.2 and 8.6 (measured 6.88, plus or minus a quarter) and a change of the piece
     does not. Seen so far: the brightness of the block and its Q. Not computed: anything for this geometry.
+
+- **2026-12-22, 19:35 CST. (au) E13 closed: the hollow does not explain the hollow block's growth in full; what the
+  answer means for the next capture.** (`hollow.py`, `results/e13/hollow.json`, figure `results/e13/figs`.)
+  - *The hollow block as wall, air, wall (plan in (at)): RULE NOT MET.* Checks: with no hollow the walk gives the same
+    light out and the same paths as the thick one (0.667 and 0.657, 19.1 and 17.6 mm at 0.01 per mm); without
+    absorption all light leaves at the top or the bottom. 120 walls (5 thicknesses, 4 scattering, 6 absorption
+    values), 60,000 photons each. The brightness is met best by a wall of 0.8 mm, scattering 1.5 and absorption 0.1
+    per mm (off by 7%). It gives a growth of 3.4; the next two (off by 9 and 11%) 3.5 and 4.5; the largest of all
+    walls 5.6. Measured: 6.9. A change of the piece gives 0.7 to 0.9 for the same three walls, 1.6 at most.
+    So light that crosses the hollow does raise the growth, but this picture is not enough. Not in it: the side
+    walls, light that comes back from the table, whatever is printed inside. Not followed up.
+  - *For the ring brightness the moving pattern is no harm.* It is even useful: speckle averages out over photos only
+    if it changes. More photos per setting are cheap and make the curve smoother.
+  - *For the two-photo product of E05's analysis* it is a harm: not to be used inside a glow.
+  - *As a signal of its own.* The change of the pattern with distance carries the length of the light's path, which
+    the brightness does not. It needs a ruler for the change of the wavelength: a block of uniform white plastic of
+    known thickness, photographed with the same lasers in the same rhythm. That laser 2 ran the same course on four
+    placements (within 0.08 of the whole way after the first pair) says that such a ruler could work for it. Lasers
+    1 and 4 jump, and would need to be watched with a second photo at the same time.
+  - *A test for the rig that takes a minute and would settle what is left:* leave a laser on for five minutes with a
+    card in the beam, take the card away and photograph every 0.3 s for 10 s. If the piece were changing, the pattern
+    would move after the card is gone. I expect it to stand still for laser 2.
