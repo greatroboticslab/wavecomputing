@@ -2320,3 +2320,48 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
     - The same with the ring brightness of E12 cut at the threshold, to see whether the four exposures are enough.
   - *What it is for.* A plan for the session (which pieces, which settings, how many), and a number to hold the result
     against. Predictions from a model with textbook values are not results about fruit.
+
+- **2026-12-22, 20:02 CST. (aw) E14: what a fruit session can show, and what can fool us. Results, and the rule for
+  the session.** Code: `experiments/e14_fruit_session` (`false_activity.py` 6 s, `fruit_camera.py` 17 s). Numbers:
+  `results/e14`.
+  - *Question 1, the leaf.* The lens explains 1 to 2 of the 11.6% of green light beyond 2 mm (bare steel: 1.3 and
+    1.7%). The leaf itself, by E11's sheet, less than 0.01%. What is left most likely went through the leaf, spread in
+    the white table and came back: the table shows a wide glow of its own. Not tested; a leaf on black card would test
+    it. E12's 16.5% for the green leaf is therefore no property of the leaf. Its README says so now.
+  - *Question 2, false activity.* 1 minus the match of two photos 0.3 s apart. Steel 0.02 to 0.03. Solid white block,
+    both red lasers: 0.31 to 0.34 at 0.5 to 1 mm, 0.64 to 0.66 at 1 to 2 mm, 0.92 to 0.93 at 3 to 5 mm. Hollow block
+    0.38 to 0.40, 0.46 to 0.56, 0.75 to 0.81. Cardboard in red 0.03 to 0.11 at the same brightness, so it is not
+    camera noise. Wood in red 0.05 to 0.15. With the plain correlation of a 3 x 2 mm window: 0.01 to 0.11 on the white
+    blocks with the window on the spot, 0.06 to 0.49 beside it. So a dead block on this rig looks about as alive as
+    anything can at 3 mm. Films need a laser that stays on, and a dead block that glows as the zero.
+  - *Question 3, fruit through this camera (simulated, red).* Accuracy against firm flesh after 40 fruits, fruits
+    differing by 10, 20, 30%: soft 100, 94, 86; bruised 94, 78, 72; slightly browned 99, 91, 83; browned 100, 100,
+    100. By the rule of (av) (90% at 20%): soft, slightly browned and browned are visible, the bruise is in between.
+    With the shape of the curve alone slightly browned drops to 85. The threshold of the camera costs about 1 point at
+    most, so the four exposures are enough: firm flesh is seen in full out to 6.6 mm. Check: the light sent back is
+    0.657 of the beam by the formula and 0.657 by adding up the picture.
+  - *Added after the rule was judged, to plan the session (no rule stood for these):*
+    - A sound place on the same fruit as the comparison: bruise 78 -> 86 (places on one fruit differ by 10%) or 96
+      (5%); soft 97 to 100, slightly browned 96 to 99.
+    - More fruits help little: bruise 74, 77, 80, 82, 82 with 10, 20, 40, 80, 160 fruits.
+    - Before and after on the same places, one bruised and one left alone, with one number per place, Q = log(mean
+      light 95 to 150 px from the beam / mean light 20 to 36 px): in 400 simulated sessions of 10 fruits the bruise (Q
+      +0.29) is found in 96 to 100%, slightly browned (-0.33) in 96 to 100%, soft (+0.55) in all, nothing in 5 to 6%
+      (two-sided t test at 5%; places put back within 10 or 5%). With 5 fruits the bruise in 63 to 84%.
+    - Q on the real blocks of the pilot, two places each: solid block 0.04, 0.01, 0.09 apart (lasers 1, 2, 4), hollow
+      block 0.01, 0.01, 0.12, foams 0.00 to 0.17.
+  - ***The rule for the fruit session, fixed now, before any photo of a fruit*** (`docs/FRUIT_SESSION.md`): ten
+    apples, two places each, photographed, one place bruised by a fall from 30 cm (a coin decides which), both
+    photographed again an hour later. Score of an apple = change of Q at the bruised place minus change of Q at the
+    other, mean of the two red lasers. Found = the ten scores differ from zero, two-sided t test, 5%. The session
+    counts only if the white block repeats between its start and its end: total light within 5%, Q within 0.1. Green
+    is reported and does not decide. Films count only between two films of the block that stand still (below 0.10 at 2
+    to 3 mm to the end of the film).
+  - *New tool, not yet used at the rig:* `capture/pattern_film.py`. One laser stays on, 41 photos in 10 s per piece,
+    the white block in between; it says at once whether the laser is steady. `--card` runs the test that (au) asks
+    for. Tested with a simulated camera: patterns that fade with known time constants come back within 0.08. On the
+    real photo pairs its measure agrees with E13's within 0.02 on steel and the white blocks; in the dimmest rings
+    (leaf and cardboard in green) the two take different pixels and are up to 0.2 apart. The board's firmware has no
+    time limit for the small lasers, so one can stay on, and a program that is killed leaves it on (noted in the
+    script).
+  - *Limits.* The fruit is a model with textbook values under a skin that only reflects. One leaf of each kind.

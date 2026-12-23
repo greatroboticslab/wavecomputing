@@ -61,6 +61,10 @@ Helper scripts written at the rig, as they were used there (their folders are th
 | [`session_window.py`](session_window.py) | the session in one window: asks for each object, takes both poses, checks every photo |
 | [`watch_board.py`](watch_board.py) | waits for the board's USB cable to be plugged in again and asks its state |
 
+New since then, and **not yet used at the rig**: [`pattern_film.py`](pattern_film.py) films the speckle pattern with one laser
+that stays on, with a dead white block as the check (E13, E14). Tested with a simulated camera; its measure was compared
+with E13's on the real photo pairs. The plan for the next session is [docs/FRUIT_SESSION.md](../docs/FRUIT_SESSION.md).
+
 What the session taught:
 
 - **The side camera's exposure numbers are not a doubling scale** (-6 is darker than -7). Measure the scale first.
@@ -69,7 +73,8 @@ What the session taught:
 - **The camera returns exactly zero below a threshold** (about 1% of its range). A dim spot hides light there: on the
   steel up to a quarter of the spot's light, on a green leaf under red as much as the photo shows. So the steel
   reference did not measure the lens's own glow, it only bounded it. Next time give the steel (and any dark piece)
-  longer exposures than the bright pieces need, until its rings out to 5 mm are above the threshold.
+  more light in the picture than the bright pieces need, until its rings out to 5 mm are above the threshold. Exposure 0
+  is the longest on the measured scale, so take one more capture with `--gain 128 --exposures=0`.
 - **Laser 4 (green) gives the brightest spot** and clipped at the shortest exposure in four captures. A grey filter,
   or one more short exposure for that laser.
 - **The camera was bumped after the tenth capture and the aperture ring moved** (about f/15 to about f/27), which
@@ -79,8 +84,10 @@ What the session taught:
   The cause is the laser, not the piece: its wavelength moves by a few picometres while it is on
   ([E13](../experiments/e13_changing_pattern)). For the brightness this is welcome, because a pattern that changes
   averages out: take more photos per setting (`--frames 6` or more). To read the pattern itself, put a block of
-  uniform white plastic of known thickness into every series. A minute's test that is still missing: laser on for five
-  minutes behind a card, take the card away, photograph every 0.3 s for 10 s.
+  uniform white plastic of known thickness into every series. A test that is still missing: laser on for five minutes
+  behind a card, take the card away, film for 10 s (`pattern_film.py film --card`).
+- **A leaf on the white table glows with the table's light.** Under green, 11.6% of the leaf's light lies more than 2 mm out,
+  and a leaf cannot carry it that far ([E14](../experiments/e14_fruit_session)). Tape leaves flat on black card.
 - Lasers 2 and 4 were re-aimed by hand to meet laser 1. The scanner's next ordinary scan sees their dots in new
   places.
 - No fruit was taken. A healthy and a changed place on each fruit is the capture the crop direction needs.

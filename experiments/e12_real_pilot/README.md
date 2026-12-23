@@ -44,6 +44,8 @@ the light inside 250 pixels.
   plastic are not separated from the lens.
 - **The green leaf.** Red light: no glow that the camera can see (0.6 and 2.3%, with up to 129 and 51% hidden, so
   not measured). Green light: 16.5% beyond 40 px. The dead leaf: 5 to 6% in red, 10% in green. One leaf of each.
+  **This is not a property of the leaf** ([E14](../e14_fruit_session)): a leaf 0.2 to 0.3 mm thick cannot carry light
+  that far. Most likely it went through the leaf and came back from the white table.
 - **Speckle.** On steel the two photos of a setting show the same pattern, in the glowing pieces they do not, and on
   the solid white plastic they differ more the further out one looks. The product of two photos, which E05's analysis
   uses to remove camera noise, therefore reads too low in a glow. **The numbers were corrected in

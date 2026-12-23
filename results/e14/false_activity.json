@@ -1,0 +1,1355 @@
+{
+ "zones_mm": [
+  [
+   0.5,
+   1
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   5
+  ],
+  [
+   5,
+   8
+  ]
+ ],
+ "window_px": [
+  88,
+  59
+ ],
+ "beside_px": 74,
+ "table": {
+  "bare stainless steel 01 | laser 1": {
+   "pattern": [
+    0.028802144966527592,
+    0.02500047121588722,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.011636872732759299,
+   "plain_beside": null,
+   "captures": 3
+  },
+  "bare stainless steel 01 | laser 2": {
+   "pattern": [
+    0.01672253139352246,
+    0.03190671916345672,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.008740793127035537,
+   "plain_beside": null,
+   "captures": 3
+  },
+  "bare stainless steel 01 | laser 4": {
+   "pattern": [
+    0.030527886883754036,
+    0.015677428541210126,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.006459408876811568,
+   "plain_beside": 0.01433601934789197,
+   "captures": 3
+  },
+  "cardboard 01 | laser 1": {
+   "pattern": [
+    0.06739587299302507,
+    0.09806922670343249,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.008553734232259635,
+   "plain_beside": 0.05769024026779156,
+   "captures": 2
+  },
+  "cardboard 01 | laser 2": {
+   "pattern": [
+    0.028026284556564474,
+    0.03186754553457999,
+    0.11136576789809777,
+    null,
+    null
+   ],
+   "plain_on": 0.013664707567485612,
+   "plain_beside": 0.03457182849613828,
+   "captures": 2
+  },
+  "cardboard 01 | laser 4": {
+   "pattern": [
+    0.42815656589031986,
+    0.36758699824460633,
+    0.3670820952651115,
+    0.6038195204383441,
+    null
+   ],
+   "plain_on": 0.05038386984198184,
+   "plain_beside": 0.1666208125871358,
+   "captures": 2
+  },
+  "dead leaf 01 | laser 1": {
+   "pattern": [
+    0.332699882758424,
+    0.35352735555916526,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.01669461858343091,
+   "plain_beside": null,
+   "captures": 1
+  },
+  "dead leaf 01 | laser 2": {
+   "pattern": [
+    0.27508654664447774,
+    0.30936382511130134,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.02377954402511051,
+   "plain_beside": null,
+   "captures": 1
+  },
+  "dead leaf 01 | laser 4": {
+   "pattern": [
+    0.745844616971165,
+    0.8039708071690463,
+    0.6377882467484111,
+    null,
+    null
+   ],
+   "plain_on": 0.13659185558499076,
+   "plain_beside": null,
+   "captures": 1
+  },
+  "green leaf 01 | laser 1": {
+   "pattern": [
+    0.10110385944721811,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.02613280236470039,
+   "plain_beside": null,
+   "captures": 1
+  },
+  "green leaf 01 | laser 2": {
+   "pattern": [
+    0.057810593420802414,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.010261725066743055,
+   "plain_beside": null,
+   "captures": 1
+  },
+  "green leaf 01 | laser 4": {
+   "pattern": [
+    0.6969539370924479,
+    0.8123491349902489,
+    0.7950126976899909,
+    0.8877278414767061,
+    null
+   ],
+   "plain_on": 0.059882634909266375,
+   "plain_beside": 0.24964773057379042,
+   "captures": 1
+  },
+  "white plastic 01 | laser 1": {
+   "pattern": [
+    0.3951141828321463,
+    0.45678848383926396,
+    0.6214174630414111,
+    0.7457419926977021,
+    null
+   ],
+   "plain_on": 0.03964775273351928,
+   "plain_beside": 0.27191235060672514,
+   "captures": 2
+  },
+  "white plastic 01 | laser 2": {
+   "pattern": [
+    0.38394468910088175,
+    0.5585373725188341,
+    0.709818868504626,
+    0.8110934483233101,
+    null
+   ],
+   "plain_on": 0.11312987130295588,
+   "plain_beside": 0.4924785191010785,
+   "captures": 2
+  },
+  "white plastic 01 | laser 4": {
+   "pattern": [
+    null,
+    0.10152873026192588,
+    0.169433916627033,
+    0.3326479406574651,
+    0.6878212097309452
+   ],
+   "plain_on": 0.011150734362706471,
+   "plain_beside": 0.06440623435143752,
+   "captures": 2
+  },
+  "white plastic 02 | laser 1": {
+   "pattern": [
+    0.30877636528462166,
+    0.6639993165324282,
+    0.8446384672430147,
+    0.9347047085937905,
+    null
+   ],
+   "plain_on": 0.009702592608296479,
+   "plain_beside": 0.25139856003340144,
+   "captures": 2
+  },
+  "white plastic 02 | laser 2": {
+   "pattern": [
+    0.3388987335973066,
+    0.6353985410385148,
+    0.8868987155334612,
+    0.9249539228119578,
+    0.9375524954987707
+   ],
+   "plain_on": 0.03467254736615433,
+   "plain_beside": 0.2867365077779351,
+   "captures": 2
+  },
+  "white plastic 02 | laser 4": {
+   "pattern": [
+    null,
+    0.17693592215364123,
+    0.6134056671444164,
+    0.7646022923530802,
+    0.8907854179201162
+   ],
+   "plain_on": null,
+   "plain_beside": 0.2921857392291829,
+   "captures": 2
+  },
+  "wood block 01 | laser 1": {
+   "pattern": [
+    0.04670559599122126,
+    0.12904620165081648,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.07704662825121045,
+   "plain_beside": null,
+   "captures": 1
+  },
+  "wood block 01 | laser 2": {
+   "pattern": [
+    0.09276865420924618,
+    0.15425841266680618,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.18434239891708415,
+   "plain_beside": 0.045038540753752465,
+   "captures": 1
+  },
+  "wood block 01 | laser 4": {
+   "pattern": [
+    0.7820584032622114,
+    0.3413109401586416,
+    0.2216096557403583,
+    null,
+    null
+   ],
+   "plain_on": 0.032107765271820354,
+   "plain_beside": 0.14929477496345417,
+   "captures": 1
+  },
+  "dark plastic 01 | laser 1": {
+   "pattern": [
+    0.020078272176206946,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.0038153704282921086,
+   "plain_beside": null,
+   "captures": 2
+  },
+  "dark plastic 01 | laser 2": {
+   "pattern": [
+    0.031499414863698116,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.05964362594597045,
+   "plain_beside": null,
+   "captures": 2
+  },
+  "dark plastic 01 | laser 4": {
+   "pattern": [
+    0.9410723650465425,
+    0.5209804376705642,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.19011803234797292,
+   "plain_beside": 0.3508829989032672,
+   "captures": 2
+  },
+  "pink foam block 01 | laser 1": {
+   "pattern": [
+    0.17170777903130102,
+    0.41191948481630886,
+    0.5482923576687084,
+    0.7104709444786519,
+    null
+   ],
+   "plain_on": 0.10115111680422822,
+   "plain_beside": 0.2387051736574886,
+   "captures": 2
+  },
+  "pink foam block 01 | laser 2": {
+   "pattern": [
+    0.3143956672074355,
+    0.5308778413825986,
+    0.7777778400679836,
+    0.7764416310160133,
+    0.8762033553532175
+   ],
+   "plain_on": 0.13692864940143906,
+   "plain_beside": 0.6006016442687123,
+   "captures": 2
+  },
+  "pink foam block 01 | laser 4": {
+   "pattern": [
+    0.9205044740547867,
+    0.7793989866476289,
+    0.7604955108513733,
+    0.7085926418828802,
+    null
+   ],
+   "plain_on": 0.31488280014902703,
+   "plain_beside": 0.3642003637581622,
+   "captures": 2
+  },
+  "white foam piece 01 | laser 1": {
+   "pattern": [
+    0.08594963552358842,
+    0.3025371649622049,
+    0.42865877892927784,
+    0.6876440968265534,
+    null
+   ],
+   "plain_on": 0.02095641233647677,
+   "plain_beside": 0.2333836974219839,
+   "captures": 2
+  },
+  "white foam piece 01 | laser 2": {
+   "pattern": [
+    0.23020347644027905,
+    0.4870889386869079,
+    0.5486163128164019,
+    0.7028918217943444,
+    0.8634547705383583
+   ],
+   "plain_on": 0.029003860278836058,
+   "plain_beside": 0.4316250475059892,
+   "captures": 2
+  },
+  "white foam piece 01 | laser 4": {
+   "pattern": [
+    0.2167678151840804,
+    0.2304834556672422,
+    0.22099024677407914,
+    0.2976134711649568,
+    0.44742823392664544
+   ],
+   "plain_on": 0.009203005972774347,
+   "plain_beside": 0.13730219431471813,
+   "captures": 2
+  },
+  "paper stack 01 | laser 1": {
+   "pattern": [
+    0.5235411925402117,
+    0.33521090604898807,
+    0.17274996970614664,
+    null,
+    null
+   ],
+   "plain_on": 0.3651392758602567,
+   "plain_beside": 0.048025388172000305,
+   "captures": 2
+  },
+  "paper stack 01 | laser 2": {
+   "pattern": [
+    0.32053080143574214,
+    0.3641731665400219,
+    0.35486132525697106,
+    null,
+    null
+   ],
+   "plain_on": 0.49330235293618085,
+   "plain_beside": 0.18899078297367336,
+   "captures": 2
+  },
+  "paper stack 01 | laser 4": {
+   "pattern": [
+    0.4865819706564641,
+    0.663589564895702,
+    0.37640450545677057,
+    0.3668895673738962,
+    null
+   ],
+   "plain_on": 0.21268853082482936,
+   "plain_beside": 0.22657370600653193,
+   "captures": 2
+  }
+ },
+ "spots": [
+  {
+   "id": "bare-stainless-steel-01_p1_g1",
+   "object": "bare stainless steel 01",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.05215286368413452,
+    0.017473475411880934,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.011706689365301504,
+   "plain_beside": null
+  },
+  {
+   "id": "bare-stainless-steel-01_p1_g1",
+   "object": "bare stainless steel 01",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.019253615544326363,
+    0.02032945264128494,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.00959957482482443,
+   "plain_beside": null
+  },
+  {
+   "id": "bare-stainless-steel-01_p1_g1",
+   "object": "bare stainless steel 01",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    0.020224041999678644,
+    0.017817602417552814,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.0072443285540938485,
+   "plain_beside": null
+  },
+  {
+   "id": "bare-stainless-steel-01_p2_g1",
+   "object": "bare stainless steel 01",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.02066064978017479,
+    0.03252746701989351,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.012057639633187511,
+   "plain_beside": null
+  },
+  {
+   "id": "bare-stainless-steel-01_p2_g1",
+   "object": "bare stainless steel 01",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.022477761922731876,
+    0.0434839856856285,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.01339472785666973,
+   "plain_beside": null
+  },
+  {
+   "id": "bare-stainless-steel-01_p2_g1",
+   "object": "bare stainless steel 01",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    0.05051115313330168,
+    0.021017992332572732,
+    null,
+    null,
+    null
+   ],
+   "plain_on": null,
+   "plain_beside": 0.01433601934789197
+  },
+  {
+   "id": "cardboard-01_p1_g1",
+   "object": "cardboard 01",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.08910217569228829,
+    0.1416326324457634,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.010822390454637065,
+   "plain_beside": 0.08193812016398119
+  },
+  {
+   "id": "cardboard-01_p1_g1",
+   "object": "cardboard 01",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.02478992878005093,
+    0.032489596370000595,
+    0.087130320708661,
+    null,
+    null
+   ],
+   "plain_on": 0.013145549087156594,
+   "plain_beside": 0.028173634932140618
+  },
+  {
+   "id": "cardboard-01_p1_g1",
+   "object": "cardboard 01",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    0.41301220773052494,
+    0.3696627668008452,
+    0.3508342958299091,
+    0.6038195204383441,
+    null
+   ],
+   "plain_on": null,
+   "plain_beside": 0.10754447781659543
+  },
+  {
+   "id": "cardboard-01_p2_g1",
+   "object": "cardboard 01",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.04568957029376186,
+    0.05450582096110157,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.006285078009882206,
+   "plain_beside": 0.03344236037160192
+  },
+  {
+   "id": "cardboard-01_p2_g1",
+   "object": "cardboard 01",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.03126264033307802,
+    0.031245494699159382,
+    0.13560121508753453,
+    null,
+    null
+   ],
+   "plain_on": 0.01418386604781463,
+   "plain_beside": 0.04097002206013595
+  },
+  {
+   "id": "cardboard-01_p2_g1",
+   "object": "cardboard 01",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    0.4433009240501148,
+    0.36551122968836747,
+    0.38332989470031387,
+    null,
+    null
+   ],
+   "plain_on": 0.05038386984198184,
+   "plain_beside": 0.22569714735767615
+  },
+  {
+   "id": "dead-leaf-01_p1_g1",
+   "object": "dead leaf 01",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.332699882758424,
+    0.35352735555916526,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.01669461858343091,
+   "plain_beside": null
+  },
+  {
+   "id": "dead-leaf-01_p1_g1",
+   "object": "dead leaf 01",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.27508654664447774,
+    0.30936382511130134,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.02377954402511051,
+   "plain_beside": null
+  },
+  {
+   "id": "dead-leaf-01_p1_g1",
+   "object": "dead leaf 01",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    0.745844616971165,
+    0.8039708071690463,
+    0.6377882467484111,
+    null,
+    null
+   ],
+   "plain_on": 0.13659185558499076,
+   "plain_beside": null
+  },
+  {
+   "id": "green-leaf-01_p1_g1",
+   "object": "green leaf 01",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.10110385944721811,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.02613280236470039,
+   "plain_beside": null
+  },
+  {
+   "id": "green-leaf-01_p1_g1",
+   "object": "green leaf 01",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.057810593420802414,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.010261725066743055,
+   "plain_beside": null
+  },
+  {
+   "id": "green-leaf-01_p1_g1",
+   "object": "green leaf 01",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    0.6969539370924479,
+    0.8123491349902489,
+    0.7950126976899909,
+    0.8877278414767061,
+    null
+   ],
+   "plain_on": 0.059882634909266375,
+   "plain_beside": 0.24964773057379042
+  },
+  {
+   "id": "white-plastic-01_p1_g1",
+   "object": "white plastic 01",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.28838881405237937,
+    0.4113744599415008,
+    0.6296781805279474,
+    0.7467056902484617,
+    null
+   ],
+   "plain_on": 0.028833357383049707,
+   "plain_beside": 0.3312367118695394
+  },
+  {
+   "id": "white-plastic-01_p1_g1",
+   "object": "white plastic 01",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.2785087035835472,
+    0.5884871993493365,
+    0.6726272125898163,
+    0.8073237474405094,
+    null
+   ],
+   "plain_on": 0.020078721204324856,
+   "plain_beside": null
+  },
+  {
+   "id": "white-plastic-01_p1_g1",
+   "object": "white plastic 01",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    null,
+    0.09866389506547213,
+    0.17017526765637214,
+    0.34331548620915187,
+    0.6997066784502479
+   ],
+   "plain_on": 0.010877835424861981,
+   "plain_beside": 0.06066861523168149
+  },
+  {
+   "id": "white-plastic-01_p2_g1",
+   "object": "white plastic 01",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.5018395516119132,
+    0.5022025077370271,
+    0.6131567455548748,
+    0.7447782951469426,
+    null
+   ],
+   "plain_on": 0.050462148083988856,
+   "plain_beside": 0.21258798934391088
+  },
+  {
+   "id": "white-plastic-01_p2_g1",
+   "object": "white plastic 01",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.4893806746182163,
+    0.5285875456883316,
+    0.7470105244194358,
+    0.8148631492061109,
+    null
+   ],
+   "plain_on": 0.2061810214015869,
+   "plain_beside": 0.4924785191010785
+  },
+  {
+   "id": "white-plastic-01_p2_g1",
+   "object": "white plastic 01",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    null,
+    0.10439356545837963,
+    0.16869256559769386,
+    0.32198039510577836,
+    0.6759357410116424
+   ],
+   "plain_on": 0.011423633300550962,
+   "plain_beside": 0.06814385347119356
+  },
+  {
+   "id": "white-plastic-02_p1_g1",
+   "object": "white plastic 02",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.3029635055371285,
+    0.5129516332998894,
+    0.7942130276132333,
+    0.92002038375554,
+    null
+   ],
+   "plain_on": 0.007586151201622204,
+   "plain_beside": null
+  },
+  {
+   "id": "white-plastic-02_p1_g1",
+   "object": "white plastic 02",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.34136030126959316,
+    0.6283899895576323,
+    0.8733998407996519,
+    0.9305537275332725,
+    0.9105216310751705
+   ],
+   "plain_on": 0.025453605953364544,
+   "plain_beside": 0.2867365077779351
+  },
+  {
+   "id": "white-plastic-02_p1_g1",
+   "object": "white plastic 02",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    null,
+    0.18952659765102509,
+    0.7565955593339183,
+    0.7552011313339495,
+    0.8957436772406685
+   ],
+   "plain_on": null,
+   "plain_beside": 0.4190250192949459
+  },
+  {
+   "id": "white-plastic-02_p2_g1",
+   "object": "white plastic 02",
+   "group": 1,
+   "laser": 1,
+   "pattern": [
+    0.31458922503211484,
+    0.815046999764967,
+    0.8950639068727961,
+    0.949389033432041,
+    null
+   ],
+   "plain_on": 0.011819034014970753,
+   "plain_beside": 0.25139856003340144
+  },
+  {
+   "id": "white-plastic-02_p2_g1",
+   "object": "white plastic 02",
+   "group": 1,
+   "laser": 2,
+   "pattern": [
+    0.33643716592502004,
+    0.6424070925193972,
+    0.9003975902672705,
+    0.919354118090643,
+    0.964583359922371
+   ],
+   "plain_on": 0.04389148877894411,
+   "plain_beside": null
+  },
+  {
+   "id": "white-plastic-02_p2_g1",
+   "object": "white plastic 02",
+   "group": 1,
+   "laser": 4,
+   "pattern": [
+    null,
+    0.16434524665625738,
+    0.4702157749549145,
+    0.774003453372211,
+    0.8858271585995638
+   ],
+   "plain_on": null,
+   "plain_beside": 0.16534645916341983
+  },
+  {
+   "id": "wood-block-01_p1_g2",
+   "object": "wood block 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.04670559599122126,
+    0.12904620165081648,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.07704662825121045,
+   "plain_beside": null
+  },
+  {
+   "id": "wood-block-01_p1_g2",
+   "object": "wood block 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.09276865420924618,
+    0.15425841266680618,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.18434239891708415,
+   "plain_beside": 0.045038540753752465
+  },
+  {
+   "id": "wood-block-01_p1_g2",
+   "object": "wood block 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.7820584032622114,
+    0.3413109401586416,
+    0.2216096557403583,
+    null,
+    null
+   ],
+   "plain_on": 0.032107765271820354,
+   "plain_beside": 0.14929477496345417
+  },
+  {
+   "id": "dark-plastic-01_p1_g2",
+   "object": "dark plastic 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.0183673520333264,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.003759665749929475,
+   "plain_beside": null
+  },
+  {
+   "id": "dark-plastic-01_p1_g2",
+   "object": "dark plastic 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.027025092301359077,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.10434956260122563,
+   "plain_beside": null
+  },
+  {
+   "id": "dark-plastic-01_p1_g2",
+   "object": "dark plastic 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.9778571687832208,
+    0.5389549698282851,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.11987484803316617,
+   "plain_beside": 0.3508829989032672
+  },
+  {
+   "id": "dark-plastic-01_p2_g2",
+   "object": "dark plastic 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.02178919231908749,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.003871075106654742,
+   "plain_beside": null
+  },
+  {
+   "id": "dark-plastic-01_p2_g2",
+   "object": "dark plastic 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.035973737426037156,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.014937689290715261,
+   "plain_beside": null
+  },
+  {
+   "id": "dark-plastic-01_p2_g2",
+   "object": "dark plastic 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.9042875613098641,
+    0.5030059055128433,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.26036121666277967,
+   "plain_beside": null
+  },
+  {
+   "id": "pink-foam-block-01_p1_g2",
+   "object": "pink foam block 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.2459377449750162,
+    0.4523237714278828,
+    0.5641189258507967,
+    0.6817094615145053,
+    null
+   ],
+   "plain_on": 0.1099996377140956,
+   "plain_beside": 0.2621952769958187
+  },
+  {
+   "id": "pink-foam-block-01_p1_g2",
+   "object": "pink foam block 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.2978188001577631,
+    0.4338159559043224,
+    0.7656048072792193,
+    0.7326445485850008,
+    0.8964198036035171
+   ],
+   "plain_on": 0.12845850400968983,
+   "plain_beside": 0.5065026281620597
+  },
+  {
+   "id": "pink-foam-block-01_p1_g2",
+   "object": "pink foam block 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.8448111531046735,
+    0.811424610410565,
+    0.7848034530435893,
+    0.7276711122476034,
+    null
+   ],
+   "plain_on": 0.2696426244205049,
+   "plain_beside": 0.30101012821765344
+  },
+  {
+   "id": "pink-foam-block-01_p2_g2",
+   "object": "pink foam block 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.09747781308758585,
+    0.3715151982047349,
+    0.5324657894866203,
+    0.7392324274427986,
+    null
+   ],
+   "plain_on": 0.09230259589436085,
+   "plain_beside": 0.21521507031915857
+  },
+  {
+   "id": "pink-foam-block-01_p2_g2",
+   "object": "pink foam block 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.33097253425710793,
+    0.6279397268608748,
+    0.7899508728567478,
+    0.8202387134470257,
+    0.8559869071029178
+   ],
+   "plain_on": 0.1453987947931883,
+   "plain_beside": 0.6947006603753649
+  },
+  {
+   "id": "pink-foam-block-01_p2_g2",
+   "object": "pink foam block 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.9961977950049,
+    0.7473733628846927,
+    0.7361875686591574,
+    0.689514171518157,
+    null
+   ],
+   "plain_on": 0.36012297587754916,
+   "plain_beside": 0.427390599298671
+  },
+  {
+   "id": "white-foam-piece-01_p1_g2",
+   "object": "white foam piece 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.07914790390312265,
+    0.2940690314927208,
+    0.4767903997489161,
+    0.7303986363683539,
+    null
+   ],
+   "plain_on": 0.007921216841002443,
+   "plain_beside": 0.26925017314496663
+  },
+  {
+   "id": "white-foam-piece-01_p1_g2",
+   "object": "white foam piece 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.17541377028627092,
+    0.49507029385793055,
+    0.5807027718576607,
+    0.633688821263892,
+    0.8852410246555649
+   ],
+   "plain_on": 0.0413142566410184,
+   "plain_beside": 0.4196875324531144
+  },
+  {
+   "id": "white-foam-piece-01_p1_g2",
+   "object": "white foam piece 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.2641241970975926,
+    0.2728510962488616,
+    0.24172137331671173,
+    0.31222264967914404,
+    0.493073933883466
+   ],
+   "plain_on": 0.004747555926717828,
+   "plain_beside": 0.15735551821216606
+  },
+  {
+   "id": "white-foam-piece-01_p2_g2",
+   "object": "white foam piece 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.09275136714405419,
+    0.311005298431689,
+    0.38052715810963955,
+    0.6448895572847527,
+    null
+   ],
+   "plain_on": 0.0339916078319511,
+   "plain_beside": 0.19751722169900118
+  },
+  {
+   "id": "white-foam-piece-01_p2_g2",
+   "object": "white foam piece 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.2849931825942872,
+    0.4791075835158852,
+    0.516529853775143,
+    0.7720948223247968,
+    0.8416685164211517
+   ],
+   "plain_on": 0.016693463916653717,
+   "plain_beside": 0.44356256255886395
+  },
+  {
+   "id": "white-foam-piece-01_p2_g2",
+   "object": "white foam piece 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.16941143327056818,
+    0.1881158150856228,
+    0.20025912023144654,
+    0.28300429265076954,
+    0.4017825339698249
+   ],
+   "plain_on": 0.013658456018830867,
+   "plain_beside": 0.11724887041727022
+  },
+  {
+   "id": "paper-stack-01_p1_g2",
+   "object": "paper stack 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.2520529174278143,
+    0.1585411035455262,
+    0.17274996970614664,
+    null,
+    null
+   ],
+   "plain_on": 0.6474702461701852,
+   "plain_beside": 0.048025388172000305
+  },
+  {
+   "id": "paper-stack-01_p1_g2",
+   "object": "paper stack 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.4153377389105226,
+    0.3997027369957198,
+    0.38103847893689846,
+    null,
+    null
+   ],
+   "plain_on": 0.42133195877600027,
+   "plain_beside": 0.22662584071016173
+  },
+  {
+   "id": "paper-stack-01_p1_g2",
+   "object": "paper stack 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.34133951954578146,
+    0.7201366434946592,
+    0.5154239382010375,
+    0.3829568716752304,
+    null
+   ],
+   "plain_on": 0.13238735972769444,
+   "plain_beside": 0.22657370600653193
+  },
+  {
+   "id": "paper-stack-01_p2_g2",
+   "object": "paper stack 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.7950294676526091,
+    0.5118807085524499,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.08280830555032814,
+   "plain_beside": null
+  },
+  {
+   "id": "paper-stack-01_p2_g2",
+   "object": "paper stack 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.22572386396096167,
+    0.32864359608432403,
+    0.32868417157704366,
+    null,
+    null
+   ],
+   "plain_on": 0.5652727470963614,
+   "plain_beside": 0.151355725237185
+  },
+  {
+   "id": "paper-stack-01_p2_g2",
+   "object": "paper stack 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.6318244217671467,
+    0.6070424862967447,
+    0.23738507271250364,
+    0.35082226307256204,
+    null
+   ],
+   "plain_on": 0.2929897019219643,
+   "plain_beside": null
+  },
+  {
+   "id": "bare-stainless-steel-01_p1_g2",
+   "object": "bare stainless steel 01",
+   "group": 2,
+   "laser": 1,
+   "pattern": [
+    0.013592921435273464,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.011146289199788884,
+   "plain_beside": null
+  },
+  {
+   "id": "bare-stainless-steel-01_p1_g2",
+   "object": "bare stainless steel 01",
+   "group": 2,
+   "laser": 2,
+   "pattern": [
+    0.008436216713509137,
+    null,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.0032280766996124477,
+   "plain_beside": null
+  },
+  {
+   "id": "bare-stainless-steel-01_p1_g2",
+   "object": "bare stainless steel 01",
+   "group": 2,
+   "laser": 4,
+   "pattern": [
+    0.02084846551828179,
+    0.00819669087350483,
+    null,
+    null,
+    null
+   ],
+   "plain_on": 0.005674489199529287,
+   "plain_beside": null
+  }
+ ],
+ "leaf_under_green": {
+  "bare-stainless-steel-01_p1_g1": {
+   "beyond_60px": 0.012658544509090283,
+   "beyond_100px": 0.0032420284026384014
+  },
+  "bare-stainless-steel-01_p2_g1": {
+   "beyond_60px": 0.01731211111895997,
+   "beyond_100px": 0.004503559734533801
+  },
+  "cardboard-01_p1_g1": {
+   "beyond_60px": 0.03188095678269987,
+   "beyond_100px": 0.015568475071016174
+  },
+  "cardboard-01_p2_g1": {
+   "beyond_60px": 0.04537512496896975,
+   "beyond_100px": 0.02141261676867814
+  },
+  "dead-leaf-01_p1_g1": {
+   "beyond_60px": 0.06837638461083452,
+   "beyond_100px": 0.025920521378311318
+  },
+  "green-leaf-01_p1_g1": {
+   "beyond_60px": 0.11571480311463268,
+   "beyond_100px": 0.06368327484343082
+  }
+ }
+}

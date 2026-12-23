@@ -164,3 +164,11 @@ Versions, counts and known problems: [docs/DATA.md](docs/DATA.md).
   most 1.28-fold from about 3 to 7 mm; measured 2.2 to 6.9-fold). Several of the planned rules were not met on the way, and a hollow block is not yet
   explained. It also corrects E12's pattern numbers on narrow spots. The change of the pattern carries the length of the
   light's path, which brightness does not; to use it, a reference block has to go into every series.
+- 2026-12-22: E14, before the fruit session (entries (av), (aw);
+  [experiments/e14_fruit_session](experiments/e14_fruit_session)). Two traps found in the photos we have: the green
+  leaf's glow is not the leaf's (most likely light that came back from the white table), and dead white plastic shows
+  the "activity" that papers on fruit read as life, because the lasers move. In a simulation with textbook values the
+  camera can tell soft and browned flesh from firm flesh; a bruise needs a comparison on the same fruit. From that, a
+  plan with its rule written down in advance: ten apples, before and after, about three hours at the scanner
+  ([docs/FRUIT_SESSION.md](docs/FRUIT_SESSION.md)), and a script that films the pattern with a laser that stays on
+  ([capture/pattern_film.py](capture/pattern_film.py), tested in simulation only).
