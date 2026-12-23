@@ -2290,3 +2290,33 @@ notebook, `greatroboticslab/AGAI`, `cluster/EXPERIMENT_LOG.md`.)
   - *A test for the rig that takes a minute and would settle what is left:* leave a laser on for five minutes with a
     card in the beam, take the card away and photograph every 0.3 s for 10 s. If the piece were changing, the pattern
     would move after the card is gone. I expect it to stand still for laser 2.
+
+- **2026-12-22, 19:43 CST. (av) Plan for E14: what a fruit session can show with the camera as it was measured, and
+  what can fool us.** Nobody will be at the scanner for about a month; this is the preparation for whoever goes next.
+  - *Why oranges and apples.* The method exists in print. Lorente and co-workers (Postharvest Biology and Technology 86,
+    424, 2013; Journal of Food Engineering 154, 76, 2015; abstracts read) put laser spots on oranges and read the
+    brightness ring by ring: decaying and sound fruit are told apart at 80.4% with a 532 nm laser alone and at 96.1%
+    with five lasers. Our laser 4 is 530 nm. Adamiak and co-workers (Sensors 12, 3215, 2012; read) film the
+    speckle on apples for 4 s, with a 1 mW gas laser or an 8 mW diode of 635 nm, and take 1 minus the correlation of the
+    first frame and the frame at 4 s as "activity"; it rises when the spots of bull's eye rot are hardly visible yet.
+    Neither the warm-up of the laser nor a check on a dead object is mentioned there.
+  - *Question 1, the leaf.* Seen already, so not a test: under green the green leaf has 11.6% of its light beyond 60 px
+    (2 mm). E11's model of a sheet of 0.2 to 0.3 mm says that at most 7e-5 of the light can get that far inside the
+    leaf (eight combinations of absorption 0.3 to 3 and scattering 8 to 15 per mm). So that glow is not the leaf's.
+    Left are the lens and the white table under the leaf. To do: how much of it the lens can be, from the steel.
+  - *Question 2, false activity.* E13 says that the lasers move the pattern on dead pieces. In the terms of the apple
+    papers: how much "activity" do steel, plastic, wood, paper and foam show on this rig, 0.3 s apart, by laser and
+    by distance? From the photos, with our measure and with the plain correlation those papers use.
+  - *Question 3, fruit through this camera.* Simulated fruit flesh (E11's model), seen with the measured beam and lens
+    (the steel's spot), the measured scale (29.5 px per mm), the camera's threshold, and the measured scatter from
+    place to place (the pieces photographed in two poses). Red laser only: for green I have no values.
+    - Against firm flesh (absorption 0.02, scattering 1.6 per mm): soft (scattering halved), bruised (scattering times
+      0.68; the ratio of a published pair at 800 nm, 1.3 and 0.88, known to me from a search summary only), browned
+      (absorption times 10), slightly browned (absorption times 2).
+    - Fruits differ among themselves: absorption and scattering spread by 10, 20 or 30%; the share of light sent back
+      by the skin's surface anywhere between 0.05 and 0.3.
+    - A linear discriminant on the logarithm of the ring brightness (12 to 250 px), trained on 40 fruits, tested on
+      2,000. A difference counts as visible at 90% or more with a spread of 20%, as not visible below 70%.
+    - The same with the ring brightness of E12 cut at the threshold, to see whether the four exposures are enough.
+  - *What it is for.* A plan for the session (which pieces, which settings, how many), and a number to hold the result
+    against. Predictions from a model with textbook values are not results about fruit.
